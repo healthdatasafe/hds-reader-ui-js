@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-02
 - Changed: brand-neutral styling. The components no longer need the host's `brand-*`/`sand-*` colours: import `hds-reader-ui/css/tokens.css` (the `reader-*` colours on `--hds-reader-ui-*` variables, defaulting to hds-style tokens) beside the `@source`; README gives Easy Monitor's mapping.
 - Added: `hds-reader-ui/session`: the Reader's session API, live or replayed, over hds-lib's `readerSession.sessionClient`: `createReaderClient` (live or replay), `recordingFetch` / `replayFetch` (`hds-reader-recording/1`: no `Authorization` header, a document's SHA-256 instead of its bytes), `sessionActions` (answers to the session, value decisions to a local `DecisionStore`), `useChartDraft`, `useReaderRun` (open → submit → read → answers, `busy`, `needs-document` resubmission, delete on leave and unmount), `correctionExport` (codes only, per box). `fixtures/session/`: two hand-written synthetic recordings.
 
