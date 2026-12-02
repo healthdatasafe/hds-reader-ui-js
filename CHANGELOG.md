@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.1] - 2026-12-02
+- Added: `fixtures/session/live-s-creighton-0003.json`, the first live recording of a chart read: synthetic chart `fixtures/reader-charts/s-creighton-0003-handwritten.png` on demo, engine 0.55.1, KB 0.21.0, 100 boxes and 4 questions. `fixtures/session/live-no-result-too-small.json` records a read with nothing found.
+- Changed: `record:live` accepts `fixtures/reader-charts/`, synthetic charts the Reader team gave.
+
 ## [0.5.0] - 2026-12-02
 - Added: `PictureSync` / `usePictureSync` (`hds-reader-ui/curation`): the picture's boxes from a chart draft's anchors (hds-forms-js `chartDraftOf`, or a `useReaderRun`'s `draft`), toned, the selection kept in sync both ways with `ChartReview` (`selected` frames its box, a click gives `onPick({ cycleId, day })`), the row in hand framed (`focusedRow`: its question id or row id). `page` keeps one page's anchors (a one-page scan), else every page's. Reads only a document conversation's `proposedValues` and `questions`: works for an HDS conversation and a Reader session's. Generalised from the trainer's.
 - Added: `toneOf(ref, dated, conversation)` (a box's tone: to settle, to check, read with confidence, done) and `pictureBoxesOf(draft, conversation, { label, page })`. Types `PictureSyncProps`, `PictureSyncBox`, `PictureSyncConversation`, `ToneConversation`.
