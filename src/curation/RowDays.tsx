@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { cmcConversation } from 'hds-lib';
 import type { DocumentConversation, QuestionView } from 'hds-lib';
 import { dayToTime, type QuestionAnswer } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
@@ -10,7 +11,20 @@ import { answeredDayOf, datedRowDays } from './rowDates';
  * own: what is suggested, refused or hinted comes from the host. Answers as HDS's own `QuestionCard` does (`confirm` with
  * the day at noon UTC, `skip`). A row's day is its question's answer; when the question carries none (a Reader session's
  * conversation), the day its dated values give (`conversation`).
+ *
+ * With `conversation`, the rows' states come from hds-lib's `cmcConversation.gridRows` (0.4.0): a row whose day the reader
+ * did not keep (`day-not-kept`) is shown open, with "The reader did not keep the day … you gave: give it again", and the
+ * row below it, still to date, says "Date row … first". A host's hint wins over both (its "end not sure" text excepted,
+ * when it is the library's own `reader.rowDayUnknown`), so a host that already handles these rows shows its own once.
  */
+
+type GridRow = ReturnType<typeof cmcConversation.gridRows>[number];
+
+/** The grid rows of the conversation, by question id (none without a conversation). */
+function gridOf (conversation: DocumentConversation | null | undefined): Map<string, GridRow> {
+  if (conversation == null) return new Map();
+  return new Map(cmcConversation.gridRows(conversation).filter((g) => g.question != null).map((g) => [g.question!.item.id, g]));
+}
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const todayIso = (): string => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
@@ -60,12 +74,28 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
   const long = (day: string) => new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(dayToTime(day) * 1000);
   const max = todayIso();
   const dated = useMemo(() => datedRowDays(conversation), [conversation]);
+  const grid = useMemo(() => gridOf(conversation), [conversation]);
+  // the library's own hints, from hds-lib's grid rows: a day the reader did not keep, a row blocked on one; the host's first
+  const ownHint = (q: QuestionView): string | null => {
+    const g = grid.get(q.item.id);
+    if (g == null) return null;
+    if (g.state === 'day-not-kept') return g.notKeptDay != null ? t('reader.rowDayNotKept', { day: long(g.notKeptDay) }) : t('reader.rowDayNotKeptNoDay');
+    if (q.state === 'answered') return null;
+    const above = [...grid.values()].find((x) => x.attachmentId === g.attachmentId && x.page === g.page && x.row === g.row - 1);
+    return above?.state === 'day-not-kept' ? t('reader.rowDayAboveNotKept', { n: above.row }) : null;
+  };
+  const hintOf = (q: QuestionView): string | null => {
+    const own = ownHint(q);
+    const host = hint(q) ?? null;
+    // the library's "end not sure" text, given by the host for a row blocked on a day not kept, gives way to the precise one
+    return host != null && !(own != null && host === t('reader.rowDayUnknown')) ? host : own;
+  };
   return (
     <ul className='space-y-1'>
       {rows.map((q) => {
         const n = rowNumber(q);
         const day = answeredDayOf(q) ?? dated[q.item.id] ?? null;
-        const open = q.state !== 'answered' || editing === q.item.id;
+        const open = q.state !== 'answered' || editing === q.item.id || grid.get(q.item.id)?.state === 'day-not-kept';
         const suggested = suggest(q) ?? null;
         const value = typed[q.item.id] ?? (editing === q.item.id ? suggested ?? day : suggested) ?? '';
         const saveLabel = suggested != null && value === suggested ? t('reader.rowDayConfirm') : t('reader.rowDaySave');
@@ -74,6 +104,7 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
         const id = `row-day-${q.item.id}`;
         const print = printed(q) ?? null;
         const gap = discrepancy(q, open ? (ok ? value : null) : day) ?? null;
+        const hintText = open ? hintOf(q) : null;
         const gapLine = gap == null
           ? null
           : <p role='status' className='w-full text-xs text-reader-warning-text'>{gap.box != null ? t('reader.rowDayDiscrepancyBox', { box: gap.box, read: gap.read, given: gap.given }) : t('reader.rowDayDiscrepancy', { read: gap.read, given: gap.given })}</p>;
@@ -100,7 +131,7 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
                   ? <button type='button' className='text-sm text-reader-accent-text underline' onClick={() => setEditing(null)}>{t('reader.rowDayCancel')}</button>
                   : <button type='button' className='text-sm text-reader-text-muted underline' disabled={busy} onClick={() => onAnswer(q, { action: 'skip' })}>{t('reader.rowDaySkip')}</button>}
                 {refusal != null && <p role='alert' className='w-full text-xs text-reader-error-text'>{refusal}</p>}
-                {refusal == null && hint(q) != null && <p className='w-full text-xs text-reader-warning-text'>{hint(q)}</p>}
+                {refusal == null && hintText != null && <p className='w-full text-xs text-reader-warning-text'>{hintText}</p>}
                 {refusal == null && gapLine}
               </>
             )}

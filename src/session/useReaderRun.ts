@@ -35,6 +35,25 @@ export interface ReaderRunState {
   closeTotal: ReaderCostRecord | null;
   /** A refusal (the server's code, its HTTP status) or a failure. */
   error: { reason: string; status?: number } | null;
+  /** Each change of phase, step, status or draft counts since `start`, timed (0.4.0; `stepsFromSessionRun` reads it). */
+  log: RunLogEntry[];
+}
+
+/** One change of a run, as `ReadingSteps` shows it. */
+export interface RunLogEntry {
+  /** When, in seconds since the epoch. */
+  at: number;
+  phase: RunPhase;
+  step: RunStep | null;
+  status: ReaderSessionStatus | null;
+  holdCode: string | null;
+  errorCode: string | null;
+  /** A refusal's or a failure's reason (`busy`, …). */
+  reason: string | null;
+  /** The draft's proposed values (the boxes written `not-read` left out), its questions and its notices then. */
+  values: number;
+  questions: number;
+  notices: string[];
 }
 
 export interface ReaderRun extends ReaderRunState {
@@ -65,9 +84,40 @@ export interface ReaderRunOptions {
   store?: DecisionStore;
   /** Between two polls of a submission still `preparing` (default 5000 ms live, 0 in replay; hds-lib does not poll it). */
   preparePollMs?: number;
+  /** The clock of `log`, in seconds (default `Date.now() / 1000`). */
+  now?: () => number;
 }
 
-const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, view: null, cost: [], closeTotal: null, error: null };
+const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, view: null, cost: [], closeTotal: null, error: null, log: [] };
+
+/** The entry a state gives, at `at`. */
+function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
+  const v = s.view;
+  return {
+    at,
+    phase: s.phase,
+    step: s.step,
+    status: s.status,
+    holdCode: s.holdCode,
+    errorCode: s.errorCode,
+    reason: s.error?.reason ?? null,
+    values: v == null ? 0 : v.values.filter((x) => x?.reason !== 'not-read').length,
+    questions: v == null ? 0 : v.questions.length,
+    notices: v == null ? [] : [...(v.notices ?? [])]
+  };
+}
+
+const sameEntry = (a: RunLogEntry, b: RunLogEntry): boolean => a.phase === b.phase && a.step === b.step && a.status === b.status &&
+  a.holdCode === b.holdCode && a.errorCode === b.errorCode && a.reason === b.reason && a.values === b.values &&
+  a.questions === b.questions && a.notices.join('|') === b.notices.join('|');
+
+/** `next` with an entry added to its log when it changed something the log keeps; an idle state logs nothing. */
+function withLog (next: ReaderRunState, at: number): ReaderRunState {
+  if (next.phase === 'idle') return next;
+  const entry = logEntryOf(next, at);
+  const last = next.log[next.log.length - 1];
+  return last != null && sameEntry(last, { ...entry, at: last.at }) ? next : { ...next, log: [...next.log, entry] };
+}
 const DEFAULT_PROFILE: ReaderProfile = { subject: 'hds-reader-ui', kinds: ['menstrual-cycle-chart'] };
 const PREPARE_TIMEOUT_MS = 600_000;
 
@@ -105,7 +155,8 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
 
   const patch = useCallback((p: Partial<ReaderRunState> | ((s: ReaderRunState) => Partial<ReaderRunState>)) => {
     if (!alive.current) return;
-    setState((s) => ({ ...s, ...(typeof p === 'function' ? p(s) : p) }));
+    const at = (opts.current.now ?? (() => Date.now() / 1000))();
+    setState((s) => withLog({ ...s, ...(typeof p === 'function' ? p(s) : p) }, at));
   }, []);
 
   const apply = useCallback((env: ReaderEnvelope<any>, withCost: boolean) => {

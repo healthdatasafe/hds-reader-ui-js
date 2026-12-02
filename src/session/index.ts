@@ -16,6 +16,6 @@ export type { SessionActionsOptions } from './sessionActions';
 export { useChartDraft, useDecisions } from './useChartDraft';
 export type { ChartDraftOf } from './useChartDraft';
 export { useReaderRun } from './useReaderRun';
-export type { ReaderRun, ReaderRunOptions, ReaderRunState, RunDocument, RunPhase, RunStep } from './useReaderRun';
+export type { ReaderRun, ReaderRunOptions, ReaderRunState, RunDocument, RunLogEntry, RunPhase, RunStep } from './useReaderRun';
 export { correctionExport } from './correctionExport';
 export type { CorrectionExport, CorrectionBox, BoxOutcome, RunForExport } from './correctionExport';

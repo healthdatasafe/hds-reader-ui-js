@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act } from 'react';
-import { readerSession, settings } from 'hds-lib';
+import { cmcConversation, readerSession, settings } from 'hds-lib';
 import { RowDays } from '../../src/curation/RowDays';
+import { readerUiText } from '../../src/texts';
 import { datedRowDays } from '../../src/curation/rowDates';
 import { render, click, byLabel } from '../render';
 import { fixture } from '../session/helpers';
@@ -115,6 +116,55 @@ describe('the row days', () => {
     const fr = render(<RowDays {...base} rows={[q(1, 'answered', '2024-09-29')]} suggest={() => null} discrepancy={() => ({ read: '27.10', given: '29.09' })} onAnswer={() => {}} />);
     expect(fr.container.querySelector('[role="status"]')?.textContent).toBe('Lu sur le tableau : 27.10, vous avez indiqué : 29.09');
     fr.unmount();
+  });
+  describe('with a day the reader did not keep (hds-lib gridRows, day-not-kept)', () => {
+    const anchor = { attachmentId: 'att-1', page: 1 };
+    const item = (id: string, kind: string, created: number, content: Record<string, unknown>, modified = created): any => ({ id, streamId: kind === 'answer' ? 'sent' : 'received', direction: kind === 'answer' ? 'sent' : 'received', kind, about: 'doc', time: created, created, modified, content: { kind, about: 'doc', ...content } });
+    const question = (row: number, modified = 100) => item(`q${row}`, 'question', 100, { code: 'which-row-date', context: { grid: { row, column: 1 }, anchor } }, modified);
+    const confirm = (row: number, day: string, created = 200) => item(`a${row}`, 'answer', created, { inReplyTo: `q${row}`, action: 'confirm', time: at(day), timePrecision: 'day' });
+    const notRead = (row: number, column: number, created: number) => item(`n${row}-${column}`, 'proposed-value', created, { candidateId: `n-${row}-${column}`, grid: { row, column }, anchor, status: 'unmapped', reason: 'not-read' });
+    // row 1: her day 2024-08-14, then the question rewritten (4.66.0): her answer void, the day handed back
+    const handedBack = () => cmcConversation.conversationOf([question(1, 300), confirm(1, '2024-08-14'), question(2)], 'doc');
+    const texts = (root: ParentNode) => [...root.querySelectorAll('li p')].map((p) => p.textContent);
+
+    it('show the row open with "give it again", and the row below "Date row 1 first"', () => {
+      const conv = handedBack();
+      expect(cmcConversation.gridRows(conv).map((g) => [g.row, g.state, g.notKeptDay])).toEqual([[1, 'day-not-kept', '2024-08-14'], [2, 'asked', null]]);
+      const view = render(<RowDays {...base} rows={conv.questions} conversation={conv} suggest={() => null} onAnswer={() => {}} />);
+      expect(view.container.querySelectorAll('input[type="date"]')).toHaveLength(2);
+      expect(texts(view.container)).toEqual(['The reader did not keep the day August 14, 2024 you gave: give it again.', 'Date row 1 first.']);
+      view.unmount();
+      act(() => { settings.setPreferredLocales(['fr']); });
+      const fr = render(<RowDays {...base} rows={conv.questions} conversation={conv} suggest={() => null} onAnswer={() => {}} lang='fr' />);
+      expect(texts(fr.container)).toEqual(["Le lecteur n'a pas gardé le jour indiqué (14 août 2024) : indiquez-le à nouveau.", "Datez d'abord la ligne 1."]);
+      fr.unmount();
+    });
+    it('show a row still answered open (a contact before 4.66.0: two boxes not read after her day)', () => {
+      const conv = cmcConversation.conversationOf([question(1), confirm(1, '2024-08-14'), notRead(1, 2, 300), notRead(1, 3, 300)], 'doc');
+      expect(conv.questions[0].state).toBe('answered');
+      expect(cmcConversation.gridRows(conv)[0].state).toBe('day-not-kept');
+      const view = render(<RowDays {...base} rows={conv.questions} conversation={conv} suggest={() => null} onAnswer={() => {}} />);
+      expect(view.container.querySelector('input[type="date"]')).not.toBeNull();
+      expect(texts(view.container)).toEqual(['The reader did not keep the day August 14, 2024 you gave: give it again.']);
+      view.unmount();
+      // without the conversation the lib knows nothing of it: the answered day, as before
+      const bare = render(<RowDays {...base} rows={conv.questions} suggest={() => null} onAnswer={() => {}} />);
+      expect(bare.container.textContent).toContain('Row 1 day: August 14, 2024');
+      bare.unmount();
+    });
+    it('let the host\'s hint win, once (Easy Monitor passes such a row as open with its own hint)', () => {
+      const conv = handedBack();
+      const shown = conv.questions.map((x) => ({ ...x, state: 'open' as const }));
+      const own = (x: any) => (x.item.id === 'q1' ? 'host: not kept' : 'host: row 1 first');
+      const view = render(<RowDays {...base} rows={shown} conversation={conv} suggest={() => null} hint={own} onAnswer={() => {}} />);
+      expect(texts(view.container)).toEqual(['host: not kept', 'host: row 1 first']);
+      expect(view.container.textContent).not.toContain('did not keep');
+      view.unmount();
+      // the host's "end not sure" (the library's own text) on the blocked row gives way to the precise one; another hint stays
+      const unknown = render(<RowDays {...base} rows={conv.questions} conversation={conv} suggest={() => null} hint={(x) => (x.item.id === 'q2' ? readerUiText('reader.rowDayUnknown') : null)} onAnswer={() => {}} />);
+      expect(texts(unknown.container)).toEqual(['The reader did not keep the day August 14, 2024 you gave: give it again.', 'Date row 1 first.']);
+      unknown.unmount();
+    });
   });
   it('speak French when hds-lib does', () => {
     act(() => { settings.setPreferredLocales(['fr']); });

@@ -8,7 +8,7 @@ workspace (picture, tasks, digital chart), the picture zone, the row-day lines, 
 | Import | What |
 |---|---|
 | `hds-reader-ui` | the chart-control tools (same as `/curation`) and the library's settings |
-| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `RowDays`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day deductions (`deducedRowDay`, `nextDeducedRow`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
+| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `RowDays`, `ReadingSteps` with `stepsFromConversationAlerts` and `stepsFromSessionRun`, `readerPhaseOf`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day deductions (`deducedRowDay`, `nextDeducedRow`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
 | `hds-reader-ui/creighton` | the typed Creighton chart: `readCell`, `readRow`, `rowProblem`, `validDate`, `dateOf`, `restoreChart`, `startChart`, `codesOf`, `prepareChart`, `toValues`, `formOf`, `chartOf`, `summarize`, `notationOf`, `cellOf`, `useChartNotation`, `ChartDraft` (alias `TypedChart`), `ItemModel`, `LoadValue` |
 | `hds-reader-ui/session` | the Reader's session API, live or replayed: `createReaderClient`, `recordingFetch`, `replayFetch`, `createRecording`, `sessionActions`, `createDecisionStore`, `useChartDraft`, `useReaderRun`, `correctionExport` (see "Session") |
 
@@ -140,6 +140,56 @@ With Tailwind v4 the host's CSS also needs the tokens and the sources of the UI 
 ```
 
 The build is unaffected. In vitest, inline them: `test.server.deps.inline: ['hds-reader-ui', 'hds-forms-js', 'hds-feminine-cycle-ui']`.
+
+## Row days
+
+`RowDays` holds no row-day rule: what is suggested, refused or hinted comes from the host's callbacks. With
+`conversation` (since 0.4.0) it reads hds-lib's `cmcConversation.gridRows`:
+
+- a row whose day the reader did not keep (`day-not-kept`) is shown open, even when its question still reads answered,
+  with "The reader did not keep the day {day} you gave: give it again";
+- the row below it, still to date, says "Date row {n} first".
+
+The host's `hint` wins over both, so a host that already handles these rows (passes them open, with its own hint) shows
+its hint once. One exception: when the host's hint is the library's own "end not sure" text (`reader.rowDayUnknown`) on
+a row blocked on a day not kept, the precise text replaces it.
+
+## Reading steps
+
+While the Reader works, `ReadingSteps` lists its steps with their times since the document was sent: sent, started, N
+values, N questions, its notices, holds, then done or failed. The step under way carries a spinner and a running clock.
+The list is a polite live region: a new step is read out, the clock is not (hidden from assistive technology).
+
+It draws a neutral `ReadingStep[]` (`{ kind, at, count?, code?, state: 'done' | 'current' | 'failed' }`, `at` in
+seconds); two adapters make one:
+
+```tsx
+import { ReadingSteps, stepsFromConversationAlerts, stepsFromSessionRun } from 'hds-reader-ui/curation';
+
+// a CMC host: the document's alerts (hds-lib cmcConversation.listConversationAlerts), read again every few seconds
+<ReadingSteps steps={stepsFromConversationAlerts(alerts, sentAt, { about: documentId })} readerName={name} />
+// a useReaderRun host: the run's log (each change of phase, status and draft counts, timed)
+<ReadingSteps steps={stepsFromSessionRun(run)} readerName={name} />
+```
+
+Notices and errors are said with hds-forms-js's texts (`noticeText`, `errorText`, `{name}` = `readerName`).
+
+## Reader phase
+
+`readerPhaseOf` gives where a document is, for a list of charts, so each line offers the right action. Pure mapping,
+no text. It takes a CMC `task-status` (a string: the document sent), an input with the host's flags
+(`{ status, sent, launching, checked }`), or a `useReaderRun` run as it is.
+
+| Phase | When | Status label (FR / EN) | Action (FR) |
+|---|---|---|---|
+| `not-read` | not sent | Non lu / Not read | **Voir** (the photo, from which the reading is started) |
+| `launching` | being sent (`launching`, a session opening) | Lancement / Starting | a spinner, "Lancement… restez sur la page" |
+| `being-read` | no status yet, `received`, `reading`, `on-hold`, an unknown status | En traitement / Being read | **En traitement**, a spinner (opens the chart) |
+| `read` | `awaiting-answers`, `done`; a session's `read`, `identity-pending`, `not-mine` | À contrôler / To check | **Contrôler** |
+| `failed` | `error`, a run refused | Lecture échouée / Reading failed | **Détails** |
+| `checked` | the host's `checked` (wins) | Contrôlé / Checked | **Ouvrir** |
+
+"Contrôler" only once the reader has read it; "Voir" before.
 
 ## Session
 

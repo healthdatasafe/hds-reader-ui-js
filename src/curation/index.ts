@@ -7,6 +7,11 @@ export { Workspace, InZone, LAYOUTS, useInWorkspace, useZoneWidth, usePictureFoc
 export type { Zone, Layout, PictureBox, PictureFocus } from './Workspace';
 export { Picture } from './Picture';
 export { RowDays, type RowDayDiscrepancy } from './RowDays';
+export { ReadingSteps } from './ReadingSteps';
+export { stepsFromConversationAlerts, stepsFromSessionRun } from './stepsOf';
+export type { ReadingStep, ReadingStepKind, ReadingStepState } from './stepsOf';
+export { readerPhaseOf } from './readerPhase';
+export type { ReaderPhase, ReaderPhaseInput } from './readerPhase';
 export { TONE_RGB, TONES, ToneMark, ToneLegend } from './tones';
 export type { Tone } from './tones';
 export { rowKey, rowOf, answeredDayOf, datedRowDays, deducedRowDay, nextDeducedRow, draftSpan, rowEnd, rowAboveDated } from './rowDates';

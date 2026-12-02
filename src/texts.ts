@@ -45,7 +45,22 @@ export const READER_UI_TEXTS = {
   'reader.rowDayFuture': { en: 'Deduced from the row above, it would fall on {{date}}, after today: check the day of the rows above.', fr: "Déduite de la ligne au-dessus, elle tomberait le {{date}}, après aujourd'hui : vérifiez le jour des lignes au-dessus.", 'pt-BR': 'Deduzido da linha acima, cairia em {{date}}, depois de hoje: confira o dia das linhas acima.' },
   'reader.rowDayUnknown': { en: 'No day deduced: the end of the row above is not certain (its last box, or every box, was not read). Give the day of the marked box.', fr: "Pas de jour déduit : la fin de la ligne au-dessus n'est pas sûre (sa dernière case n'a pas été lue, ou aucune). Indiquez le jour de la case marquée.", 'pt-BR': 'Nenhum dia deduzido: o fim da linha acima não é certo (seu último quadro, ou todos os quadros, não foram lidos). Informe o dia do quadro marcado.' },
   'reader.rowDayPast': { en: 'With this day the row would run to {{date}}, after today: the reader would refuse it. Check the day (and the year).', fr: "Avec ce jour, la ligne irait jusqu'au {{date}}, après aujourd'hui : le lecteur la refuserait. Vérifiez le jour (et l'année).", 'pt-BR': 'Com este dia a linha iria até {{date}}, depois de hoje: o leitor a recusaria. Confira o dia (e o ano).' },
-  'reader.rowDayOverlap': { en: 'With this day the row would overlap its neighbour: the reader would refuse it. Check the day.', fr: 'Avec ce jour, la ligne chevaucherait sa voisine : le lecteur la refuserait. Vérifiez le jour.', 'pt-BR': 'Com este dia a linha se sobreporia à vizinha: o leitor a recusaria. Confira o dia.' }
+  'reader.rowDayOverlap': { en: 'With this day the row would overlap its neighbour: the reader would refuse it. Check the day.', fr: 'Avec ce jour, la ligne chevaucherait sa voisine : le lecteur la refuserait. Vérifiez le jour.', 'pt-BR': 'Com este dia a linha se sobreporia à vizinha: o leitor a recusaria. Confira o dia.' },
+  // 0.4.0: a row whose day the reader did not keep (hds-lib `gridRows`, `day-not-kept`), and the row below it
+  'reader.rowDayNotKept': { en: 'The reader did not keep the day {{day}} you gave: give it again.', fr: "Le lecteur n'a pas gardé le jour indiqué ({{day}}) : indiquez-le à nouveau.", 'pt-BR': 'O leitor não manteve o dia {{day}} que você informou: informe-o novamente.' },
+  'reader.rowDayNotKeptNoDay': { en: 'The reader did not keep the day you gave: give it again.', fr: "Le lecteur n'a pas gardé le jour indiqué : indiquez-le à nouveau.", 'pt-BR': 'O leitor não manteve o dia que você informou: informe-o novamente.' },
+  'reader.rowDayAboveNotKept': { en: 'Date row {{n}} first.', fr: "Datez d'abord la ligne {{n}}.", 'pt-BR': 'Date primeiro a linha {{n}}.' },
+  // 0.4.0: the reader's steps while it works (`ReadingSteps`)
+  'reader.steps.title': { en: 'Reading steps', fr: 'Étapes de la lecture', 'pt-BR': 'Etapas da leitura' },
+  'reader.steps.sent': { en: 'Photo sent to the reader', fr: 'Photo envoyée au lecteur', 'pt-BR': 'Foto enviada ao leitor' },
+  'reader.steps.started': { en: 'Reading started', fr: 'Lecture commencée', 'pt-BR': 'Leitura iniciada' },
+  'reader.steps.values_one': { en: '{{count}} value proposed', fr: '{{count}} valeur proposée', 'pt-BR': '{{count}} valor proposto' },
+  'reader.steps.values_other': { en: '{{count}} values proposed', fr: '{{count}} valeurs proposées', 'pt-BR': '{{count}} valores propostos' },
+  'reader.steps.questions_one': { en: '{{count}} question asked', fr: '{{count}} question posée', 'pt-BR': '{{count}} pergunta feita' },
+  'reader.steps.questions_other': { en: '{{count}} questions asked', fr: '{{count}} questions posées', 'pt-BR': '{{count}} perguntas feitas' },
+  'reader.steps.done': { en: 'Reading done: ready to check', fr: 'Lecture terminée : prête à contrôler', 'pt-BR': 'Leitura concluída: pronta para conferir' },
+  'reader.steps.working': { en: 'Reading…', fr: 'Lecture en cours…', 'pt-BR': 'Lendo…' },
+  'reader.steps.waiting': { en: 'Waiting for the reader…', fr: 'En attente du lecteur…', 'pt-BR': 'Aguardando o leitor…' }
 } as const satisfies Record<string, { en: string; fr: string; 'pt-BR': string }>;
 
 export type ReaderUiTextKey = keyof typeof READER_UI_TEXTS;

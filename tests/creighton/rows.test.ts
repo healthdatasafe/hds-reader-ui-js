@@ -68,6 +68,14 @@ describe('rows of a chart', () => {
     }
     expect(summarize([stamp('2024-03-01', 'green')], tz)).toEqual({ rows: 1, days: 1 });
   });
+  it('begin where the paper rows begin for values saved from a Reader check (hdsSourceGrid beside hdsSourceAnchor, no sourceKey)', () => {
+    const saved = (date: string, row: number, column: number, anchor = true) => ({ ...bleed(date, 0.55), clientData: { hdsSourceGrid: { row, column }, ...(anchor ? { hdsSourceAnchor: { attachmentId: 'att-1', page: 1, bbox: [0, 0, 1, 1] } } : {}) } });
+    const events = [saved('2024-03-01', 1, 1), saved('2024-03-05', 1, 5), saved('2024-03-10', 1, 10), saved('2024-03-11', 2, 1), saved('2024-03-13', 2, 3)];
+    expect(chartOf(events, tz).rows.map((r) => [r.startDate, r.endDate, r.basis])).toEqual([['2024-03-01', '2024-03-10', 'charted'], ['2024-03-11', '2024-03-13', 'charted']]);
+    // without the anchor the grid is not read: the days run on in one row
+    const bare = [saved('2024-03-01', 1, 1, false), saved('2024-03-10', 1, 10, false), saved('2024-03-11', 2, 1, false)];
+    expect(chartOf(bare, tz).rows.map((r) => [r.startDate, r.endDate, r.basis])).toEqual([['2024-03-01', '2024-03-11', 'other']]);
+  });
   it('are counted without the empty days', () => {
     expect(summarize([bleed('2024-03-01', 0.75, '1-1-b'), bleed('2024-03-04', 0.75, '1-4-b'), bleed('2024-03-29', 0.75, '2-1-b')], tz)).toEqual({ rows: 2, days: 3 });
   });

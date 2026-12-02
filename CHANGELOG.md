@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0] - 2026-12-02
+- Added: `ReadingSteps` (`hds-reader-ui/curation`): the Reader's steps while it works, with their times since sending (sent, started, N values, N questions, notices, holds, done or failed), a spinner and a running clock on the step under way; a polite live region that does not announce the clock. Presentational over a neutral `ReadingStep[]`, made by `stepsFromConversationAlerts(alerts, sentAt, { about })` for a CMC host (hds-lib `listConversationAlerts`) or `stepsFromSessionRun(run)` for a `useReaderRun` host. From Easy Monitor's `ReadingSteps`.
+- Added: `useReaderRun`'s state carries a `log` (each change of phase, step, status, hold or error code and draft counts, timed; type `RunLogEntry`), and a `now` option for its clock.
+- Added: `RowDays` with `conversation` reads hds-lib `cmcConversation.gridRows`: a row whose day the reader did not keep (`day-not-kept`) is shown open with "The reader did not keep the day … you gave: give it again", and the row below, still to date, says "Date row … first". The host's hint wins (Easy Monitor's handling unchanged, nothing doubled), except the library's own `reader.rowDayUnknown` text on a row blocked that way. `gridRows` is in hds-lib 2.101.0: the peer range (≥ 2.102.0) is unchanged.
+- Added: `readerPhaseOf` and `ReaderPhase` / `ReaderPhaseInput`: a document's phase for a list of charts (`not-read`, `launching`, `being-read`, `read`, `failed`, `checked`), from a CMC task-status, a session status or a `useReaderRun` run; the recommended labels in the README. From Easy Monitor's `phaseOf`.
+- Added: texts `reader.rowDayNotKept`, `reader.rowDayNotKeptNoDay`, `reader.rowDayAboveNotKept`, `reader.steps.*` in English, French and Brazilian Portuguese. The pt-BR of these new texts is not yet reviewed by a native speaker.
+- Fixed: `chartOf` rows of values saved from a Reader check (Mater Fecunda): a value's paper column is also read from `clientData.hdsSourceGrid.column` (data-model 4.51.0, HDS D76) when `clientData.hdsSourceAnchor` is present, not only from `sourceKey`. Such charts were grouped by date alone and their rows merged.
+
 ## [0.3.1] - 2026-12-02
 - Added: Brazilian Portuguese (`pt-BR`) for every text, from Mater Fecunda. A native speaker has not read it yet (MF OQ-06). hds-lib reads it for `pt` too.
 

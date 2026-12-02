@@ -12,6 +12,14 @@ export interface ChartRow { startDate: string; /** Its last charted day. */ endD
 
 const SOURCE = /:document:[^:]+:\d+-(\d+)-/;
 const has = (e: any, stream: string) => e.streamIds?.includes(stream) === true;
+/**
+ * A value saved from a Reader check (data-model 4.51.0, HDS D76): its paper column is `hdsSourceGrid.column`, read only
+ * beside `hdsSourceAnchor` (the value's place on the picture).
+ */
+const gridColumn = (e: any): number | null => {
+  const column = e.clientData?.hdsSourceAnchor == null ? null : e.clientData?.hdsSourceGrid?.column;
+  return Number.isInteger(column) && column >= 1 && column <= MAX_DAYS ? column : null;
+};
 const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86400000;
 
 export const creighton = (): Representation => {
@@ -40,7 +48,7 @@ function rowsOf (events: any[], timeZone: string, today: string): ChartRow[] {
     const date = dayOn(e, timeZone);
     if (date == null || date > today || e.clientData?.hdsBasis === 'predicted') continue;
     days.add(date);
-    const day = SOURCE.exec(String(e.clientData?.sourceKey ?? ''))?.[1];
+    const day = SOURCE.exec(String(e.clientData?.sourceKey ?? ''))?.[1] ?? gridColumn(e);
     if (day != null) { const s = dateOf(date, 2 - Number(day)); if (!starts.has(s)) starts.set(s, 'charted'); }
     if (has(e, CYCLE_START_ITEM)) starts.set(date, 'recorded');
   }
