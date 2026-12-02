@@ -16,6 +16,7 @@ export const LIB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_ENDPOINT = 'https://demo-reader-s.datasafe.dev';
 const PRACTICE = ['fixtures', 'practice-charts'];
 const SYNTHETIC = ['fixtures', 'synthetic-chart.png'];
+const READER_CHARTS = ['fixtures', 'reader-charts'];
 const SESSIONS = ['fixtures', 'session'];
 const DEFAULT_REPLAY = 'fixtures/session/chart-row-date.json';
 const MEDIA = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.pdf': 'application/pdf' };
@@ -37,14 +38,18 @@ const inside = (child, dir) => {
   return r !== '' && !r.startsWith('..') && !isAbsolute(r);
 };
 
-/** The chart to send: a file under `fixtures/practice-charts/`, or `fixtures/synthetic-chart.png`. Anything else is refused. */
+/**
+ * The chart to send: a file under `fixtures/practice-charts/` or `fixtures/reader-charts/` (synthetic charts the Reader
+ * team gave), or `fixtures/synthetic-chart.png`. Anything else is refused.
+ */
 export function resolveChart (path, { lib = LIB, cwd = process.cwd() } = {}) {
   if (typeof path !== 'string' || path === '') throw new Refused('--chart is required (a synthetic chart of fixtures/)');
   const real = realOf(resolve(cwd, path));
   const practice = realOf(resolve(lib, ...PRACTICE));
+  const readerCharts = realOf(resolve(lib, ...READER_CHARTS));
   const synthetic = realOf(resolve(lib, ...SYNTHETIC));
-  if (real !== synthetic && !inside(real, practice)) {
-    throw new Refused(`--chart ${path}: synthetic charts only (fixtures/practice-charts/ or fixtures/synthetic-chart.png)`);
+  if (real !== synthetic && !inside(real, practice) && !inside(real, readerCharts)) {
+    throw new Refused(`--chart ${path}: synthetic charts only (fixtures/practice-charts/, fixtures/reader-charts/ or fixtures/synthetic-chart.png)`);
   }
   const mediaType = MEDIA[extname(real).toLowerCase()];
   if (mediaType == null) throw new Refused(`--chart ${path}: not a chart (png, jpeg or pdf)`);
