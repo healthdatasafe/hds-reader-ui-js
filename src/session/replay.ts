@@ -25,7 +25,8 @@ export interface ReplayFetch {
 /**
  * A fake `fetch` that answers each request with the recording's next one, in order, matched on method and path pattern
  * (session and document ids rewritten; whatever the endpoint's path prefix, the recording's or the replaying one's). Give the client `pollMs: 0`: it then runs the 202 → poll → answer path through the
- * recorded polls. A request out of order, or past the end, throws `ReplayMismatchError`.
+ * recorded polls. Recorded GETs the replaying client does not make (fewer polls, a recorder's last read before its DELETE)
+ * are skipped; a write out of order, or a request past the end, throws `ReplayMismatchError`.
  */
 export function replayFetch (recording: Recording, opts: { base?: string } = {}): ReplayFetch {
   if (!isRecording(recording)) throw new Error('replay: not a hds-reader-recording/1');
@@ -34,9 +35,13 @@ export function replayFetch (recording: Recording, opts: { base?: string } = {})
   const f = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     const got = { method: (init?.method ?? 'GET').toUpperCase(), path: pathPattern(pathUnder(url, opts.base)) };
-    const next = entries[at] ?? null;
-    if (next == null || next.method !== got.method || !samePath(next.path, got.path)) throw new ReplayMismatchError(next, got);
-    at += 1;
+    const matches = (e: RecordingEntry) => e.method === got.method && samePath(e.path, got.path);
+    let i = at;
+    // recorded reads this client did not make (an extra poll, a last GET before the DELETE) are skipped; never a write
+    while (i < entries.length && !matches(entries[i]) && entries[i].method === 'GET') i += 1;
+    const next = entries[i] ?? null;
+    if (next == null || !matches(next)) throw new ReplayMismatchError(entries[at] ?? null, got);
+    at = i + 1;
     if (next.error != null || next.status === 0) throw new TypeError(`replay: request ${next.seq} failed (${next.error ?? 'network'})`);
     return new Response(next.responseJson == null ? null : JSON.stringify(next.responseJson), {
       status: next.status,

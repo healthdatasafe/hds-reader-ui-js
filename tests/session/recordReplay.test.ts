@@ -29,6 +29,19 @@ describe('replay', () => {
     await expect(short(`${ENDPOINT}/sessions`, { method: 'POST' })).rejects.toBeInstanceOf(ReplayMismatchError);
   });
 
+  it('skips recorded reads the replaying client does not make, never a write (the live recording: a last GET before DELETE)', async () => {
+    const live = fixture('live-s-creighton-0003');
+    const { session } = createReaderClient({ endpoint: ENDPOINT, mode: 'replay', recording: live });
+    const opened = await session.open({ subject: 'synthetic-trainer' });
+    const submitted: any = await session.submit(opened.session, DOC);
+    const read = await session.read(opened.session, submitted.results.documents[0].documentId);
+    expect(read.status).toBe('awaiting-answers');
+    const closed = await session.close(opened.session);
+    expect(closed.status).toBe('closed');
+    const f = replayFetch(live, { base: ENDPOINT });
+    await expect(f(`${ENDPOINT}/sessions/x`, { method: 'DELETE' })).rejects.toBeInstanceOf(ReplayMismatchError);
+  });
+
   it('gives hds-lib the recorded refusal (409 busy)', async () => {
     const { session } = createReaderClient({ endpoint: ENDPOINT, mode: 'replay', recording: fixture('chart-busy-error') });
     const opened = await session.open({ subject: 's' });
