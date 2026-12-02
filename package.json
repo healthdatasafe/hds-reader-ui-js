@@ -1,0 +1,105 @@
+{
+  "name": "hds-reader-ui",
+  "version": "0.1.0",
+  "description": "HDS Reader UI — chart-control tools (workspace, picture, row days) and the Creighton chart model, for apps that check what the HDS Reader read",
+  "type": "module",
+  "main": "js/index.js",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "require": "./js/index.cjs",
+      "default": "./js/index.js"
+    },
+    "./creighton": {
+      "types": "./src/creighton/index.ts",
+      "import": "./src/creighton/index.ts",
+      "require": "./js/creighton.cjs",
+      "default": "./js/creighton.js"
+    },
+    "./curation": {
+      "types": "./src/curation/index.ts",
+      "import": "./src/curation/index.ts",
+      "require": "./js/curation.cjs",
+      "default": "./js/curation.js"
+    },
+    "./src/*": "./src/*",
+    "./js/*": "./js/*",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "files": [
+    "js",
+    "src",
+    "fixtures"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "vite build",
+    "setup": "sh ./scripts/setup.sh",
+    "dev": "vite build --watch",
+    "build": "vite build && tsc --emitDeclarationOnly",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "license": "source-licenser -c .licenser.yml ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/healthdatasafe/hds-reader-ui-js.git"
+  },
+  "keywords": [
+    "HDS",
+    "Health",
+    "Data",
+    "Safe",
+    "reader",
+    "creighton"
+  ],
+  "peerDependencies": {
+    "hds-feminine-cycle-ui": "github:healthdatasafe/hds-feminine-cycle-ui#semver:>=0.21.0",
+    "hds-forms-js": "github:healthdatasafe/hds-forms-js#semver:>=0.78.0",
+    "hds-lib": "github:healthdatasafe/hds-lib-js#semver:>=2.102.0",
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react-swc": "^4.0.0",
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^15.14.0",
+    "happy-dom": "^21.0.4",
+    "hds-feminine-cycle-ui": "github:healthdatasafe/hds-feminine-cycle-ui#0.21.1",
+    "hds-forms-js": "github:healthdatasafe/hds-forms-js#0.78.0",
+    "hds-lib": "github:healthdatasafe/hds-lib-js#2.103.1",
+    "neostandard": "^0.14.1",
+    "pdfjs-dist": "6.4.299",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "source-licenser": "^2.0.6",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^6.0.0",
+    "vitest": "^4.1.12"
+  },
+  "allowScripts": {
+    "@swc/core": true,
+    "esbuild": true,
+    "fsevents": false,
+    "unrs-resolver": false,
+    "github:healthdatasafe/hds-feminine-cycle-ui": true,
+    "github:healthdatasafe/hds-forms-js": true,
+    "github:healthdatasafe/hds-lib-js": true
+  },
+  "author": "Health Data Safe (https://www.healthdatasafe.org)",
+  "license": "BSD-3-Clause"
+}

@@ -1,0 +1,57 @@
+import { describe, it, expect } from 'vitest';
+import { deducedRowDay, draftSpan, nextDeducedRow, rowAboveDated, rowEnd } from '../../src/curation/rowDates';
+
+// a dated grid as the Reader's conversation shows it: row questions on the marked box (column 1), values by box
+const at = (day: string) => Date.parse(`${day}T12:00:00Z`) / 1000;
+const q = (row: number, state: 'open' | 'answered', day?: string): any => ({ code: 'which-row-date', state, item: { id: `q${row}`, created: 1, modified: 1, content: { context: { anchor: { attachmentId: 'a', page: 1 }, grid: { row, column: 1 } } } }, answer: day == null ? undefined : { created: 2, content: { inReplyTo: `q${row}`, action: 'confirm', time: at(day), timePrecision: 'day' } } });
+/** A conversation as hds-lib reads it: its questions, their answers, the values. */
+const convOf = (questions: any[], proposedValues: any[]): any => ({ questions, answers: questions.flatMap((x) => (x.answer == null ? [] : [x.answer])), proposedValues });
+const pv = (row: number, column: number, notRead = false): any => ({ candidateId: `c${row}-${column}`, state: 'open', item: { created: 1, content: { anchor: { attachmentId: 'a', page: 1 }, grid: { row, column }, ...(notRead ? { status: 'unmapped', reason: 'not-read' } : {}) } } });
+const boxes = (row: number, n: number, lastNotRead = false) => Array.from({ length: n }, (_, i) => pv(row, i + 1, lastNotRead && i === n - 1));
+const TODAY = '2026-12-01';
+
+describe('row days deduced from the row above', () => {
+  it('dates row 2 the day after the last box of row 1, then row 3 from row 2', () => {
+    const rows = [q(1, 'answered', '2024-08-14'), q(2, 'open'), q(3, 'open')];
+    const conv: any = convOf(rows, [...boxes(1, 28), ...boxes(2, 31), ...boxes(3, 30)]);
+    expect(nextDeducedRow(conv, rows, [], new Set(), TODAY)).toEqual({ q: rows[1], day: '2024-09-11' });
+    rows[1] = q(2, 'answered', '2024-09-11');
+    Object.assign(conv, convOf(rows, conv.proposedValues));
+    expect(nextDeducedRow(conv, rows, ['q2'], new Set(), TODAY)).toEqual({ q: rows[2], day: '2024-10-12' });
+  });
+  it('leaves a skipped row to the person (HDS sets it aside); never a day after today', () => {
+    const rows = [q(1, 'answered', '2024-08-14'), { ...q(2, 'open'), state: 'skipped' }];
+    expect(nextDeducedRow(convOf(rows, [...boxes(1, 28), ...boxes(2, 31)]), rows, [], new Set(), TODAY)).toBeNull();
+    const late = [q(1, 'answered', '2026-11-20'), q(2, 'open')];
+    expect(nextDeducedRow(convOf(late, [...boxes(1, 28), ...boxes(2, 31)]), late, [], new Set(), TODAY)).toBeNull();
+    expect(deducedRowDay(convOf(late, [...boxes(1, 28), ...boxes(2, 31)]), late[1], '9999-12-31')).toBe('2026-12-18');
+  });
+  it('does not guess when the last box of the row above was not read', () => {
+    const rows = [q(1, 'answered', '2024-08-14'), q(2, 'open')];
+    const conv: any = convOf(rows, boxes(1, 28, true));
+    expect(deducedRowDay(conv, rows[1], TODAY)).toBeNull();
+    expect(nextDeducedRow(conv, rows, [], new Set(), TODAY)).toBeNull();
+  });
+  it('never changes a day the person typed; follows again a deduced one when the row above changed; leaves a row already sent', () => {
+    const rows = [q(1, 'answered', '2024-08-14'), q(2, 'answered', '2026-11-29')];
+    const conv: any = convOf(rows, [...boxes(1, 28), ...boxes(2, 31)]);
+    expect(nextDeducedRow(conv, rows, [], new Set(), TODAY)).toBeNull();
+    expect(nextDeducedRow(conv, rows, ['q2'], new Set(), TODAY)).toEqual({ q: rows[1], day: '2024-09-11' });
+    expect(nextDeducedRow(conv, rows, ['q2'], new Set(['a:1:2']), TODAY)).toBeNull();
+  });
+  it('knows where a row would end and whether the row above is dated (HDS refuses a row running past today)', () => {
+    const rows = [q(1, 'answered', '2024-08-14'), q(2, 'open')];
+    const conv: any = convOf(rows, [...boxes(1, 28), ...boxes(2, 31)]);
+    expect(rowEnd(conv, rows[1], '2024-09-11')).toBe('2024-10-11');
+    expect(rowEnd(conv, rows[1], '2026-11-29')).toBe('2026-12-29');
+    expect(rowAboveDated(conv, rows[1])).toBe(true);
+    expect(rowAboveDated(conv, rows[0])).toBe(false);
+    const late = [q(1, 'answered', '2026-11-01'), q(2, 'open')];
+    expect(nextDeducedRow(convOf(late, [...boxes(1, 28), ...boxes(2, 31)]), late, [], new Set(), TODAY)).toBeNull();
+  });
+  it('gives the days the dated rows cover, for the title', () => {
+    const conv: any = { questions: [q(1, 'answered', '2024-08-14'), q(2, 'answered', '2024-09-11'), q(3, 'open')], proposedValues: [...boxes(1, 28), ...boxes(2, 31)] };
+    expect(draftSpan(conv)).toEqual({ from: '2024-08-14', to: '2024-10-11' });
+    expect(draftSpan({ questions: [q(1, 'open')], proposedValues: [] } as any)).toBeNull();
+  });
+});

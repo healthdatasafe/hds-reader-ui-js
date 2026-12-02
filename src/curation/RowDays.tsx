@@ -1,0 +1,82 @@
+import { useState } from 'react';
+import type { QuestionView } from 'hds-lib';
+import { dayToTime, type QuestionAnswer } from 'hds-forms-js/conversation';
+import { useReaderUiText } from '../config';
+
+/**
+ * The first day of each row of the chart, one line a row ("Row 1 day: {date}", a pencil to change it). An answered day can
+ * be changed while `canChange` says so; an open one is typed, prefilled with the suggested day. It holds no rule of its
+ * own: what is suggested, refused or hinted comes from the host. Answers as HDS's own `QuestionCard` does (`confirm` with
+ * the day at noon UTC, `skip`).
+ */
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const todayIso = (): string => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
+const rowNumber = (q: QuestionView): number => { const c = q.item.content as any; const g = c?.grid ?? c?.context?.grid; return typeof g?.row === 'number' ? g.row : 0; };
+const answeredDay = (q: QuestionView): string | null => { const t = (q.answer?.content as any)?.time; return typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : null; };
+
+function Pencil () {
+  return <svg viewBox='0 0 20 20' width='16' height='16' aria-hidden='true' focusable='false'><path d='M13.6 3.2a1.8 1.8 0 0 1 2.6 2.6l-9 9-3.6 1 1-3.6 9-9Z' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinejoin='round' /></svg>;
+}
+
+export function RowDays ({ rows, canChange, suggest, hint = () => null, refuse = () => null, isAuto = () => false, busy, focusedId, onFocus, onAnswer, lang }: {
+  rows: QuestionView[];
+  /** Answered by deduction from the row above: marked "auto" */
+  isAuto?: (q: QuestionView) => boolean;
+  /** Why no day could be deduced for a row still to date (a day after today), said under it */
+  hint?: (q: QuestionView) => string | null;
+  /** Why a typed day can't be sent (the row would run past today), said under it; OK stays off */
+  refuse?: (q: QuestionView, day: string) => string | null;
+  canChange: (q: QuestionView) => boolean;
+  suggest: (q: QuestionView) => string | null | undefined;
+  busy: boolean;
+  focusedId: string | null;
+  onFocus: (id: string) => void;
+  onAnswer: (q: QuestionView, a: QuestionAnswer) => void;
+  lang?: string;
+}) {
+  const t = useReaderUiText();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const long = (day: string) => new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(dayToTime(day) * 1000);
+  const max = todayIso();
+  return (
+    <ul className='space-y-1'>
+      {rows.map((q) => {
+        const n = rowNumber(q);
+        const day = answeredDay(q);
+        const open = q.state !== 'answered' || editing === q.item.id;
+        const value = typed[q.item.id] ?? (editing === q.item.id ? suggest(q) ?? day : suggest(q)) ?? '';
+        const ok = ISO_DAY.test(value) && value >= '1900' && value <= max;
+        const refusal = ok ? refuse(q, value) : null;
+        const id = `row-day-${q.item.id}`;
+        return (
+          <li key={q.item.id} onFocusCapture={() => onFocus(q.item.id)} onPointerDown={() => onFocus(q.item.id)} className={`flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-2 py-1 ${focusedId === q.item.id ? 'bg-brand-50 ring-1 ring-brand-700' : ''}`}>
+            {!open && (
+              <>
+                <span className='text-sm'>{t('reader.rowDay', { n })} <strong className='font-semibold'>{day != null ? long(day) : t('reader.rowDaySkipped')}</strong>{isAuto(q) && <span className='ml-1 text-xs text-stone-700' title={t('reader.rowDayAutoHelp')}>{t('reader.rowDayAuto')}</span>}</span>
+                {canChange(q) && (
+                  <button type='button' className='rounded p-1 text-brand-800 hover:bg-sand-100' aria-label={t('reader.rowDayEdit', { n })} title={t('reader.rowDayEdit', { n })} onClick={() => { setEditing(q.item.id); onFocus(q.item.id); }}>
+                    <Pencil />
+                  </button>
+                )}
+              </>
+            )}
+            {open && (
+              <>
+                <label htmlFor={id} className='text-sm'>{t('reader.rowDay', { n })}</label>
+                <input id={id} type='date' max={max} value={value} onChange={(e) => setTyped((x) => ({ ...x, [q.item.id]: e.target.value }))} className='h-9 rounded-md border border-stone-400 bg-white px-2 text-sm' />
+                <button type='button' className='rounded-md bg-brand-700 px-3 py-1 text-sm font-medium text-white hover:bg-brand-800 disabled:bg-stone-200 disabled:text-stone-700' disabled={busy || !ok || refusal != null} onClick={() => { setEditing(null); onAnswer(q, { action: 'confirm', time: dayToTime(value), timePrecision: 'day' }); }}>{t('reader.rowDaySave')}</button>
+                {editing === q.item.id
+                  ? <button type='button' className='text-sm text-brand-800 underline' onClick={() => setEditing(null)}>{t('reader.rowDayCancel')}</button>
+                  : <button type='button' className='text-sm text-stone-700 underline' disabled={busy} onClick={() => onAnswer(q, { action: 'skip' })}>{t('reader.rowDaySkip')}</button>}
+                {refusal != null && <p role='alert' className='w-full text-xs text-red-800'>{refusal}</p>}
+                {refusal == null && hint(q) != null && <p className='w-full text-xs text-amber-800'>{hint(q)}</p>}
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

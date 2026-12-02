@@ -1,0 +1,5 @@
+#!/bin/bash
+set -e
+
+## Added to the git hooks so that no unlinted code is committed
+npm run lint

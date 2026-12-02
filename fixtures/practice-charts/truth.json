@@ -1,0 +1,5522 @@
+[
+ {
+  "file": "chart-01.png",
+  "seed": 7919,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-05-19",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-19",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-05-20",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-05-21",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-05-22",
+      "raw": "2W X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-23",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-24",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-25",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-26",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-27",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-28",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-29",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-30",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-31",
+      "raw": "2W X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-06-01",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-06-16",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-16",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-17",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-18",
+      "raw": "VL 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-19",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-20",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-21",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-22",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-06-23",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-06-24",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-25",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-26",
+      "raw": "10KL AD P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-06-27",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-06-28",
+      "raw": "2W X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-06-29",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-07-14",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-14",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-15",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-16",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-17",
+      "raw": "2 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-18",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-19",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-20",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-21",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-22",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-23",
+      "raw": "10KL AD P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-24",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-25",
+      "raw": "2W X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-26",
+      "raw": "2 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-27",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-02.png",
+  "seed": 15838,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-06-24",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-24",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-25",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-26",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-27",
+      "raw": "4 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-28",
+      "raw": "4 X2",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-29",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-30",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-01",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-02",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-03",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-04",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-05",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-06",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-07",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-07-22",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-22",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-23",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-24",
+      "raw": "VL 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-25",
+      "raw": "2 X2",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-26",
+      "raw": "2 AD",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-27",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-28",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-29",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-30",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-31",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-08-01",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-08-02",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-08-03",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-08-04",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-08-19",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-08-19",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-08-20",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-08-21",
+      "raw": "VL 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-08-22",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-08-23",
+      "raw": "2 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-08-24",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-08-25",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-08-26",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-08-27",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-08-28",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-08-29",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-08-30",
+      "raw": "2W X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-08-31",
+      "raw": "4 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-09-01",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-03.png",
+  "seed": 23757,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-07-10",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-10",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-11",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-12",
+      "raw": "L 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-13",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-14",
+      "raw": "4 AD",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-15",
+      "raw": "8CK AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-16",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-17",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-18",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-19",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-20",
+      "raw": "4 AD",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-21",
+      "raw": "2W AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-22",
+      "raw": "2W X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-23",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-08-07",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-08-07",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-08-08",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-08-09",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-08-10",
+      "raw": "2W X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-08-11",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-08-12",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-08-13",
+      "raw": "10K X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-08-14",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-08-15",
+      "raw": "10KL AD P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-08-16",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-08-17",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-08-18",
+      "raw": "4 X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-08-19",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-08-20",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-09-04",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-09-04",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-09-05",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-09-06",
+      "raw": "L 6C X3",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-09-07",
+      "raw": "2 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-09-08",
+      "raw": "2 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-09-09",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-09-10",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-09-11",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-09-12",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-09-13",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-09-14",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-09-15",
+      "raw": "2W X2",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-09-16",
+      "raw": "4 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-09-17",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-04.png",
+  "seed": 31676,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-01-18",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-01-18",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-01-19",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-01-20",
+      "raw": "L 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-01-21",
+      "raw": "4 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-01-22",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-01-23",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-01-24",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-01-25",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-01-26",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-01-27",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-01-28",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-01-29",
+      "raw": "8C X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-01-30",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-01-31",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-02-15",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-02-15",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-02-16",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-02-17",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-02-18",
+      "raw": "4 AD",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-02-19",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-02-20",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-02-21",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-02-22",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-02-23",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-02-24",
+      "raw": "6C X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-02-25",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-02-26",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-02-27",
+      "raw": "2 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-02-28",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-03-15",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-15",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-16",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-17",
+      "raw": "VL 6C X3",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-18",
+      "raw": "4 AD",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-19",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-03-20",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-03-21",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-03-22",
+      "raw": "8CK X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-03-23",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-03-24",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-03-25",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-03-26",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-03-27",
+      "raw": "2W X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-03-28",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-05.png",
+  "seed": 39595,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-03-07",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-07",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-08",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-09",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-10",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-11",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-03-12",
+      "raw": "6C X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-03-13",
+      "raw": "8CK X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-03-14",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-03-15",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-03-16",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-03-17",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-03-18",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-03-19",
+      "raw": "2W X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-03-20",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-04-04",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-04-04",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-04-05",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-04-06",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-04-07",
+      "raw": "4 X1",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-04-08",
+      "raw": "4 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-04-09",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-04-10",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-04-11",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-04-12",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-04-13",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-04-14",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-04-15",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-04-16",
+      "raw": "2W X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-04-17",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-05-02",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-02",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-05-03",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-05-04",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-05-05",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-06",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-07",
+      "raw": "10K AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-08",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-09",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-10",
+      "raw": "10K X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-11",
+      "raw": "10K X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-12",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-13",
+      "raw": "6C AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-14",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-05-15",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-06.png",
+  "seed": 47514,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-02-27",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-02-27",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-02-28",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-01",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-02",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-03",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-03-04",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-03-05",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-03-06",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-03-07",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-03-08",
+      "raw": "10KL AD P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-03-09",
+      "raw": "8CK X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-03-10",
+      "raw": "2 X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-03-11",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-03-12",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-03-27",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-27",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-28",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-29",
+      "raw": "L 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-30",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-31",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-04-01",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-04-02",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-04-03",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-04-04",
+      "raw": "8CK AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-04-05",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-04-06",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-04-07",
+      "raw": "4 X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-04-08",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-04-09",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-04-24",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-04-24",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-04-25",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-04-26",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-04-27",
+      "raw": "2W X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-04-28",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-04-29",
+      "raw": "8CK X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-04-30",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-01",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-02",
+      "raw": "10KL AD P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-03",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-04",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-05",
+      "raw": "2 X2",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-06",
+      "raw": "4 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-05-07",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-07.png",
+  "seed": 55433,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-05-09",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-09",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-05-10",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-05-11",
+      "raw": "VL 6C X3",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-05-12",
+      "raw": "2W X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-13",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-14",
+      "raw": "8C X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-15",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-16",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-17",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-18",
+      "raw": "10KL AD P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-19",
+      "raw": "8C X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-20",
+      "raw": "2W X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-21",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-05-22",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-06-06",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-06",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-07",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-08",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-09",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-10",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-11",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-12",
+      "raw": "8C X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-06-13",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-06-14",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-15",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-16",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-06-17",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-06-18",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-06-19",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-07-04",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-04",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-05",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-06",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-07",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-08",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-09",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-10",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-11",
+      "raw": "8C X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-12",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-13",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-14",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-15",
+      "raw": "2 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-16",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-17",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-08.png",
+  "seed": 63352,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-05-04",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-04",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-05-05",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-05-06",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-05-07",
+      "raw": "2 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-08",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-09",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-10",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-11",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-12",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-13",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-14",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-15",
+      "raw": "4 X2",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-16",
+      "raw": "2W X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-05-17",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-06-01",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-01",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-02",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-03",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-04",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-05",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-06",
+      "raw": "8CK X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-07",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-06-08",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-06-09",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-10",
+      "raw": "8C X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-11",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-06-12",
+      "raw": "10K X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-06-13",
+      "raw": "4 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-06-14",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-06-29",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-29",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-30",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-01",
+      "raw": "L 6C X3",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-02",
+      "raw": "4 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-03",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-04",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-05",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-06",
+      "raw": "10K AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-07",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-08",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-09",
+      "raw": "10KL AD P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-10",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-11",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-12",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-09.png",
+  "seed": 71271,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-05-31",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-31",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-01",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-02",
+      "raw": "VL 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-03",
+      "raw": "2W X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-04",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-05",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-06",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-06-07",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-06-08",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-09",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-10",
+      "raw": "10KL AD P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-06-11",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-06-12",
+      "raw": "4 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-06-13",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-06-28",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-28",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-29",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-30",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-01",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-02",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-03",
+      "raw": "6C X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-04",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-05",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-06",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-07",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-08",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-09",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-10",
+      "raw": "2 X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-11",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-07-26",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-26",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-27",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-28",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-29",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-30",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-31",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-08-01",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-08-02",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-08-03",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-08-04",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-08-05",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-08-06",
+      "raw": "2W X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-08-07",
+      "raw": "2 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-08-08",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-10.png",
+  "seed": 79190,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-04-09",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-04-09",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-04-10",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-04-11",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-04-12",
+      "raw": "4 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-04-13",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-04-14",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-04-15",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-04-16",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-04-17",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-04-18",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-04-19",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-04-20",
+      "raw": "2 X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-04-21",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-04-22",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-05-07",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-07",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-05-08",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-05-09",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-05-10",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-11",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-12",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-13",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-14",
+      "raw": "10K X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-15",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-16",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-17",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-18",
+      "raw": "4 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-19",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-05-20",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-06-04",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-04",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-05",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-06",
+      "raw": "L 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-07",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-08",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-09",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-10",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-06-11",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-06-12",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-13",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-14",
+      "raw": "2W AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-06-15",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-06-16",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-06-17",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-11.png",
+  "seed": 87109,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-03-15",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-15",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-16",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-17",
+      "raw": "L 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-18",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-19",
+      "raw": "4 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-03-20",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-03-21",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-03-22",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-03-23",
+      "raw": "10KL X1 P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-03-24",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-03-25",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-03-26",
+      "raw": "2 X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-03-27",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-03-28",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-04-12",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-04-12",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-04-13",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-04-14",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-04-15",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-04-16",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-04-17",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-04-18",
+      "raw": "6C AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-04-19",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-04-20",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-04-21",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-04-22",
+      "raw": "4 X1",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-04-23",
+      "raw": "2 X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-04-24",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-04-25",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-05-10",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-10",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-05-11",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-05-12",
+      "raw": "VL 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-05-13",
+      "raw": "4 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-14",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-15",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-16",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-17",
+      "raw": "10K X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-18",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-19",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-20",
+      "raw": "4 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-21",
+      "raw": "2W X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-22",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-05-23",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-12.png",
+  "seed": 95028,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-06-20",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-20",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-21",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-22",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-23",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-24",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-25",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-26",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-06-27",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-06-28",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-29",
+      "raw": "10KL AD P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-30",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-01",
+      "raw": "2 AD",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-02",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-03",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-07-18",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-18",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-19",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-20",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-21",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-22",
+      "raw": "4 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-23",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-24",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-25",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-26",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-27",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-28",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-29",
+      "raw": "2W X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-30",
+      "raw": "2W X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-31",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-08-15",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-08-15",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-08-16",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-08-17",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-08-18",
+      "raw": "2 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-08-19",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-08-20",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-08-21",
+      "raw": "10K AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-08-22",
+      "raw": "8CK AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-08-23",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-08-24",
+      "raw": "10K X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-08-25",
+      "raw": "10KL AD P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-08-26",
+      "raw": "8CK AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-08-27",
+      "raw": "4 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-08-28",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-13.png",
+  "seed": 102947,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-05-23",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-23",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-05-24",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-05-25",
+      "raw": "L 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-05-26",
+      "raw": "4 X1",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-27",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-28",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-29",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-30",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-31",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-01",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-02",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-06-03",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-06-04",
+      "raw": "2 X2",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-06-05",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-06-20",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-20",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-21",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-22",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-23",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-24",
+      "raw": "2 X1",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-25",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-26",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-06-27",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-06-28",
+      "raw": "10KL AD P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-29",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-30",
+      "raw": "2W X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-01",
+      "raw": "2W X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-02",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-03",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-07-18",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-18",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-19",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-20",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-21",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-22",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-23",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-24",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-25",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-26",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-27",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-28",
+      "raw": "10KL AD P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-29",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-30",
+      "raw": "2W X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-31",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-14.png",
+  "seed": 110866,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-02-11",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-02-11",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-02-12",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-02-13",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-02-14",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-02-15",
+      "raw": "4 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-02-16",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-02-17",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-02-18",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-02-19",
+      "raw": "10KL AD P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-02-20",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-02-21",
+      "raw": "2W X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-02-22",
+      "raw": "2 X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-02-23",
+      "raw": "4 X2",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-02-24",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-03-11",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-11",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-12",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-13",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-14",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-15",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-03-16",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-03-17",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-03-18",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-03-19",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-03-20",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-03-21",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-03-22",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-03-23",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-03-24",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-04-08",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-04-08",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-04-09",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-04-10",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-04-11",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-04-12",
+      "raw": "2 X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-04-13",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-04-14",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-04-15",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-04-16",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-04-17",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-04-18",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-04-19",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-04-20",
+      "raw": "4 X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-04-21",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-15.png",
+  "seed": 118785,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-07-10",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-10",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-11",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-12",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-13",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-14",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-15",
+      "raw": "8CK X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-16",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-17",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-18",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-19",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-20",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-21",
+      "raw": "4 X1",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-22",
+      "raw": "2 X2",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-23",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-08-07",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-08-07",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-08-08",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-08-09",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-08-10",
+      "raw": "2W AD",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-08-11",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-08-12",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-08-13",
+      "raw": "10K X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-08-14",
+      "raw": "10K AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-08-15",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-08-16",
+      "raw": "6C X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-08-17",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-08-18",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-08-19",
+      "raw": "4 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-08-20",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-09-04",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-09-04",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-09-05",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-09-06",
+      "raw": "L 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-09-07",
+      "raw": "4 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-09-08",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-09-09",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-09-10",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-09-11",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-09-12",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-09-13",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-09-14",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-09-15",
+      "raw": "6C X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-09-16",
+      "raw": "4 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-09-17",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-16.png",
+  "seed": 126704,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-05-17",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-05-17",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-05-18",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-05-19",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-05-20",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-21",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-22",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-23",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-24",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-25",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-26",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-27",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-28",
+      "raw": "2 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-29",
+      "raw": "2 X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-05-30",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-06-14",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-06-14",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-06-15",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-06-16",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-06-17",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-06-18",
+      "raw": "4 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-06-19",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-06-20",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-06-21",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-06-22",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-06-23",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-06-24",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-06-25",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-06-26",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-06-27",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-07-12",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-12",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-13",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-14",
+      "raw": "L 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-15",
+      "raw": "4 X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-16",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-17",
+      "raw": "6C X3",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-18",
+      "raw": "10K X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-19",
+      "raw": "8C X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-20",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-21",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-22",
+      "raw": "10KL X2 P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-23",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-24",
+      "raw": "2 X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-25",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-17.png",
+  "seed": 134623,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-01-06",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-01-06",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-01-07",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-01-08",
+      "raw": "VL 6C X3",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-01-09",
+      "raw": "2W AD",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-01-10",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-01-11",
+      "raw": "6C AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-01-12",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-01-13",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-01-14",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-01-15",
+      "raw": "8C AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-01-16",
+      "raw": "2 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-01-17",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-01-18",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-01-19",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-02-03",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-02-03",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-02-04",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-02-05",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-02-06",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-02-07",
+      "raw": "2W X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-02-08",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-02-09",
+      "raw": "6C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-02-10",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-02-11",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-02-12",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-02-13",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-02-14",
+      "raw": "2 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-02-15",
+      "raw": "2W AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-02-16",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-03-03",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-03",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-04",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-05",
+      "raw": "L 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-06",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-07",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-03-08",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-03-09",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-03-10",
+      "raw": "6C X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-03-11",
+      "raw": "8C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-03-12",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-03-13",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-03-14",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-03-15",
+      "raw": "2 X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-03-16",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-18.png",
+  "seed": 142542,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-01-06",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-01-06",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-01-07",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-01-08",
+      "raw": "VL 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-01-09",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-01-10",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-01-11",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-01-12",
+      "raw": "10K AD",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-01-13",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-01-14",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-01-15",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-01-16",
+      "raw": "10KL AD P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-01-17",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-01-18",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-01-19",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-02-03",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-02-03",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-02-04",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-02-05",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-02-06",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-02-07",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-02-08",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-02-09",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-02-10",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-02-11",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-02-12",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-02-13",
+      "raw": "10KL X3 P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-02-14",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-02-15",
+      "raw": "2W AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-02-16",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-03-03",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-03",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-04",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-05",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-06",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-07",
+      "raw": "4 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-03-08",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-03-09",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-03-10",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-03-11",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-03-12",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-03-13",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-03-14",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-03-15",
+      "raw": "4 X3",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-03-16",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-19.png",
+  "seed": 150461,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-03-02",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-02",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-03",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-03-04",
+      "raw": "VL 6C X3",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-03-05",
+      "raw": "4 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-03-06",
+      "raw": "2 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-03-07",
+      "raw": "6C X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-03-08",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-03-09",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-03-10",
+      "raw": "8C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-03-11",
+      "raw": "10KL X1 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-03-12",
+      "raw": "8CK X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-03-13",
+      "raw": "4 X1",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-03-14",
+      "raw": "4 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-03-15",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-03-30",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-03-30",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-03-31",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-04-01",
+      "raw": "VL 6C X3",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-04-02",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-04-03",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-04-04",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-04-05",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-04-06",
+      "raw": "8CK X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-04-07",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-04-08",
+      "raw": "8C X2",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-04-09",
+      "raw": "10KL AD P",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-04-10",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-04-11",
+      "raw": "2W X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-04-12",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-04-27",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-04-27",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-04-28",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-04-29",
+      "raw": "VL 6C X1",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-04-30",
+      "raw": "2W X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-05-01",
+      "raw": "2W X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-05-02",
+      "raw": "8C X1",
+      "stamp": "yellow-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-05-03",
+      "raw": "6C AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-05-04",
+      "raw": "8CK X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-05-05",
+      "raw": "10KL X2 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-05-06",
+      "raw": "10K AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-05-07",
+      "raw": "2 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-05-08",
+      "raw": "4 AD",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-05-09",
+      "raw": "4 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-05-10",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "chart-20.png",
+  "seed": 158380,
+  "rows": [
+   {
+    "row": 1,
+    "startDate": "2023-07-13",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-07-13",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-07-14",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-07-15",
+      "raw": "L 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-07-16",
+      "raw": "2 X1",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-07-17",
+      "raw": "4 X3",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-07-18",
+      "raw": "8C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-07-19",
+      "raw": "6C X3",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-07-20",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-07-21",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-07-22",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-07-23",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-07-24",
+      "raw": "6C X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-07-25",
+      "raw": "2 X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-07-26",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "startDate": "2023-08-10",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-08-10",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-08-11",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-08-12",
+      "raw": "VL 6C AD",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-08-13",
+      "raw": "2 AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-08-14",
+      "raw": "2 X3",
+      "stamp": "yellow"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-08-15",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-08-16",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-08-17",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-08-18",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-08-19",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-08-20",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-08-21",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-08-22",
+      "raw": "2W X1",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-08-23",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   },
+   {
+    "row": 3,
+    "startDate": "2023-09-07",
+    "days": [
+     {
+      "cycleDay": 1,
+      "date": "2023-09-07",
+      "raw": "M",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 2,
+      "date": "2023-09-08",
+      "raw": "H",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 3,
+      "date": "2023-09-09",
+      "raw": "VL 6C X2",
+      "stamp": "red"
+     },
+     {
+      "cycleDay": 4,
+      "date": "2023-09-10",
+      "raw": "2W AD",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 5,
+      "date": "2023-09-11",
+      "raw": "2 X2",
+      "stamp": "green"
+     },
+     {
+      "cycleDay": 6,
+      "date": "2023-09-12",
+      "raw": "8C X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 7,
+      "date": "2023-09-13",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 8,
+      "date": "2023-09-14",
+      "raw": "10K X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 9,
+      "date": "2023-09-15",
+      "raw": "10K X1",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 10,
+      "date": "2023-09-16",
+      "raw": "8CK AD",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 11,
+      "date": "2023-09-17",
+      "raw": "10KL X3 P",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 12,
+      "date": "2023-09-18",
+      "raw": "8CK X2",
+      "stamp": "white-baby"
+     },
+     {
+      "cycleDay": 13,
+      "date": "2023-09-19",
+      "raw": "2W X2",
+      "stamp": "green-baby"
+     },
+     {
+      "cycleDay": 14,
+      "date": "2023-09-20",
+      "raw": "",
+      "stamp": ""
+     }
+    ]
+   }
+  ]
+ }
+]
