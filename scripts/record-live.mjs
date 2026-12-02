@@ -276,7 +276,7 @@ export async function main (argv = process.argv.slice(2)) {
   let last = null;
   let failure = null;
   try {
-    const opened = await session.open({ subject: 'synthetic-record-live', kinds: ['menstrual-cycle-chart'], training: false });
+    const opened = await session.open({ subject: 'synthetic-record-live', training: false });
     sid = opened.results?.session ?? opened.session;
     let env = await session.submit(sid, doc);
     const t0 = Date.now();

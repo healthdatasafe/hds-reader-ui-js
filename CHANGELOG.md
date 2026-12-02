@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.4.1] - 2026-12-02
+- Fixed: `useReaderRun`'s default profile and `record:live` no longer send `kinds: ['menstrual-cycle-chart']`. The engine (v0.55) refuses a session without the lab kind, so the session now opens every kind the key may read.
+
 ## [0.4.0] - 2026-12-02
 - Added: `ReadingSteps` (`hds-reader-ui/curation`): the Reader's steps while it works, with their times since sending (sent, started, N values, N questions, notices, holds, done or failed), a spinner and a running clock on the step under way; a polite live region that does not announce the clock. Presentational over a neutral `ReadingStep[]`, made by `stepsFromConversationAlerts(alerts, sentAt, { about })` for a CMC host (hds-lib `listConversationAlerts`) or `stepsFromSessionRun(run)` for a `useReaderRun` host. From Easy Monitor's `ReadingSteps`.
 - Added: `useReaderRun`'s state carries a `log` (each change of phase, step, status, hold or error code and draft counts, timed; type `RunLogEntry`), and a `now` option for its clock.

@@ -118,7 +118,8 @@ function withLog (next: ReaderRunState, at: number): ReaderRunState {
   const last = next.log[next.log.length - 1];
   return last != null && sameEntry(last, { ...entry, at: last.at }) ? next : { ...next, log: [...next.log, entry] };
 }
-const DEFAULT_PROFILE: ReaderProfile = { subject: 'hds-reader-ui', kinds: ['menstrual-cycle-chart'] };
+// no `kinds`: the engine opens every kind the key may read (it requires the lab kind in a session, v0.55)
+const DEFAULT_PROFILE: ReaderProfile = { subject: 'hds-reader-ui' };
 const PREPARE_TIMEOUT_MS = 600_000;
 
 const isView = (r: any): r is DraftView => r != null && Array.isArray(r.values) && Array.isArray(r.questions);
