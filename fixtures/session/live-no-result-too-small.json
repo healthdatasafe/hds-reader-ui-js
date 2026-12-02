@@ -1,0 +1,196 @@
+{
+  "format": "hds-reader-recording/1",
+  "synthetic": true,
+  "handWritten": false,
+  "engineVersion": "0.55.1",
+  "kbVersion": "0.21.0",
+  "entries": [
+    {
+      "seq": 1,
+      "method": "POST",
+      "path": "/sessions",
+      "status": 201,
+      "responseJson": {
+        "session": "c882adee-3bae-4dea-bbfc-5629919f2d5a",
+        "status": "opened",
+        "results": {
+          "session": "c882adee-3bae-4dea-bbfc-5629919f2d5a",
+          "expiresAt": 1796300832.901,
+          "idleS": 7200,
+          "allowed": {
+            "kinds": [
+              "laboratory-report",
+              "menstrual-cycle-chart"
+            ],
+            "scopes": [
+              "read:laboratory-report",
+              "read:menstrual-cycle-chart",
+              "train:propose"
+            ]
+          }
+        },
+        "cost": []
+      },
+      "elapsedMs": 135,
+      "requestJson": {
+        "subject": "synthetic-record-live",
+        "training": false
+      }
+    },
+    {
+      "seq": 2,
+      "method": "POST",
+      "path": "/sessions/:session/documents",
+      "status": 200,
+      "responseJson": {
+        "session": "c882adee-3bae-4dea-bbfc-5629919f2d5a",
+        "status": "prepared",
+        "results": {
+          "documents": [
+            {
+              "documentId": "doc-Uw5pMg1eb9Fj0sGo4kFU-c",
+              "mediaType": "image/png",
+              "size": 75076,
+              "hash": "Uw5pMg1eb9Fj0sGo4kFU-cWSPrw0dauUuzoxBb9J6TY",
+              "pages": [
+                1
+              ],
+              "pageCount": 1,
+              "readable": true,
+              "quality": [
+                {
+                  "code": "too-small",
+                  "pages": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ],
+          "submission": {
+            "hash": "Uw5pMg1eb9Fj0sGo4kFU-cWSPrw0dauUuzoxBb9J6TY",
+            "pageCount": 1
+          }
+        },
+        "cost": [
+          {
+            "task": "prepare",
+            "arm": "rules",
+            "ms": 955,
+            "calls": 0,
+            "device": "host-ch"
+          }
+        ]
+      },
+      "elapsedMs": 1074,
+      "document": {
+        "sha256": "530e69320d5e6fd163d2c1a8e24154f9c5923ebc3475ab94bb3a3105bf49e936",
+        "mediaType": "image/png",
+        "size": 75076
+      }
+    },
+    {
+      "seq": 3,
+      "method": "POST",
+      "path": "/sessions/:session/documents/:document/read",
+      "status": 202,
+      "responseJson": {
+        "session": "c882adee-3bae-4dea-bbfc-5629919f2d5a",
+        "status": "reading",
+        "results": {
+          "documentId": "doc-Uw5pMg1eb9Fj0sGo4kFU-c",
+          "values": [],
+          "questions": [],
+          "notices": [],
+          "kb": {
+            "version": "0.21.0",
+            "base": "0.21.0",
+            "deployment": "demo-reader-s"
+          }
+        },
+        "cost": []
+      },
+      "elapsedMs": 124
+    },
+    {
+      "seq": 4,
+      "method": "GET",
+      "path": "/sessions/:session/documents/:document",
+      "status": 200,
+      "responseJson": {
+        "session": "c882adee-3bae-4dea-bbfc-5629919f2d5a",
+        "status": "read",
+        "results": {
+          "documentId": "doc-Uw5pMg1eb9Fj0sGo4kFU-c",
+          "values": [],
+          "questions": [],
+          "notices": [
+            "no-result-found"
+          ],
+          "kb": {
+            "version": "0.21.0",
+            "base": "0.21.0",
+            "deployment": "demo-reader-s"
+          }
+        },
+        "cost": []
+      },
+      "elapsedMs": 116
+    },
+    {
+      "seq": 5,
+      "method": "GET",
+      "path": "/sessions/:session/documents/:document",
+      "status": 200,
+      "responseJson": {
+        "session": "c882adee-3bae-4dea-bbfc-5629919f2d5a",
+        "status": "read",
+        "results": {
+          "documentId": "doc-Uw5pMg1eb9Fj0sGo4kFU-c",
+          "values": [],
+          "questions": [],
+          "notices": [
+            "no-result-found"
+          ],
+          "kb": {
+            "version": "0.21.0",
+            "base": "0.21.0",
+            "deployment": "demo-reader-s"
+          }
+        },
+        "cost": []
+      },
+      "elapsedMs": 110
+    },
+    {
+      "seq": 6,
+      "method": "DELETE",
+      "path": "/sessions/:session",
+      "status": 200,
+      "responseJson": {
+        "session": "c882adee-3bae-4dea-bbfc-5629919f2d5a",
+        "status": "closed",
+        "results": {
+          "records": 1,
+          "total": {
+            "task": "prepare",
+            "arm": "rules",
+            "ms": 955,
+            "calls": 0,
+            "device": "host-ch"
+          }
+        },
+        "cost": [
+          {
+            "task": "prepare",
+            "arm": "rules",
+            "ms": 955,
+            "calls": 0,
+            "device": "host-ch"
+          }
+        ]
+      },
+      "elapsedMs": 38
+    }
+  ]
+}
