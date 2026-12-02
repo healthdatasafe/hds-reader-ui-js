@@ -51,12 +51,12 @@ export function RowDays ({ rows, canChange, suggest, hint = () => null, refuse =
         const refusal = ok ? refuse(q, value) : null;
         const id = `row-day-${q.item.id}`;
         return (
-          <li key={q.item.id} onFocusCapture={() => onFocus(q.item.id)} onPointerDown={() => onFocus(q.item.id)} className={`flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-2 py-1 ${focusedId === q.item.id ? 'bg-brand-50 ring-1 ring-brand-700' : ''}`}>
+          <li key={q.item.id} onFocusCapture={() => onFocus(q.item.id)} onPointerDown={() => onFocus(q.item.id)} className={`flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-2 py-1 ${focusedId === q.item.id ? 'bg-reader-selected ring-1 ring-reader-accent' : ''}`}>
             {!open && (
               <>
                 <span className='text-sm'>{t('reader.rowDay', { n })} <strong className='font-semibold'>{day != null ? long(day) : t('reader.rowDaySkipped')}</strong>{isAuto(q) && <span className='ml-1 text-xs text-stone-700' title={t('reader.rowDayAutoHelp')}>{t('reader.rowDayAuto')}</span>}</span>
                 {canChange(q) && (
-                  <button type='button' className='rounded p-1 text-brand-800 hover:bg-sand-100' aria-label={t('reader.rowDayEdit', { n })} title={t('reader.rowDayEdit', { n })} onClick={() => { setEditing(q.item.id); onFocus(q.item.id); }}>
+                  <button type='button' className='rounded p-1 text-reader-accent-text hover:bg-reader-hover' aria-label={t('reader.rowDayEdit', { n })} title={t('reader.rowDayEdit', { n })} onClick={() => { setEditing(q.item.id); onFocus(q.item.id); }}>
                     <Pencil />
                   </button>
                 )}
@@ -66,9 +66,9 @@ export function RowDays ({ rows, canChange, suggest, hint = () => null, refuse =
               <>
                 <label htmlFor={id} className='text-sm'>{t('reader.rowDay', { n })}</label>
                 <input id={id} type='date' max={max} value={value} onChange={(e) => setTyped((x) => ({ ...x, [q.item.id]: e.target.value }))} className='h-9 rounded-md border border-stone-400 bg-white px-2 text-sm' />
-                <button type='button' className='rounded-md bg-brand-700 px-3 py-1 text-sm font-medium text-white hover:bg-brand-800 disabled:bg-stone-200 disabled:text-stone-700' disabled={busy || !ok || refusal != null} onClick={() => { setEditing(null); onAnswer(q, { action: 'confirm', time: dayToTime(value), timePrecision: 'day' }); }}>{t('reader.rowDaySave')}</button>
+                <button type='button' className='rounded-md bg-reader-accent px-3 py-1 text-sm font-medium text-reader-on-accent hover:bg-reader-accent-hover disabled:bg-stone-200 disabled:text-stone-700' disabled={busy || !ok || refusal != null} onClick={() => { setEditing(null); onAnswer(q, { action: 'confirm', time: dayToTime(value), timePrecision: 'day' }); }}>{t('reader.rowDaySave')}</button>
                 {editing === q.item.id
-                  ? <button type='button' className='text-sm text-brand-800 underline' onClick={() => setEditing(null)}>{t('reader.rowDayCancel')}</button>
+                  ? <button type='button' className='text-sm text-reader-accent-text underline' onClick={() => setEditing(null)}>{t('reader.rowDayCancel')}</button>
                   : <button type='button' className='text-sm text-stone-700 underline' disabled={busy} onClick={() => onAnswer(q, { action: 'skip' })}>{t('reader.rowDaySkip')}</button>}
                 {refusal != null && <p role='alert' className='w-full text-xs text-red-800'>{refusal}</p>}
                 {refusal == null && hint(q) != null && <p className='w-full text-xs text-amber-800'>{hint(q)}</p>}

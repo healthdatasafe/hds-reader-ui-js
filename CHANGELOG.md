@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Changed: brand-neutral styling. The components no longer need the host's `brand-*`/`sand-*` colours: import `hds-reader-ui/css/tokens.css` (the `reader-*` colours on `--hds-reader-ui-*` variables, defaulting to hds-style tokens) beside the `@source`; README gives Easy Monitor's mapping.
 
 ## [0.1.0] - 2026-12-02
 - Added: `hds-reader-ui/creighton`: the typed Creighton chart (`readCell`, `readRow`, `rowProblem`, `restoreChart`, `toValues`, `prepareChart`, `chartOf`, `notationOf`, `cellOf`, `useChartNotation`…), extracted from Easy Monitor (`custom-easy-monitor` 5b007a7) with its tests. `ChartDraft` is also exported as `TypedChart`.

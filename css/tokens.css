@@ -1,0 +1,39 @@
+/*
+ * hds-reader-ui — theming contract
+ *
+ * Import this in your app's main CSS file AFTER @import "tailwindcss", and scan the components:
+ *   @import "tailwindcss";
+ *   @import "hds-reader-ui/css/tokens.css";
+ *   @source "../node_modules/hds-reader-ui/src";
+ *
+ * The components colour themselves with the `reader-*` Tailwind colours below (bg-reader-accent,
+ * border-reader-border, …). Each one reads a lib-scoped variable, `--hds-reader-ui-<role>`, and falls back to the
+ * hds-style palette token for that role (`--hds-primary`, `--hds-card`, …), then to the HDS patient light value. So:
+ *   - with hds-style's palettes the components follow the active palette;
+ *   - without hds-style they render in the HDS patient look;
+ *   - a host rebrands them by setting the variables, for instance on :root:
+ *       :root { --hds-reader-ui-accent: #7C3AED; }
+ *
+ * `inline`: the utilities read the variables where they are used, so a value set on any ancestor applies.
+ */
+
+@theme inline {
+  /* the primary button, the chosen layout's edge, the focused row's ring, a splitter's grip when hovered or focused */
+  --color-reader-accent: var(--hds-reader-ui-accent, var(--hds-primary, #0B7A70));
+  /* the primary button under the pointer */
+  --color-reader-accent-hover: var(--hds-reader-ui-accent-hover, color-mix(in oklch, var(--hds-reader-ui-accent, var(--hds-primary, #0B7A70)) 85%, black));
+  /* text on the accent (the primary button's label) */
+  --color-reader-on-accent: var(--hds-reader-ui-on-accent, var(--hds-primary-foreground, #FFFFFF));
+  /* accent-coloured text and icons on the surface: layout buttons, the edit pencil, the cancel link */
+  --color-reader-accent-text: var(--hds-reader-ui-accent-text, var(--hds-accent-foreground, #0B7A70));
+  /* the chosen layout's and the focused row's background */
+  --color-reader-selected: var(--hds-reader-ui-selected, var(--hds-accent, #F0FDF9));
+  /* an icon button under the pointer */
+  --color-reader-hover: var(--hds-reader-ui-hover, var(--hds-muted, #F1F5F9));
+  /* the zones' background */
+  --color-reader-surface: var(--hds-reader-ui-surface, var(--hds-card, #FFFFFF));
+  /* the zones' edge (decorative) */
+  --color-reader-border: var(--hds-reader-ui-border, var(--hds-border, #E5E7EB));
+  /* a splitter's grip at rest */
+  --color-reader-grip: var(--hds-reader-ui-grip, var(--hds-input, #848C97));
+}

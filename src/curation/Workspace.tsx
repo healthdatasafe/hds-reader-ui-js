@@ -189,15 +189,15 @@ export function Workspace ({ head, picture, work, document }: { head: ReactNode;
 
   const ctx = useMemo<Ctx>(() => ({ targets, widths, picture: focus, setPicture }), [targets, widths, focus, setPicture]);
   const g = { areas: AREAS[layout], ...tracks(layout, sizes, gridW) };
-  const zoneClass = 'em-zone relative min-h-0 min-w-0 overflow-auto rounded-xl border border-sand-200 bg-white p-3';
+  const zoneClass = 'em-zone relative min-h-0 min-w-0 overflow-auto rounded-xl border border-reader-border bg-reader-surface p-3';
   return (
     <WorkspaceContext.Provider value={ctx}>
       <div className='flex flex-wrap items-center gap-x-4 gap-y-1'>
         <div className='flex min-w-0 grow flex-wrap items-baseline gap-x-3 gap-y-1'>{head}</div>
         {wide && (
-          <div role='group' aria-label={t('workspace.layout')} className='flex gap-1 text-brand-800'>
+          <div role='group' aria-label={t('workspace.layout')} className='flex gap-1 text-reader-accent-text'>
             {LAYOUTS.map((l) => (
-              <button key={l} type='button' aria-pressed={layout === l} title={t(`workspace.layouts.${l}`)} aria-label={t(`workspace.layouts.${l}`)} onClick={() => choose(l)} className={`rounded-md border p-1 ${layout === l ? 'border-brand-700 bg-brand-50' : 'border-transparent hover:bg-sand-100'}`}>
+              <button key={l} type='button' aria-pressed={layout === l} title={t(`workspace.layouts.${l}`)} aria-label={t(`workspace.layouts.${l}`)} onClick={() => choose(l)} className={`rounded-md border p-1 ${layout === l ? 'border-reader-accent bg-reader-selected' : 'border-transparent hover:bg-reader-hover'}`}>
                 <LayoutIcon layout={l} />
               </button>
             ))}
@@ -253,7 +253,7 @@ export function Workspace ({ head, picture, work, document }: { head: ReactNode;
             }}
             onDoubleClick={() => setSizes(DEFAULT_SIZES)}
           >
-            <span aria-hidden='true' className={`rounded-full bg-sand-300 group-hover:bg-brand-700 group-focus-visible:bg-brand-700 ${hd.vertical ? 'h-10 w-1' : 'h-1 w-10'}`} />
+            <span aria-hidden='true' className={`rounded-full bg-reader-grip group-hover:bg-reader-accent group-focus-visible:bg-reader-accent ${hd.vertical ? 'h-10 w-1' : 'h-1 w-10'}`} />
           </div>
         ))}
       </div>

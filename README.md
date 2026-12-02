@@ -33,9 +33,56 @@ import { ReaderUiProvider } from 'hds-reader-ui';
 
 ## Styling
 
-The components carry Tailwind v4 utility classes. The host scans them
-(`@source "../node_modules/hds-reader-ui/src/**/*.{ts,tsx}";`) and defines the `brand-50/100/700/800/900` and
-`sand-50/100/200/300` colours. The hook classes `em-zone`, `em-splitter` and `em-tone` are left for host CSS.
+hds-reader-ui is brand-neutral and depends on no design-system package. Its components carry Tailwind v4 utility
+classes, as hds-forms-js does, so the host needs two lines next to Tailwind:
+
+```css
+@import "tailwindcss";
+@import "hds-reader-ui/css/tokens.css";
+@source "../node_modules/hds-reader-ui/src/**/*.{ts,tsx}";
+```
+
+| What | Why |
+|------|-----|
+| `css/tokens.css` | defines the `reader-*` colours the components use (`bg-reader-accent`, `border-reader-border`, …); without it those classes generate nothing |
+| `@source` | Tailwind v4 does not scan `node_modules`: without it the components' utility classes are missing from the host's CSS |
+
+Each colour reads a variable of the library, which falls back to the hds-style palette token for that role, then to
+the HDS patient light value. With hds-style's `palettes.css` the components follow the active palette; without it they
+render in the HDS patient look.
+
+| Variable | Role | Default |
+|---|---|---|
+| `--hds-reader-ui-accent` | primary button, chosen layout's edge, focused row's ring, splitter grip when hovered or focused | `--hds-primary` (`#0B7A70`) |
+| `--hds-reader-ui-accent-hover` | primary button under the pointer | accent mixed with 15% black |
+| `--hds-reader-ui-on-accent` | the primary button's label | `--hds-primary-foreground` (`#FFFFFF`) |
+| `--hds-reader-ui-accent-text` | layout buttons, edit pencil, cancel link | `--hds-accent-foreground` (`#0B7A70`) |
+| `--hds-reader-ui-selected` | chosen layout's and focused row's background | `--hds-accent` (`#F0FDF9`) |
+| `--hds-reader-ui-hover` | an icon button under the pointer | `--hds-muted` (`#F1F5F9`) |
+| `--hds-reader-ui-surface` | the zones' background | `--hds-card` (`#FFFFFF`) |
+| `--hds-reader-ui-border` | the zones' edge | `--hds-border` (`#E5E7EB`) |
+| `--hds-reader-ui-grip` | a splitter's grip at rest | `--hds-input` (`#848C97`) |
+
+Set any of them to rebrand, on `:root` or on any ancestor of the components. Easy Monitor keeps its own look with its
+brand variables (`--brand-*` from the brand's theme file, `--sand-*` with its stone fallbacks; the demo brand is
+`#eef6f5` / `#17635b` / `#124f49` and sand `#f4eee4` / `#e5dacb` / `#cdbda7`):
+
+```css
+:root {
+  --hds-reader-ui-accent: var(--brand-700);
+  --hds-reader-ui-accent-hover: var(--brand-800);
+  --hds-reader-ui-on-accent: #fff;
+  --hds-reader-ui-accent-text: var(--brand-800);
+  --hds-reader-ui-selected: var(--brand-50);
+  --hds-reader-ui-hover: var(--sand-100, #f5f5f4);
+  --hds-reader-ui-surface: #fff;
+  --hds-reader-ui-border: var(--sand-200, #e7e5e4);
+  --hds-reader-ui-grip: var(--sand-300, #d6d3d1);
+}
+```
+
+Neutral text, inputs and picture marks keep stock Tailwind colours (`stone-*`, `sky-*`, `red-*`, `amber-*`); the tone
+marks use `TONE_RGB`. The hook classes `em-zone`, `em-splitter` and `em-tone` are left for host CSS.
 
 ## Fixtures
 

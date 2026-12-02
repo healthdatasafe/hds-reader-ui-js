@@ -26,12 +26,14 @@
     },
     "./src/*": "./src/*",
     "./js/*": "./js/*",
-    "./fixtures/*": "./fixtures/*"
+    "./fixtures/*": "./fixtures/*",
+    "./css/*": "./css/*"
   },
   "files": [
     "js",
     "src",
-    "fixtures"
+    "fixtures",
+    "css"
   ],
   "engines": {
     "node": ">=24"
