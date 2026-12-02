@@ -19,7 +19,9 @@ export const READER_UI_TEXTS = {
   'workspace.resize.rows': { en: 'Height between photo and chart (arrow keys; double-click: default sizes)', fr: 'Hauteur entre photo et tableau (flèches ; double-clic : tailles par défaut)', 'pt-BR': 'Altura entre a foto e o gráfico (setas; duplo clique: tamanhos padrão)' },
   'workspace.wholePhoto': { en: 'Whole photo', fr: 'Toute la photo', 'pt-BR': 'Foto inteira' },
   'workspace.markedBox': { en: 'The marked box', fr: 'La case marquée', 'pt-BR': 'O quadro marcado' },
-  'workspace.intensity': { en: 'Intensity', fr: 'Intensité', 'pt-BR': 'Intensidade' },
+  // 0.5.0: a box on the picture (`PictureSync`)
+  'workspace.box': { en: 'Row {{row}}, day {{day}}', fr: 'Ligne {{row}}, jour {{day}}', 'pt-BR': 'Linha {{row}}, dia {{day}}' },
+  'workspace.intensity':{ en: 'Intensity', fr: 'Intensité', 'pt-BR': 'Intensidade' },
   'workspace.tones.legend': { en: 'Box colours', fr: 'Couleurs des cases', 'pt-BR': 'Cores dos quadros' },
   'workspace.tones.done': { en: 'Done', fr: 'Validée', 'pt-BR': 'Concluído' },
   'workspace.tones.sure': { en: 'Read with confidence', fr: 'Lecture sûre', 'pt-BR': 'Lido com segurança' },

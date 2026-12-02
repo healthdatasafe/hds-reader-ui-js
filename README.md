@@ -8,7 +8,7 @@ workspace (picture, tasks, digital chart), the picture zone, the row-day lines, 
 | Import | What |
 |---|---|
 | `hds-reader-ui` | the chart-control tools (same as `/curation`) and the library's settings |
-| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `RowDays`, `ReadingSteps` with `stepsFromConversationAlerts` and `stepsFromSessionRun`, `readerPhaseOf`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day deductions (`deducedRowDay`, `nextDeducedRow`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
+| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `PictureSync` with `usePictureSync`, `pictureBoxesOf` and `toneOf`, `RowDays`, `ReadingSteps` with `stepsFromConversationAlerts` and `stepsFromSessionRun`, `readerPhaseOf`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day deductions (`deducedRowDay`, `nextDeducedRow`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
 | `hds-reader-ui/creighton` | the typed Creighton chart: `readCell`, `readRow`, `rowProblem`, `validDate`, `dateOf`, `restoreChart`, `startChart`, `codesOf`, `prepareChart`, `toValues`, `formOf`, `chartOf`, `summarize`, `notationOf`, `cellOf`, `useChartNotation`, `ChartDraft` (alias `TypedChart`), `ItemModel`, `LoadValue` |
 | `hds-reader-ui/session` | the Reader's session API, live or replayed: `createReaderClient`, `recordingFetch`, `replayFetch`, `createRecording`, `sessionActions`, `createDecisionStore`, `useChartDraft`, `useReaderRun`, `correctionExport` (see "Session") |
 
@@ -140,6 +140,46 @@ With Tailwind v4 the host's CSS also needs the tokens and the sources of the UI 
 ```
 
 The build is unaffected. In vitest, inline them: `test.server.deps.inline: ['hds-reader-ui', 'hds-forms-js', 'hds-feminine-cycle-ui']`.
+
+## Syncing the picture and the chart
+
+`PictureSync` ties the picture zone to hds-forms-js's `ChartReview`: it draws a box on the picture for each day of the
+chart draft that has an anchor, with its tone, and keeps one selection for both. A day selected in the chart is framed
+on the picture; a box clicked on the picture calls `onPick` with that day, for the host to select in the chart. It draws
+nothing itself: put it anywhere inside the `Workspace`, next to a `<Picture fallback={…} />` in the picture zone.
+
+```tsx
+import { chartDraftOf, ChartReview, type ChartSelection } from 'hds-forms-js/conversation';
+import { Picture, PictureSync, Workspace } from 'hds-reader-ui/curation';
+
+const draft = useMemo(() => chartDraftOf(conversation, { sent }), [conversation, sent]);  // a session host: run.draft
+const [selected, setSelected] = useState<ChartSelection | null>(null);
+
+<PictureSync url={photoUrl} draft={draft} conversation={conversation} selected={selected} focusedRow={rowInHand}
+  label={documentName} onPick={setSelected} page={1} />
+<ChartReview conversation={conversation} selected={selected} onSelect={(info) => setSelected(info && { cycleId: info.cycleId, day: info.day })} … />
+```
+
+| Prop | |
+|---|---|
+| `url` | the picture the anchors point into; null (a PDF) leaves the host's fallback |
+| `draft`, `conversation` | the chart draft (`chartDraftOf`, or a `useReaderRun`'s `draft`) and its conversation: an HDS document conversation or a Reader session's, nothing else is read |
+| `selected` | the day in hand, `{ cycleId, day }`, as `ChartReview` takes it; framed and named on the picture |
+| `focusedRow` | the row in hand while no day is: its `which-row-date` question id or its row id; its row is framed |
+| `label` | the picture's name while no day is in hand |
+| `onPick` | a box clicked: its `{ cycleId, day }` |
+| `page` | only that page's anchors (a scan of one page: `page={1}`); left out, every page's anchors on the one picture, the host choosing which page's picture `url` is |
+| `boxLabel` | `(row, day) => string`; default the library's `workspace.box`, "Row 1, day 3" / "Ligne 1, jour 3" / "Linha 1, dia 3", also replaced with `ReaderUiProvider strings` |
+
+The tones (`toneOf(ref, dated, conversation)`, also exported) are the chart's: **to settle** when the row has no day yet
+or a part of the box not read is still open, **to check** when an open value was not read clearly (`status` other than
+`clear`), **read with confidence** when every open value was, **done** when nothing is open; no tone for a box with
+nothing read. `pictureBoxesOf(draft, conversation, { label, page })` gives the boxes without drawing them, and
+`usePictureSync(props)` is the component as a hook.
+
+`usePictureFocus` (which `PictureSync` uses) sets the picture zone again whenever what it shows changes: its `id`,
+picture, label, anchor, selected box, or a box's place, label or tone. A label that follows the language therefore needs
+no new `id`.
 
 ## Row days
 

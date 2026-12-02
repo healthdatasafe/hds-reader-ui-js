@@ -6,6 +6,8 @@
 export { Workspace, InZone, LAYOUTS, useInWorkspace, useZoneWidth, usePictureFocus, usePictureShown } from './Workspace';
 export type { Zone, Layout, PictureBox, PictureFocus } from './Workspace';
 export { Picture } from './Picture';
+export { PictureSync, usePictureSync, pictureBoxesOf, toneOf } from './PictureSync';
+export type { PictureSyncProps, PictureSyncBox, PictureSyncConversation, ToneConversation } from './PictureSync';
 export { RowDays, type RowDayDiscrepancy } from './RowDays';
 export { ReadingSteps } from './ReadingSteps';
 export { stepsFromConversationAlerts, stepsFromSessionRun } from './stepsOf';

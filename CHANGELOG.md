@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0] - 2026-12-02
+- Added: `PictureSync` / `usePictureSync` (`hds-reader-ui/curation`): the picture's boxes from a chart draft's anchors (hds-forms-js `chartDraftOf`, or a `useReaderRun`'s `draft`), toned, the selection kept in sync both ways with `ChartReview` (`selected` frames its box, a click gives `onPick({ cycleId, day })`), the row in hand framed (`focusedRow`: its question id or row id). `page` keeps one page's anchors (a one-page scan), else every page's. Reads only a document conversation's `proposedValues` and `questions`: works for an HDS conversation and a Reader session's. Generalised from the trainer's.
+- Added: `toneOf(ref, dated, conversation)` (a box's tone: to settle, to check, read with confidence, done) and `pictureBoxesOf(draft, conversation, { label, page })`. Types `PictureSyncProps`, `PictureSyncBox`, `PictureSyncConversation`, `ToneConversation`.
+- Added: text `workspace.box` ("Row {{row}}, day {{day}}") in English, French and Brazilian Portuguese; replaced by `ReaderUiProvider strings` or `PictureSync`'s `boxLabel`. The pt-BR is not yet reviewed by a native speaker.
+- Changed: `usePictureFocus` sets the picture zone again whenever what it shows changes (its id, picture, label, anchor, selected box, or a box's place, label or tone), not only when its `id` does. A label that changes with the language no longer stays stale (Mater Fecunda: "Row 1, day 1" stayed after switching to pt-BR), and hosts need not put labels or tones in the `id`.
+
 ## [0.4.1] - 2026-12-02
 - Fixed: `useReaderRun`'s default profile and `record:live` no longer send `kinds: ['menstrual-cycle-chart']`. The engine (v0.55) refuses a session without the lab kind, so the session now opens every kind the key may read.
 

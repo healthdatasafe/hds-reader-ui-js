@@ -3,7 +3,7 @@ import { act, useState } from 'react';
 import { settings } from 'hds-lib';
 import { Workspace, InZone, useInWorkspace, usePictureFocus, type PictureFocus } from '../../src/curation/Workspace';
 import { Picture } from '../../src/curation/Picture';
-import { ReaderUiProvider } from '../../src/config';
+import { ReaderUiProvider, useReaderUiText } from '../../src/config';
 import { render, click, byLabel } from '../render';
 
 const realMatchMedia = window.matchMedia;
@@ -113,6 +113,31 @@ describe('the picture zone', () => {
     const view = render(<Workspace head={null} picture={<Picture fallback={<p>whole photo</p>} />} work={<CopyTask />} document={null} />);
     expect(view.container.textContent).toContain('inside');
     expect(byLabel(view.container, 'Day 2 · Done')).not.toBeNull();
+    view.unmount();
+  });
+  it('is set again when only the language changes: a label that follows it needs no new id', () => {
+    screen(false);
+    function Localized () {
+      const t = useReaderUiText();
+      const box = t('workspace.box', { row: 1, day: 1 });
+      usePictureFocus({ id: 'same', url: 'data:image/png;base64,AAAA', anchor: { page: 1, bbox: [10, 10, 5, 5] }, label: box, boxes: [{ key: 'a', bbox: [10, 10, 5, 5], label: box, tone: 'check' }] });
+      return null;
+    }
+    const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<Localized />} document={null} />);
+    expect(view.container.querySelector('[role="toolbar"]')?.textContent).toContain('Row 1, day 1');
+    act(() => { settings.setPreferredLocales(['pt-BR']); });
+    expect(view.container.querySelector('[role="toolbar"]')?.textContent).toContain('Linha 1, dia 1');
+    expect(byLabel(view.container, 'Linha 1, dia 1 · A conferir')).not.toBeNull();
+    view.unmount();
+  });
+  it('is set again when a box\'s tone or place changes under the same id', () => {
+    screen(false);
+    const at = (tone: 'check' | 'done', x: number): PictureFocus => ({ id: 'same', url: 'data:image/png;base64,AAAA', anchor: null, label: 'chart', boxes: [{ key: 'a', bbox: [x, 10, 5, 5], label: 'Day 1', tone }] });
+    function Fixed ({ focus: f }: { focus: PictureFocus }) { usePictureFocus(f); return null; }
+    const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<Fixed focus={at('check', 10)} />} document={null} />);
+    expect(byLabel(view.container, 'Day 1 · To check')).not.toBeNull();
+    view.rerender(<Workspace head={null} picture={<Picture fallback={null} />} work={<Fixed focus={at('done', 30)} />} document={null} />);
+    expect((byLabel(view.container, 'Day 1 · Done') as HTMLElement).style.left).toBe('30%');
     view.unmount();
   });
   it('keeps the overlay intensity under its key', () => {

@@ -66,10 +66,26 @@ export const useInWorkspace = (): boolean => useContext(WorkspaceContext) != nul
 /** A zone's width in px (0 outside a workspace or before it is drawn). */
 export const useZoneWidth = (zone: Zone): number => useContext(WorkspaceContext)?.widths[zone] ?? 0;
 
-/** Points the picture zone at a place on the document (a marked box); null: back to the whole photo. Cleared on unmount. */
+const SEP = '\u0000';
+const FIELD = '\u0001';
+/**
+ * What a focus shows, as one string: its id, picture, label, anchor, selected box and each box's key, place, label and
+ * tone. Two focuses with the same signature draw the same picture zone.
+ */
+function signatureOf (f: PictureFocus): string {
+  const at = (b?: readonly number[]) => b?.join(',') ?? '';
+  return [f.id, f.url, f.label, f.anchor == null ? '' : `${f.anchor.page}${FIELD}${at(f.anchor.bbox)}`, f.selectedKey ?? '',
+    ...(f.boxes ?? []).map((b) => [b.key, at(b.bbox), b.label, b.tone ?? ''].join(FIELD))].join(SEP);
+}
+
+/**
+ * Points the picture zone at a place on the document (a marked box); null: back to the whole photo. Cleared on unmount.
+ * Set again whenever what it shows changes (its id, picture, label, anchor, selection, or a box's place, label or tone):
+ * a label that follows the language needs no new id. `onPick` is the one of when it was last set.
+ */
 export function usePictureFocus (focus: PictureFocus | null): void {
   const set = useContext(WorkspaceContext)?.setPicture;
-  const id = focus == null ? null : `${focus.id} ${focus.url}`;
+  const id = focus == null ? null : signatureOf(focus);
   const latest = useRef(focus);
   useEffect(() => { latest.current = focus; });
   // null from a part that set nothing is a no-op: two parts may each hold a focus in turn
