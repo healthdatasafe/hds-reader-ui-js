@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.2] - 2026-12-02
+- Fixed: `RowDays` in a Reader session showed "Row 1 day: unknown" once a row was answered (a session's questions carry no answer). New `conversation` prop: a row whose question has no answer takes the day its dated values give (hds-forms-js `chartDraftOf`'s row start, at the asked column), exported as `datedRowDays`. A question that carries its answer (an HDS conversation, Easy Monitor) shows that day, as before.
+- Fixed: recordings are kept relative to the endpoint's path also for a relative endpoint (`/reader`, a dev proxy): `/sessions/...`, not `/reader/sessions/...`. `replayFetch` matches a recorded path whatever the prefix, the recording's or the replaying endpoint's (a recording made before 0.2.2 under `/reader` replays too).
+- Fixed: the workspace and settings contexts are made once per page (`Symbol.for` on `globalThis`), so a dev server that loads the library's source twice (Vite) no longer splits them (the picture showed no boxes). README "Using with Vite" gives the `optimizeDeps` setup as well.
+
 ## [0.2.1] - 2026-12-02
 - Fixed: dark mode text. Under hds-style's dark palette the zones went dark while their text stayed dark grey: the text and every other stock neutral (`stone-*`, `bg-white`, the row-day refusal and hint) are now `reader-*` colours on new variables, `--hds-reader-ui-text`, `-text-muted`, `-input`, `-outline`, `-disabled`, `-error-text`, `-warning-text`, defaulting to hds-style tokens. Easy Monitor keeps its look by adding them to its mapping (README).
 - Added: `hds-reader-ui-zone`, `hds-reader-ui-splitter` and `hds-reader-ui-tone` hook classes, beside the old ones on the same elements.

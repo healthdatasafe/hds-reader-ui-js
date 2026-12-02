@@ -49,27 +49,48 @@ export function isRecording (x: unknown): x is Recording {
   return r != null && typeof r === 'object' && r.format === RECORDING_FORMAT && Array.isArray(r.entries);
 }
 
-/** A path with its session and document ids rewritten, so a replay matches whatever ids it hands out. */
+/**
+ * A path with its session and document ids rewritten, so a replay matches whatever ids it hands out. Also under a prefix
+ * a recording kept by mistake (`/reader/sessions/x` → `/reader/sessions/:session`).
+ */
 export function pathPattern (path: string): string {
   return path
-    .replace(/^\/sessions\/[^/?]+/, '/sessions/:session')
+    .replace(/(^|\/)sessions\/[^/?]+/, '$1sessions/:session')
     .replace(/\/documents\/[^/?]+/, '/documents/:document');
 }
 
-/** The path of a URL under the endpoint's own path (`https://h/base/sessions/x` → `/sessions/x`). */
-export function pathUnder (url: string, base?: string): string {
-  let path: string;
+/** The path of a URL or of a path, absolute or relative (`/reader`): resolved against a placeholder origin. */
+function pathnameOf (url: string): string {
   try {
-    path = new URL(url).pathname;
+    return new URL(url, 'http://relative.invalid').pathname;
   } catch {
-    path = url.split('?')[0];
+    return url.split(/[?#]/)[0];
   }
+}
+
+/**
+ * The path of a URL under the endpoint's own path (`https://h/base/sessions/x` → `/sessions/x`), the endpoint absolute or
+ * relative (`/reader`, a dev proxy: `/reader/sessions/x` → `/sessions/x`).
+ */
+export function pathUnder (url: string, base?: string): string {
+  let path = pathnameOf(url);
   if (base != null) {
-    let prefix = '';
-    try { prefix = new URL(base).pathname.replace(/\/+$/, ''); } catch { prefix = ''; }
-    if (prefix !== '' && path.startsWith(prefix)) path = path.slice(prefix.length);
+    const prefix = pathnameOf(base).replace(/\/+$/, '');
+    if (prefix !== '' && (path === prefix || path.startsWith(prefix + '/'))) path = path.slice(prefix.length);
   }
   return path === '' ? '/' : path;
+}
+
+/**
+ * Whether a recorded path and a requested one name the same call: equal once ids are rewritten, or one is the other under
+ * a prefix (a recording kept with its endpoint's prefix, `/reader/sessions/:session`, or one replayed without `base`).
+ */
+export function samePath (recorded: string, got: string): boolean {
+  const a = pathPattern(recorded);
+  const b = pathPattern(got);
+  if (a === b) return true;
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  return short !== '/' && short.startsWith('/') && long.endsWith(short);
 }
 
 /** The SHA-256 of bytes, hex (WebCrypto). */

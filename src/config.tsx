@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { logger as hdsLogger, settings } from 'hds-lib';
 import { readerUiText, type ReaderUiStrings, type ReaderUiTextKey, type ReaderUiTextValues } from './texts';
+import { sharedContext } from './sharedContext';
 
 /**
  * What a host may set for the whole library, once, around its screens: its logger (default hds-lib's), where things are
@@ -28,7 +29,7 @@ export interface ReaderUiConfig {
 export interface ReaderUiSettings { logger: ReaderUiLogger; storageKeys: ReaderUiStorageKeys; strings: ReaderUiStrings }
 
 const DEFAULTS: ReaderUiSettings = { logger: hdsLogger, storageKeys: DEFAULT_STORAGE_KEYS, strings: {} };
-const ReaderUiContext = createContext<ReaderUiSettings>(DEFAULTS);
+const ReaderUiContext = sharedContext<ReaderUiSettings>('ReaderUiContext', DEFAULTS);
 
 export function ReaderUiProvider ({ children, logger, storagePrefix, storageKeys, strings }: ReaderUiConfig & { children: ReactNode }) {
   const layout = storageKeys?.layout;

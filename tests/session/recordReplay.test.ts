@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createReaderClient } from '../../src/session/client';
-import { createRecording, isRecording, pathPattern, recordingFetch, sha256Hex } from '../../src/session/recording';
+import { createRecording, isRecording, pathPattern, pathUnder, recordingFetch, samePath, sha256Hex } from '../../src/session/recording';
 import { replayFetch, ReplayMismatchError } from '../../src/session/replay';
 import { BYTES, DOC, ENDPOINT, fixture } from './helpers';
 
@@ -94,5 +94,52 @@ describe('the recorder', () => {
     expect(pathPattern('/sessions/abc/documents/d1/answers')).toBe('/sessions/:session/documents/:document/answers');
     expect(pathPattern('/sessions/abc/documents')).toBe('/sessions/:session/documents');
     expect(pathPattern('/sessions')).toBe('/sessions');
+    expect(pathPattern('/reader/sessions/abc')).toBe('/reader/sessions/:session');
+  });
+
+  it('keeps paths relative to the endpoint, absolute or relative (a dev proxy at /reader)', async () => {
+    expect(pathUnder('/reader/sessions/s1', '/reader')).toBe('/sessions/s1');
+    expect(pathUnder('/reader', '/reader/')).toBe('/');
+    expect(pathUnder('https://h/base/sessions/s1?x=1', 'https://h/base/')).toBe('/sessions/s1');
+    expect(pathUnder('/readers/sessions/s1', '/reader')).toBe('/readers/sessions/s1');
+    for (const endpoint of ['/reader', ENDPOINT, 'https://reader.example']) {
+      const recording = createRecording();
+      const { session } = createReaderClient({ endpoint, mode: 'live', appKey: 'k', fetchImpl: replayFetch(fixture('chart-row-date'), { base: endpoint }), pollMs: 0, recording });
+      const opened = await session.open({ subject: 'synthetic-trainer' });
+      await session.submit(opened.session, DOC);
+      expect(recording.entries.map((e) => e.path)).toEqual(['/sessions', '/sessions/:session/documents']);
+    }
+  });
+});
+
+describe('a recording replayed under another endpoint', () => {
+  const drive = async (endpoint: string, recording: ReturnType<typeof fixture>) => {
+    const { session } = createReaderClient({ endpoint, mode: 'replay', recording });
+    const opened = await session.open({ subject: 'synthetic-trainer' });
+    await session.submit(opened.session, DOC);
+    return (await session.read(opened.session, 'd-synth-chart-1')).status;
+  };
+
+  it('recorded live through /reader, replays against an absolute endpoint, and the other way round', async () => {
+    const proxied = createRecording();
+    const live = createReaderClient({ endpoint: '/reader', mode: 'live', appKey: 'k', fetchImpl: replayFetch(fixture('chart-row-date'), { base: '/reader' }), pollMs: 0, recording: proxied });
+    const o = await live.session.open({ subject: 's' });
+    await live.session.submit(o.session, DOC);
+    await live.session.read(o.session, 'd-synth-chart-1');
+    expect(proxied.entries[0].path).toBe('/sessions');
+    expect(await drive(ENDPOINT, structuredClone(proxied))).toBe('awaiting-answers');
+    expect(await drive('https://other.example', structuredClone(proxied))).toBe('awaiting-answers');
+    expect(await drive('/reader', fixture('chart-row-date'))).toBe('awaiting-answers');
+  });
+
+  it('matches whatever the prefix: a recording that kept /reader, a replay given no base', async () => {
+    const kept = fixture('chart-row-date');
+    for (const e of kept.entries) e.path = '/reader' + e.path.replace(/:session/, 's-old');
+    expect(await drive(ENDPOINT, kept)).toBe('awaiting-answers');
+    const f = replayFetch(fixture('chart-row-date'));
+    expect((await f('https://h/elsewhere/sessions', { method: 'POST', body: '{}' })).status).toBe(201);
+    await expect(f('https://h/elsewhere/sessions/x/documents/d', { method: 'GET' })).rejects.toBeInstanceOf(ReplayMismatchError);
+    expect(samePath('/sessions/:session', '/sessions/:session/documents')).toBe(false);
+    expect(samePath('/sessions', '/')).toBe(false);
   });
 });

@@ -1,26 +1,29 @@
-import { useState } from 'react';
-import type { QuestionView } from 'hds-lib';
+import { useMemo, useState } from 'react';
+import type { DocumentConversation, QuestionView } from 'hds-lib';
 import { dayToTime, type QuestionAnswer } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
+import { answeredDayOf, datedRowDays } from './rowDates';
 
 /**
  * The first day of each row of the chart, one line a row ("Row 1 day: {date}", a pencil to change it). An answered day can
  * be changed while `canChange` says so; an open one is typed, prefilled with the suggested day. It holds no rule of its
  * own: what is suggested, refused or hinted comes from the host. Answers as HDS's own `QuestionCard` does (`confirm` with
- * the day at noon UTC, `skip`).
+ * the day at noon UTC, `skip`). A row's day is its question's answer; when the question carries none (a Reader session's
+ * conversation), the day its dated values give (`conversation`).
  */
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const todayIso = (): string => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
 const rowNumber = (q: QuestionView): number => { const c = q.item.content as any; const g = c?.grid ?? c?.context?.grid; return typeof g?.row === 'number' ? g.row : 0; };
-const answeredDay = (q: QuestionView): string | null => { const t = (q.answer?.content as any)?.time; return typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : null; };
 
 function Pencil () {
   return <svg viewBox='0 0 20 20' width='16' height='16' aria-hidden='true' focusable='false'><path d='M13.6 3.2a1.8 1.8 0 0 1 2.6 2.6l-9 9-3.6 1 1-3.6 9-9Z' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinejoin='round' /></svg>;
 }
 
-export function RowDays ({ rows, canChange, suggest, hint = () => null, refuse = () => null, isAuto = () => false, busy, focusedId, onFocus, onAnswer, lang }: {
+export function RowDays ({ rows, conversation, canChange, suggest, hint = () => null, refuse = () => null, isAuto = () => false, busy, focusedId, onFocus, onAnswer, lang }: {
   rows: QuestionView[];
+  /** The conversation the rows are from: a row whose question carries no answer is dated from its dated values */
+  conversation?: DocumentConversation | null;
   /** Answered by deduction from the row above: marked "auto" */
   isAuto?: (q: QuestionView) => boolean;
   /** Why no day could be deduced for a row still to date (a day after today), said under it */
@@ -40,11 +43,12 @@ export function RowDays ({ rows, canChange, suggest, hint = () => null, refuse =
   const [typed, setTyped] = useState<Record<string, string>>({});
   const long = (day: string) => new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(dayToTime(day) * 1000);
   const max = todayIso();
+  const dated = useMemo(() => datedRowDays(conversation), [conversation]);
   return (
     <ul className='space-y-1'>
       {rows.map((q) => {
         const n = rowNumber(q);
-        const day = answeredDay(q);
+        const day = answeredDayOf(q) ?? dated[q.item.id] ?? null;
         const open = q.state !== 'answered' || editing === q.item.id;
         const value = typed[q.item.id] ?? (editing === q.item.id ? suggest(q) ?? day : suggest(q)) ?? '';
         const ok = ISO_DAY.test(value) && value >= '1900' && value <= max;

@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act } from 'react';
-import { settings } from 'hds-lib';
+import { readerSession, settings } from 'hds-lib';
 import { RowDays } from '../../src/curation/RowDays';
+import { datedRowDays } from '../../src/curation/rowDates';
 import { render, click, byLabel } from '../render';
+import { fixture } from '../session/helpers';
 
 const at = (day: string) => Date.parse(`${day}T12:00:00Z`) / 1000;
 const q = (row: number, state: 'open' | 'answered', day?: string): any => ({ code: 'which-row-date', state, item: { id: `q${row}`, content: { context: { grid: { row, column: 1 } } } }, answer: day == null ? undefined : { content: { action: 'confirm', time: at(day) } } });
@@ -36,6 +38,37 @@ describe('the row days', () => {
     expect(view.container.querySelector('[role="alert"]')?.textContent).toBe('refused');
     expect(view.container.textContent).not.toContain('hinted');
     expect((buttonText(view.container, 'OK') as HTMLButtonElement).disabled).toBe(true);
+    view.unmount();
+  });
+  it('in a Reader session (no answer on the question), show the day the row\'s dated values give', () => {
+    // the session's draft once row 1 is answered: its undated values replaced by dated ones (2026-01-05, column 1)
+    const answered = fixture('chart-row-date').entries.find((e) => e.seq === 7)!.responseJson as any;
+    const conv = readerSession.toDocumentConversation(answered.results, 'doc-1');
+    const rows = conv.questions.filter((x) => x.code === 'which-row-date');
+    expect(rows.map((x) => [x.state, x.answer])).toEqual([['answered', null]]);
+    expect(datedRowDays(conv)).toEqual({ 'q-row-1': '2026-01-05' });
+    const without = render(<RowDays {...base} rows={rows} suggest={() => null} onAnswer={() => {}} />);
+    expect(without.container.textContent).toContain('Row 1 day: unknown');
+    without.unmount();
+    const view = render(<RowDays {...base} rows={rows} conversation={conv} suggest={() => null} onAnswer={() => {}} />);
+    expect(view.container.textContent).toContain('Row 1 day: January 5, 2026');
+    click(byLabel(view.container, "Change row 1's day"));
+    expect((view.container.querySelector('input[type="date"]') as HTMLInputElement).value).toBe('2026-01-05');
+    view.unmount();
+  });
+  it('the day of the asked box, when the row is asked on another column than 1', () => {
+    const answered = structuredClone(fixture('chart-row-date').entries.find((e) => e.seq === 7)!.responseJson as any);
+    answered.results.questions[0].context.grid.column = 3;
+    const conv = readerSession.toDocumentConversation(answered.results, 'doc-1');
+    expect(datedRowDays(conv)).toEqual({ 'q-row-1': '2026-01-07' });
+    expect(datedRowDays(null)).toEqual({});
+  });
+  it('with a CMC conversation (the answer on the question), keep the answered day even if the values say otherwise', () => {
+    const answered = fixture('chart-row-date').entries.find((e) => e.seq === 7)!.responseJson as any;
+    const conv = readerSession.toDocumentConversation(answered.results, 'doc-1');
+    const row = { ...q(1, 'answered', '2024-08-14'), item: { ...q(1, 'answered').item, id: 'q-row-1' } };
+    const view = render(<RowDays {...base} rows={[row]} conversation={conv} suggest={() => null} onAnswer={() => {}} />);
+    expect(view.container.textContent).toContain('Row 1 day: August 14, 2024');
     view.unmount();
   });
   it('speak French when hds-lib does', () => {

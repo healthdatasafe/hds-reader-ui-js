@@ -1,4 +1,4 @@
-import { isRecording, pathPattern, pathUnder, type Recording, type RecordingEntry } from './recording';
+import { isRecording, pathPattern, pathUnder, samePath, type Recording, type RecordingEntry } from './recording';
 
 /** A request a recording did not expect: the replay stops there, loudly. */
 export class ReplayMismatchError extends Error {
@@ -24,7 +24,7 @@ export interface ReplayFetch {
 
 /**
  * A fake `fetch` that answers each request with the recording's next one, in order, matched on method and path pattern
- * (session and document ids rewritten). Give the client `pollMs: 0`: it then runs the 202 → poll → answer path through the
+ * (session and document ids rewritten; whatever the endpoint's path prefix, the recording's or the replaying one's). Give the client `pollMs: 0`: it then runs the 202 → poll → answer path through the
  * recorded polls. A request out of order, or past the end, throws `ReplayMismatchError`.
  */
 export function replayFetch (recording: Recording, opts: { base?: string } = {}): ReplayFetch {
@@ -35,7 +35,7 @@ export function replayFetch (recording: Recording, opts: { base?: string } = {})
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     const got = { method: (init?.method ?? 'GET').toUpperCase(), path: pathPattern(pathUnder(url, opts.base)) };
     const next = entries[at] ?? null;
-    if (next == null || next.method !== got.method || pathPattern(next.path) !== got.path) throw new ReplayMismatchError(next, got);
+    if (next == null || next.method !== got.method || !samePath(next.path, got.path)) throw new ReplayMismatchError(next, got);
     at += 1;
     if (next.error != null || next.status === 0) throw new TypeError(`replay: request ${next.seq} failed (${next.error ?? 'network'})`);
     return new Response(next.responseJson == null ? null : JSON.stringify(next.responseJson), {

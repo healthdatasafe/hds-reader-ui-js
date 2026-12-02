@@ -101,6 +101,20 @@ describe('the picture zone', () => {
     expect(view.container.textContent).toContain('whole photo');
     view.unmount();
   });
+  it('works across two copies of the module (a dev server serving the source loads it twice)', async () => {
+    screen(false);
+    vi.resetModules();
+    const copy = await import('../../src/curation/Workspace');
+    expect(copy.usePictureFocus).not.toBe(usePictureFocus);
+    function CopyTask () {
+      copy.usePictureFocus(focus(() => {}));
+      return <p>{copy.useInWorkspace() ? 'inside' : 'alone'}</p>;
+    }
+    const view = render(<Workspace head={null} picture={<Picture fallback={<p>whole photo</p>} />} work={<CopyTask />} document={null} />);
+    expect(view.container.textContent).toContain('inside');
+    expect(byLabel(view.container, 'Day 2 · Done')).not.toBeNull();
+    view.unmount();
+  });
   it('keeps the overlay intensity under its key', () => {
     screen(false);
     const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<Task onPick={() => {}} />} document={null} />);

@@ -4,6 +4,7 @@
  */
 
 import { cmcConversation } from 'hds-lib';
+import { chartDraftOf } from 'hds-forms-js/conversation';
 
 type Conv = import('hds-lib').DocumentConversation;
 type Question = import('hds-lib').QuestionView;
@@ -19,6 +20,24 @@ const rowKeyAt = (c: any, row: number): string => { const a = c?.anchor ?? c?.co
 const columnOf = (c: any): number | null => { const col = (c?.grid ?? c?.context?.grid)?.column; return Number.isInteger(col) ? col : null; };
 /** The day a row question was answered, `YYYY-MM-DD`. */
 export const answeredDayOf = (q: any): string | null => { const t = q?.answer?.content?.time; return typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : null; };
+
+/**
+ * The day of each row's asked box from the row's dated values, by `which-row-date` question id: hds-forms-js `chartDraftOf`'s
+ * row `startDate` (its column 1, from a dated value; never while an undated value waits) moved to the asked column. For a
+ * conversation whose questions carry no answer (a Reader session: once a row is answered, its undated values are replaced
+ * by dated ones). A row with no dated value has none.
+ */
+export function datedRowDays (conv: Conv | null | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (conv == null) return out;
+  for (const r of chartDraftOf(conv).rows) {
+    const id = (r.ref as { questionId?: string | null } | undefined)?.questionId;
+    if (id == null || typeof r.startDate !== 'string') continue;
+    const q = conv.questions.find((x) => x.item.id === id);
+    out[id] = plus(r.startDate, (columnOf(q?.item.content) ?? 1) - 1);
+  }
+  return out;
+}
 
 export function deducedRowDay (conv: Conv, q: Question, today: string = new Date().toISOString().slice(0, 10)): string | null {
   // HDS's rule (hds-lib 2.102.0 `suggestedRowDays`, `answered: true`: an answered row again when the row above changed and

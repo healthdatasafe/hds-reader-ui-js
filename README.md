@@ -8,7 +8,7 @@ workspace (picture, tasks, digital chart), the picture zone, the row-day lines, 
 | Import | What |
 |---|---|
 | `hds-reader-ui` | the chart-control tools (same as `/curation`) and the library's settings |
-| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `RowDays`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day deductions (`deducedRowDay`, `nextDeducedRow`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`), `ReaderUiProvider` |
+| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `RowDays`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day deductions (`deducedRowDay`, `nextDeducedRow`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
 | `hds-reader-ui/creighton` | the typed Creighton chart: `readCell`, `readRow`, `rowProblem`, `validDate`, `dateOf`, `restoreChart`, `startChart`, `codesOf`, `prepareChart`, `toValues`, `formOf`, `chartOf`, `summarize`, `notationOf`, `cellOf`, `useChartNotation`, `ChartDraft` (alias `TypedChart`), `ItemModel`, `LoadValue` |
 | `hds-reader-ui/session` | the Reader's session API, live or replayed: `createReaderClient`, `recordingFetch`, `replayFetch`, `createRecording`, `sessionActions`, `createDecisionStore`, `useChartDraft`, `useReaderRun`, `correctionExport` (see "Session") |
 
@@ -108,6 +108,39 @@ rather than on a surface; the tone marks use `TONE_RGB`.
 `hds-reader-ui-tone` (each tone mark). The 0.1 names `em-zone`, `em-splitter` and `em-tone` are still on the same
 elements for Easy Monitor's CSS, but are **deprecated**: new CSS uses `hds-reader-ui-*`.
 
+## Using with Vite
+
+The package exports its TypeScript source for `import` (`./src/*`), so a Vite host compiles it. In the dev server,
+served raw, a module of the library can be loaded twice (one URL with `?v=`, one without). Since 0.2.2 the library's
+React contexts (the workspace's, the settings') are made once per page whatever the number of copies, so this no longer
+splits the workspace from its picture. Pre-bundling the entry points still gives one copy of every module, and is the
+setup to use:
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  resolve: { dedupe: ['react', 'react-dom', 'hds-lib'] },
+  optimizeDeps: {
+    // hds-lib has CJS dependencies (pryv); react-dom is imported (createPortal) by the libraries only, so the scan misses it
+    include: ['hds-lib', 'hds-reader-ui', 'hds-reader-ui/curation', 'hds-reader-ui/session', 'hds-reader-ui/creighton', 'react-dom'],
+    // served as source: they share the app's one hds-lib, and hds-forms-js's pdf.js `?worker` import is Vite's to handle
+    exclude: ['hds-forms-js', 'hds-feminine-cycle-ui']
+  }
+});
+```
+
+With Tailwind v4 the host's CSS also needs the tokens and the sources of the UI libraries (see "Styling"):
+
+```css
+@import "tailwindcss";
+@import "hds-reader-ui/css/tokens.css";
+@source "../node_modules/hds-reader-ui/src/**/*.{ts,tsx}";
+@source "../node_modules/hds-forms-js/src/**/*.{ts,tsx}";
+@source "../node_modules/hds-feminine-cycle-ui/ts/**/*.{ts,tsx}";
+```
+
+The build is unaffected. In vitest, inline them: `test.server.deps.inline: ['hds-reader-ui', 'hds-forms-js', 'hds-feminine-cycle-ui']`.
+
 ## Session
 
 ```tsx
@@ -116,6 +149,7 @@ import { createReaderClient, useReaderRun, correctionExport } from 'hds-reader-u
 const client = createReaderClient({ endpoint, appKey, mode: 'live' });      // or { mode: 'replay', recording }
 const run = useReaderRun({ client, document: { bytes, mediaType: 'image/png' } });
 // run.start(); <ChartReview conversation={run.conversation} actions={run.actions} … />
+// <RowDays rows={…} conversation={run.conversation} … />: the session's questions carry no answer, the day comes from the dated values
 const corrections = await correctionExport(client.recording!, run.store.all());
 ```
 

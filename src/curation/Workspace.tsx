@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useReaderUi, useReaderUiText } from '../config';
+import { sharedContext } from '../sharedContext';
 import type { Tone } from './tones';
 
 /**
@@ -58,7 +59,7 @@ export interface PictureBox { key: string; bbox: [number, number, number, number
  */
 export interface PictureFocus { id: string; url: string; anchor: { page: number; bbox?: [number, number, number, number] } | null; label: string; boxes?: PictureBox[]; selectedKey?: string | null; onPick?: (key: string) => void }
 interface Ctx { targets: Record<Zone, HTMLElement | null>; widths: Record<Zone, number>; picture: PictureFocus | null; setPicture: (f: PictureFocus | null) => void }
-const WorkspaceContext = createContext<Ctx | null>(null);
+const WorkspaceContext = sharedContext<Ctx | null>('WorkspaceContext', null);
 
 /** True inside a workspace: a part leaves its own copy of the picture out, the picture zone shows it. */
 export const useInWorkspace = (): boolean => useContext(WorkspaceContext) != null;
