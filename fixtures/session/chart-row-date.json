@@ -1,0 +1,230 @@
+{
+  "format": "hds-reader-recording/1",
+  "synthetic": true,
+  "handWritten": true,
+  "engineVersion": "0.54.1",
+  "kbVersion": "1.4.0",
+  "entries": [
+    {
+      "seq": 1,
+      "method": "POST",
+      "path": "/sessions",
+      "requestJson": { "subject": "synthetic-trainer", "kinds": ["menstrual-cycle-chart"] },
+      "status": 201,
+      "responseJson": {
+        "session": "s-synth-1",
+        "status": "opened",
+        "results": { "session": "s-synth-1", "expiresAt": 1767700000, "idleS": 7200, "allowed": { "kinds": ["menstrual-cycle-chart"], "scopes": ["read:menstrual-cycle-chart"] } },
+        "cost": []
+      },
+      "elapsedMs": 41
+    },
+    {
+      "seq": 2,
+      "method": "POST",
+      "path": "/sessions/:session/documents",
+      "document": { "sha256": "5f0c3e8a9b1d2c4e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6", "mediaType": "image/png", "size": 2048 },
+      "status": 200,
+      "responseJson": {
+        "session": "s-synth-1",
+        "status": "prepared",
+        "results": {
+          "documents": [{ "documentId": "d-synth-chart-1", "mediaType": "image/png", "size": 2048, "pages": 1, "kind": "menstrual-cycle-chart", "readable": true }],
+          "submission": { "hash": "h-synth-1", "pageCount": 1 }
+        },
+        "cost": [{ "task": "prepare", "calls": 0, "device": "host-ch", "ms": 120 }]
+      },
+      "elapsedMs": 180
+    },
+    {
+      "seq": 3,
+      "method": "POST",
+      "path": "/sessions/:session/documents/:document/read",
+      "status": 202,
+      "responseJson": {
+        "session": "s-synth-1",
+        "status": "reading",
+        "results": { "documentId": "d-synth-chart-1", "values": [], "questions": [], "notices": [] },
+        "cost": []
+      },
+      "elapsedMs": 22
+    },
+    {
+      "seq": 4,
+      "method": "GET",
+      "path": "/sessions/:session/documents/:document",
+      "status": 202,
+      "responseJson": {
+        "session": "s-synth-1",
+        "status": "reading",
+        "results": { "documentId": "d-synth-chart-1", "values": [], "questions": [], "notices": [] },
+        "cost": []
+      },
+      "elapsedMs": 15
+    },
+    {
+      "seq": 5,
+      "method": "GET",
+      "path": "/sessions/:session/documents/:document",
+      "status": 200,
+      "responseJson": {
+        "session": "s-synth-1",
+        "status": "awaiting-answers",
+        "results": {
+          "documentId": "d-synth-chart-1",
+          "values": [
+            {
+              "candidateId": "u-1-1",
+              "grid": { "row": 1, "column": 1 },
+              "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [2, 10, 2, 8] },
+              "printed": { "label": "1", "value": "10KL X2" },
+              "proposal": { "itemKey": "body-vulva-mucus-inspect", "type": "vulva-mucus-inspect/9d-vector", "content": { "source": { "key": "creighton", "sourceData": "10KL", "annotations": { "frequency": "X2" } }, "vectors": { "color": 0.5, "wetness": 1, "sensation": 1, "lubricative": 1, "mucusVolume": 0.85, "threadiness": 1, "transparency": 0.9, "stretchability": 1, "densityFluidity": 0.85 } } },
+              "status": "check",
+              "extraction": { "engine": "hds-reader", "backend": "vision", "kbVersion": "1.4.0", "engineVersion": "0.54.1" },
+              "state": "open"
+            },
+            {
+              "candidateId": "u-1-2",
+              "grid": { "row": 1, "column": 2 },
+              "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [4, 10, 2, 8] },
+              "printed": { "label": "2", "value": "M" },
+              "proposal": { "itemKey": "body-vulva-bleeding", "type": "ratio/proportion", "content": 0.55 },
+              "status": "check",
+              "extraction": { "engine": "hds-reader", "backend": "vision", "kbVersion": "1.4.0", "engineVersion": "0.54.1" },
+              "state": "open"
+            },
+            {
+              "candidateId": "u-1-3",
+              "grid": { "row": 1, "column": 3 },
+              "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [6, 10, 2, 8] },
+              "printed": { "label": "3", "value": "P" },
+              "proposal": { "itemKey": "fertility-cycles-peak-day", "type": "activity/plain", "content": null },
+              "status": "check",
+              "extraction": { "engine": "hds-reader", "backend": "vision", "kbVersion": "1.4.0", "engineVersion": "0.54.1" },
+              "state": "open"
+            },
+            {
+              "candidateId": "n-1-4",
+              "grid": { "row": 1, "column": 4 },
+              "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [8, 10, 2, 8] },
+              "printed": { "label": "4" },
+              "status": "unmapped",
+              "reason": "not-read",
+              "extraction": { "engine": "hds-reader", "backend": "vision", "kbVersion": "1.4.0", "engineVersion": "0.54.1" },
+              "state": "open"
+            }
+          ],
+          "questions": [
+            {
+              "questionId": "q-row-1",
+              "code": "which-row-date",
+              "state": "open",
+              "answerable": true,
+              "context": { "grid": { "row": 1, "column": 1 }, "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [2, 10, 2, 8] } }
+            }
+          ],
+          "notices": [],
+          "kb": { "version": "1.4.0", "base": "1.4.0" }
+        },
+        "cost": [{ "task": "read-chart", "calls": 1, "backend": "provider", "device": "host-ch", "ms": 4100 }]
+      },
+      "elapsedMs": 19
+    },
+    {
+      "seq": 6,
+      "method": "POST",
+      "path": "/sessions/:session/documents/:document/answers",
+      "requestJson": { "answers": [{ "questionId": "q-row-1", "action": "confirm", "day": "2026-01-05" }] },
+      "status": 202,
+      "responseJson": {
+        "session": "s-synth-1",
+        "status": "reading",
+        "results": { "documentId": "d-synth-chart-1", "values": [], "questions": [], "notices": [] },
+        "cost": []
+      },
+      "elapsedMs": 30
+    },
+    {
+      "seq": 7,
+      "method": "GET",
+      "path": "/sessions/:session/documents/:document",
+      "status": 200,
+      "responseJson": {
+        "session": "s-synth-1",
+        "status": "read",
+        "results": {
+          "documentId": "d-synth-chart-1",
+          "values": [
+            {
+              "candidateId": "g-1-1",
+              "grid": { "row": 1, "column": 1 },
+              "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [2, 10, 2, 8] },
+              "printed": { "label": "1", "value": "10KL X2" },
+              "proposal": { "itemKey": "body-vulva-mucus-inspect", "type": "vulva-mucus-inspect/9d-vector", "content": { "source": { "key": "creighton", "sourceData": "10KL", "annotations": { "frequency": "X2" } }, "vectors": { "color": 0.5, "wetness": 1, "sensation": 1, "lubricative": 1, "mucusVolume": 0.85, "threadiness": 1, "transparency": 0.9, "stretchability": 1, "densityFluidity": 0.85 } }, "time": 1767614400, "clientData": { "hdsTimePrecision": "day" } },
+              "status": "check",
+              "extraction": { "engine": "hds-reader", "backend": "vision", "kbVersion": "1.4.0", "engineVersion": "0.54.1" },
+              "state": "open"
+            },
+            {
+              "candidateId": "g-1-2",
+              "grid": { "row": 1, "column": 2 },
+              "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [4, 10, 2, 8] },
+              "printed": { "label": "2", "value": "M" },
+              "proposal": { "itemKey": "body-vulva-bleeding", "type": "ratio/proportion", "content": 0.55, "time": 1767700800, "clientData": { "hdsTimePrecision": "day" } },
+              "status": "check",
+              "extraction": { "engine": "hds-reader", "backend": "vision", "kbVersion": "1.4.0", "engineVersion": "0.54.1" },
+              "state": "open"
+            },
+            {
+              "candidateId": "g-1-3",
+              "grid": { "row": 1, "column": 3 },
+              "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [6, 10, 2, 8] },
+              "printed": { "label": "3", "value": "P" },
+              "proposal": { "itemKey": "fertility-cycles-peak-day", "type": "activity/plain", "content": null, "time": 1767787200, "clientData": { "hdsTimePrecision": "day" } },
+              "status": "check",
+              "extraction": { "engine": "hds-reader", "backend": "vision", "kbVersion": "1.4.0", "engineVersion": "0.54.1" },
+              "state": "open"
+            },
+            {
+              "candidateId": "n-1-4",
+              "grid": { "row": 1, "column": 4 },
+              "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [8, 10, 2, 8] },
+              "printed": { "label": "4" },
+              "status": "unmapped",
+              "reason": "not-read",
+              "extraction": { "engine": "hds-reader", "backend": "vision", "kbVersion": "1.4.0", "engineVersion": "0.54.1" },
+              "state": "open"
+            }
+          ],
+          "questions": [
+            {
+              "questionId": "q-row-1",
+              "code": "which-row-date",
+              "state": "answered",
+              "answerable": true,
+              "context": { "grid": { "row": 1, "column": 1 }, "anchor": { "attachmentId": "att-d-synth-chart-1", "page": 1, "bbox": [2, 10, 2, 8] } }
+            }
+          ],
+          "notices": [],
+          "changes": { "values": ["g-1-1", "g-1-2", "g-1-3"], "questions": [] },
+          "kb": { "version": "1.4.0", "base": "1.4.0" }
+        },
+        "cost": []
+      },
+      "elapsedMs": 17
+    },
+    {
+      "seq": 8,
+      "method": "DELETE",
+      "path": "/sessions/:session",
+      "status": 200,
+      "responseJson": {
+        "session": "s-synth-1",
+        "status": "closed",
+        "results": { "records": 2, "total": { "task": "total", "calls": 1, "ms": 4220 } },
+        "cost": []
+      },
+      "elapsedMs": 12
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "format": "hds-reader-recording/1",
+  "synthetic": true,
+  "handWritten": true,
+  "engineVersion": "0.54.1",
+  "kbVersion": null,
+  "entries": [
+    {
+      "seq": 1,
+      "method": "POST",
+      "path": "/sessions",
+      "requestJson": { "subject": "synthetic-trainer", "kinds": ["menstrual-cycle-chart"] },
+      "status": 201,
+      "responseJson": {
+        "session": "s-synth-2",
+        "status": "opened",
+        "results": { "session": "s-synth-2", "expiresAt": 1767700000, "idleS": 7200, "allowed": { "kinds": ["menstrual-cycle-chart"], "scopes": ["read:menstrual-cycle-chart"] } },
+        "cost": []
+      },
+      "elapsedMs": 38
+    },
+    {
+      "seq": 2,
+      "method": "POST",
+      "path": "/sessions/:session/documents",
+      "document": { "sha256": "0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e", "mediaType": "image/jpeg", "size": 4096 },
+      "status": 200,
+      "responseJson": {
+        "session": "s-synth-2",
+        "status": "prepared",
+        "results": {
+          "documents": [{ "documentId": "d-synth-chart-2", "mediaType": "image/jpeg", "size": 4096, "pages": 1, "kind": "menstrual-cycle-chart", "readable": true }],
+          "submission": { "hash": "h-synth-2", "pageCount": 1 }
+        },
+        "cost": [{ "task": "prepare", "calls": 0, "device": "host-ch", "ms": 95 }]
+      },
+      "elapsedMs": 140
+    },
+    {
+      "seq": 3,
+      "method": "POST",
+      "path": "/sessions/:session/documents/:document/read",
+      "status": 409,
+      "responseJson": { "error": { "id": "busy" } },
+      "elapsedMs": 9
+    },
+    {
+      "seq": 4,
+      "method": "POST",
+      "path": "/sessions/:session/documents/:document/read",
+      "status": 202,
+      "responseJson": {
+        "session": "s-synth-2",
+        "status": "reading",
+        "results": { "documentId": "d-synth-chart-2", "values": [], "questions": [], "notices": [] },
+        "cost": []
+      },
+      "elapsedMs": 21
+    },
+    {
+      "seq": 5,
+      "method": "GET",
+      "path": "/sessions/:session/documents/:document",
+      "status": 200,
+      "responseJson": {
+        "session": "s-synth-2",
+        "status": "error",
+        "errorCode": "reading-failed",
+        "results": { "documentId": "d-synth-chart-2", "values": [], "questions": [], "notices": [] },
+        "cost": [{ "task": "read-chart", "calls": 1, "backend": "provider", "device": "host-ch", "ms": 2300 }]
+      },
+      "elapsedMs": 14
+    },
+    {
+      "seq": 6,
+      "method": "DELETE",
+      "path": "/sessions/:session",
+      "status": 200,
+      "responseJson": {
+        "session": "s-synth-2",
+        "status": "closed",
+        "results": { "records": 1, "total": { "task": "total", "calls": 1, "ms": 2395 } },
+        "cost": []
+      },
+      "elapsedMs": 10
+    }
+  ]
+}

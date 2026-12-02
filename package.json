@@ -24,6 +24,12 @@
       "require": "./js/curation.cjs",
       "default": "./js/curation.js"
     },
+    "./session": {
+      "types": "./src/session/index.ts",
+      "import": "./src/session/index.ts",
+      "require": "./js/session.cjs",
+      "default": "./js/session.js"
+    },
     "./src/*": "./src/*",
     "./js/*": "./js/*",
     "./fixtures/*": "./fixtures/*",

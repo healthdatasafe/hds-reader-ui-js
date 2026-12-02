@@ -1,0 +1,246 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { DraftView, ReaderAnswerIn, ReaderCostRecord, ReaderEnvelope, ReaderProfile, ReaderSessionStatus, SessionConversation } from 'hds-lib';
+import type { ConversationActions, ConversationChartDraft, ConversationOutcome } from 'hds-forms-js/conversation';
+import type { ReaderClient } from './client';
+import { createDecisionStore, type DecisionStore } from './decisions';
+import { reasonOf, sessionActions, toAnswerIn } from './sessionActions';
+import { useChartDraft } from './useChartDraft';
+
+/** A document as the session API takes it; its bytes are kept in memory for a `needs-document` step. */
+export interface RunDocument { bytes: Uint8Array; mediaType: string }
+
+export type RunStep = 'open' | 'submit' | 'read' | 'answer' | 'draft';
+
+/**
+ * `working`: a step runs (hds-lib polls it); `done`: the step is over (`status` says where the document is); `busy`: the
+ * engine refused, another read runs (`maxReads`), retry later; `on-hold`: `holdCode` says why; `error`: refused or failed
+ * (`error`), or the document's own `errorCode`; `closed`: the session was deleted.
+ */
+export type RunPhase = 'idle' | 'working' | 'done' | 'busy' | 'on-hold' | 'error' | 'closed';
+
+export interface ReaderRunState {
+  phase: RunPhase;
+  /** The step running, or the last one. */
+  step: RunStep | null;
+  sessionId: string | null;
+  documentId: string | null;
+  status: ReaderSessionStatus | null;
+  holdCode: string | null;
+  errorCode: string | null;
+  /** The draft as the session last gave it. */
+  view: DraftView | null;
+  /** The cost records of every step this run made (a refresh adds none). */
+  cost: ReaderCostRecord[];
+  /** The session's total, once closed. */
+  closeTotal: ReaderCostRecord | null;
+  /** A refusal (the server's code, its HTTP status) or a failure. */
+  error: { reason: string; status?: number } | null;
+}
+
+export interface ReaderRun extends ReaderRunState {
+  /** The draft as a conversation, decisions laid over it, and its chart draft (`useChartDraft`). */
+  conversation: SessionConversation | null;
+  draft: ConversationChartDraft | null;
+  /** `ChartReview`'s actions: answers to the session, value decisions to `store`. Null before the document is listed. */
+  actions: ConversationActions | null;
+  store: DecisionStore;
+  /** Opens a session, sends the document, reads it. */
+  start: () => Promise<void>;
+  answer: (answers: ReaderAnswerIn[]) => Promise<ConversationOutcome>;
+  /** The draft again (`GET`), no step. */
+  refresh: () => Promise<ConversationOutcome>;
+  /** The last step again (after `busy`, an error). */
+  retry: () => Promise<ConversationOutcome>;
+  /** Deletes the session. Also done on unmount. */
+  leave: () => Promise<void>;
+}
+
+export interface ReaderRunOptions {
+  client: ReaderClient | null;
+  document: RunDocument | null;
+  /** What `open` is told (default: subject `hds-reader-ui`, the chart kind). */
+  profile?: ReaderProfile;
+  /** The conversation's `about` (default: the document's id). */
+  about?: string;
+  store?: DecisionStore;
+  /** Between two polls of a submission still `preparing` (default 5000 ms live, 0 in replay; hds-lib does not poll it). */
+  preparePollMs?: number;
+}
+
+const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, view: null, cost: [], closeTotal: null, error: null };
+const DEFAULT_PROFILE: ReaderProfile = { subject: 'hds-reader-ui', kinds: ['menstrual-cycle-chart'] };
+const PREPARE_TIMEOUT_MS = 600_000;
+
+const isView = (r: any): r is DraftView => r != null && Array.isArray(r.values) && Array.isArray(r.questions);
+
+/** The document a submission lists (readable first), or a resumed draft's. */
+function documentIdOf (results: any): string | null {
+  if (typeof results?.documentId === 'string') return results.documentId;
+  const docs: any[] = Array.isArray(results?.documents) ? results.documents : [];
+  const d = docs.find((x) => x?.readable !== false) ?? docs[0];
+  return typeof d?.documentId === 'string' ? d.documentId : null;
+}
+
+const sleep = async (ms: number): Promise<void> => { await new Promise((resolve) => setTimeout(resolve, ms)); };
+
+/**
+ * A Reader run on one document: open → submit → read (hds-lib polls `reading`) → answers, with the session deleted on
+ * `leave` and on unmount. `busy` (another read runs) is a state of its own, retried with `retry`. A step answering
+ * `needs-document` sends the kept bytes again, once. hds-lib takes no `AbortSignal`: after unmount a step still running is
+ * not stopped (the delete ends its polling), and its result is ignored.
+ */
+export function useReaderRun (o: ReaderRunOptions): ReaderRun {
+  const [state, setState] = useState<ReaderRunState>(IDLE);
+  const [ownStore] = useState(() => createDecisionStore());
+  const store = o.store ?? ownStore;
+  const alive = useRef(true);
+  const client = useRef(o.client);
+  client.current = o.client;
+  const sid = useRef<string | null>(null);
+  const did = useRef<string | null>(null);
+  const bytes = useRef<RunDocument | null>(null);
+  const last = useRef<(() => Promise<ConversationOutcome>) | null>(null);
+  const opts = useRef(o);
+  opts.current = o;
+
+  const patch = useCallback((p: Partial<ReaderRunState> | ((s: ReaderRunState) => Partial<ReaderRunState>)) => {
+    if (!alive.current) return;
+    setState((s) => ({ ...s, ...(typeof p === 'function' ? p(s) : p) }));
+  }, []);
+
+  const apply = useCallback((env: ReaderEnvelope<any>, withCost: boolean) => {
+    const holdCode = env.holdCode ?? null;
+    const phase: RunPhase = env.status === 'on-hold' ? (holdCode === 'busy' ? 'busy' : 'on-hold') : env.status === 'error' ? 'error' : env.status === 'reading' ? 'working' : 'done';
+    patch((s) => ({
+      phase,
+      status: env.status,
+      holdCode,
+      errorCode: env.errorCode ?? null,
+      ...(isView(env.results) ? { view: env.results } : {}),
+      ...(withCost && Array.isArray(env.cost) && env.cost.length > 0 ? { cost: [...s.cost, ...env.cost] } : {}),
+      error: null
+    }));
+  }, [patch]);
+
+  const runStep = useCallback(async (step: RunStep, fn: () => Promise<ReaderEnvelope<any>>, withCost = true): Promise<ConversationOutcome> => {
+    last.current = async () => await runStep(step, fn, withCost);
+    patch({ phase: 'working', step, error: null });
+    try {
+      const env = await fn();
+      if (!alive.current) return { ok: false, reason: 'left' };
+      apply(env, withCost);
+      const c = client.current;
+      if (env.status === 'on-hold' && env.holdCode === 'needs-document' && bytes.current != null && c != null && sid.current != null) {
+        patch({ step: 'submit' });
+        const again = await c.session.submit(sid.current, bytes.current);
+        if (!alive.current) return { ok: false, reason: 'left' };
+        apply(again, true);
+      }
+      return { ok: true };
+    } catch (e) {
+      if (!alive.current) return { ok: false, reason: 'left' };
+      const reason = reasonOf(e);
+      const status = (e as { innerObject?: { status?: unknown } })?.innerObject?.status;
+      patch({ phase: reason === 'busy' ? 'busy' : 'error', step, error: { reason, ...(typeof status === 'number' ? { status } : {}) } });
+      return { ok: false, reason };
+    }
+  }, [apply, patch]);
+
+  const start = useCallback(async () => {
+    const c = client.current;
+    const doc = opts.current.document;
+    if (c == null || doc == null) {
+      patch({ phase: 'error', error: { reason: c == null ? 'no-client' : 'no-document' } });
+      return;
+    }
+    bytes.current = { bytes: doc.bytes, mediaType: doc.mediaType };
+    sid.current = null;
+    did.current = null;
+    patch({ ...IDLE });
+    const opened = await runStep('open', async () => {
+      const env = await c.session.open(opts.current.profile ?? DEFAULT_PROFILE);
+      const id = env.results?.session ?? env.session;
+      // opened after unmount: deleted at once
+      if (!alive.current) { c.session.close(id).catch(() => {}); return env; }
+      sid.current = id;
+      patch({ sessionId: id });
+      return env;
+    });
+    if (!opened.ok || sid.current == null) return;
+    const session = sid.current;
+    const submitted = await runStep('submit', async () => {
+      let env: ReaderEnvelope<any> = await c.session.submit(session, bytes.current as RunDocument);
+      // S6: a preparation past its budget answers `preparing`; the session's status lists the documents once it is over
+      const pollMs = opts.current.preparePollMs ?? (c.mode === 'replay' ? 0 : 5000);
+      const t0 = Date.now();
+      while ((env.status as string) === 'preparing' && alive.current) {
+        if (Date.now() - t0 > PREPARE_TIMEOUT_MS) throw Object.assign(new Error('still preparing'), { innerObject: { reason: 'still-preparing' } });
+        await sleep(pollMs);
+        env = await c.session.status(session);
+      }
+      did.current = documentIdOf(env.results);
+      patch({ documentId: did.current });
+      return env;
+    });
+    if (!submitted.ok) return;
+    if (did.current == null) {
+      patch({ phase: 'error', error: { reason: 'no-document-listed' } });
+      return;
+    }
+    const documentId = did.current;
+    await runStep('read', async () => await c.session.read(session, documentId));
+  }, [patch, runStep]);
+
+  const answer = useCallback(async (answers: ReaderAnswerIn[]): Promise<ConversationOutcome> => {
+    const c = client.current;
+    const session = sid.current;
+    const documentId = did.current;
+    if (c == null || session == null || documentId == null) return { ok: false, reason: 'no-session' };
+    return await runStep('answer', async () => await c.session.answer(session, documentId, answers));
+  }, [runStep]);
+
+  const refresh = useCallback(async (): Promise<ConversationOutcome> => {
+    const c = client.current;
+    const session = sid.current;
+    const documentId = did.current;
+    if (c == null || session == null || documentId == null) return { ok: false, reason: 'no-session' };
+    return await runStep('draft', async () => await c.session.draft(session, documentId), false);
+  }, [runStep]);
+
+  const retry = useCallback(async (): Promise<ConversationOutcome> => await (last.current?.() ?? Promise.resolve({ ok: false as const, reason: 'nothing-to-retry' })), []);
+
+  const leave = useCallback(async () => {
+    const c = client.current;
+    const session = sid.current;
+    sid.current = null;
+    if (c == null || session == null) { patch({ phase: 'closed' }); return; }
+    try {
+      const env = await c.session.close(session);
+      patch({ phase: 'closed', status: 'closed', closeTotal: env.results?.total ?? null });
+    } catch (e) {
+      patch({ phase: 'closed', error: { reason: reasonOf(e) } });
+    }
+  }, [patch]);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      const session = sid.current;
+      sid.current = null;
+      if (session != null) client.current?.session.close(session).catch(() => {});
+    };
+  }, []);
+
+  const about = o.about ?? state.documentId ?? 'reader-document';
+  const { conversation, draft } = useChartDraft(state.view, about, { store });
+
+  const actions = useMemo<ConversationActions | null>(() => {
+    const c = o.client;
+    if (c == null || state.sessionId == null || state.documentId == null) return null;
+    const base = sessionActions({ session: c.session, sessionId: state.sessionId, documentId: state.documentId, store });
+    return { ...base, answer: async (questionId, a) => await answer([toAnswerIn(questionId, a)]) };
+  }, [o.client, state.sessionId, state.documentId, store, answer]);
+
+  return { ...state, conversation, draft, actions, store, start, answer, refresh, retry, leave };
+}

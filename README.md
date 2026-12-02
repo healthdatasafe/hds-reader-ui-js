@@ -10,6 +10,7 @@ workspace (picture, tasks, digital chart), the picture zone, the row-day lines, 
 | `hds-reader-ui` | the chart-control tools (same as `/curation`) and the library's settings |
 | `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `RowDays`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day deductions (`deducedRowDay`, `nextDeducedRow`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`), `ReaderUiProvider` |
 | `hds-reader-ui/creighton` | the typed Creighton chart: `readCell`, `readRow`, `rowProblem`, `validDate`, `dateOf`, `restoreChart`, `startChart`, `codesOf`, `prepareChart`, `toValues`, `formOf`, `chartOf`, `summarize`, `notationOf`, `cellOf`, `useChartNotation`, `ChartDraft` (alias `TypedChart`), `ItemModel`, `LoadValue` |
+| `hds-reader-ui/session` | the Reader's session API, live or replayed: `createReaderClient`, `recordingFetch`, `replayFetch`, `createRecording`, `sessionActions`, `createDecisionStore`, `useChartDraft`, `useReaderRun`, `correctionExport` (see "Session") |
 
 The HDS model is always passed in (`ItemModel`, `Model`); the library never reads a model singleton.
 
@@ -84,10 +85,38 @@ brand variables (`--brand-*` from the brand's theme file, `--sand-*` with its st
 Neutral text, inputs and picture marks keep stock Tailwind colours (`stone-*`, `sky-*`, `red-*`, `amber-*`); the tone
 marks use `TONE_RGB`. The hook classes `em-zone`, `em-splitter` and `em-tone` are left for host CSS.
 
+## Session
+
+```tsx
+import { createReaderClient, useReaderRun, correctionExport } from 'hds-reader-ui/session';
+
+const client = createReaderClient({ endpoint, appKey, mode: 'live' });      // or { mode: 'replay', recording }
+const run = useReaderRun({ client, document: { bytes, mediaType: 'image/png' } });
+// run.start(); <ChartReview conversation={run.conversation} actions={run.actions} … />
+const corrections = await correctionExport(client.recording!, run.store.all());
+```
+
+- **Transport**: hds-lib's `readerSession.sessionClient`, which polls `reading` steps itself, over a `fetch` chosen
+  here: live (recorded by default) or a replay of a recording (`pollMs: 0`, so the real client runs 202 → poll → answer).
+  A request the recording did not make throws `ReplayMismatchError`.
+- **Recording** (`hds-reader-recording/1`): per request its order, method, path with ids rewritten, request JSON, the
+  document's SHA-256, media type and size, status, response JSON, time taken; the engine and KB versions. Never the
+  `Authorization` header, never a document's bytes. A recording of a real chart stays local; only synthetic ones are
+  fixtures.
+- **Actions**: `sessionActions` is a hds-forms-js `ConversationActions`: `answer` goes to the session; `confirm`,
+  `correct` and `dismiss` go to a local `DecisionStore` laid over the draft (the session API has no verb for values).
+- **Run**: `useReaderRun` opens a session, sends the document (its bytes kept in memory for `needs-document`), reads it,
+  and deletes the session on `leave()` and on unmount. `busy` (another read runs) is a state of its own; `retry()`.
+- **Corrections**: `correctionExport` gives per box its page, row, column, the code read, the code kept, the outcome and
+  a reason code, with the chart's SHA-256 and the engine and KB versions. Codes only: no picture, no date, no free text.
+- **The app key** is held by the host; a browser app pasting one is an exception to hds-lib's "keys on a backend" (a
+  dedicated low-cap demo key).
+
 ## Fixtures
 
 `fixtures/`: 20 synthetic practice charts (PNG) with `truth.json`, and `synthetic-chart.png`. Invented data only; see
-`fixtures/README.md` for their limits.
+`fixtures/README.md` for their limits. `fixtures/session/`: two hand-written synthetic recordings (a chart read with a
+row-day question then answered; a read refused `busy`, then failing), marked `"synthetic": true, "handWritten": true`.
 
 ## Prerequisites
 

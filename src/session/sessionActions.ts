@@ -1,0 +1,61 @@
+import type { DraftView, ReaderAnswerIn, ReaderEnvelope, ReaderSessionClient } from 'hds-lib';
+import type { ConversationActions, ConversationOutcome, QuestionAnswer } from 'hds-forms-js/conversation';
+import type { DecisionStore } from './decisions';
+
+export interface SessionActionsOptions {
+  session: ReaderSessionClient;
+  sessionId: string;
+  documentId: string;
+  /** Where `confirm`, `correct` and `dismiss` go. */
+  store: DecisionStore;
+  /** Each envelope an answer brought back (the new draft), before the action resolves. */
+  onEnvelope?: (envelope: ReaderEnvelope<DraftView>) => void;
+  /** How the session's verbs are polled (replay: `pollMs: 0` is the client's). */
+  wait?: { pollMs?: number; timeoutMs?: number };
+}
+
+/** The server's code of a refusal (hds-lib `HDSLibError.innerObject.reason`), else the error's name. */
+export function reasonOf (e: unknown): string {
+  const r = (e as { innerObject?: { reason?: unknown } } | null)?.innerObject?.reason;
+  return typeof r === 'string' ? r : ((e as Error)?.name ?? 'error');
+}
+
+/** Her answer in the session API's words: a day (`YYYY-MM-DD`, UTC) from a `time`, an option. */
+export function toAnswerIn (questionId: string, a: QuestionAnswer): ReaderAnswerIn {
+  const out: ReaderAnswerIn = { questionId, action: a.action };
+  if (a.option != null) out.option = a.option;
+  if (typeof a.time === 'number' && a.timePrecision !== 'unknown') out.day = new Date(a.time * 1000).toISOString().slice(0, 10);
+  return out;
+}
+
+/**
+ * hds-forms-js `ConversationActions` over a Reader session: `answer` goes to the session API (`/answers`); `confirm`,
+ * `correct` and `dismiss` go to the local decision store, since the session API has no verb for values. A note typed with
+ * an action is not kept (the session API takes none, and an export holds no free text). No document verbs.
+ */
+export function sessionActions (o: SessionActionsOptions): ConversationActions {
+  const ok: ConversationOutcome = { ok: true };
+  return {
+    confirm: async (candidateIds) => {
+      o.store.decide(candidateIds.map((candidateId) => ({ candidateId, action: 'confirm' as const })));
+      return ok;
+    },
+    correct: async (candidateId, correction) => {
+      o.store.decide([{ candidateId, action: 'correct', correction }]);
+      return ok;
+    },
+    dismiss: async (candidateIds, action) => {
+      o.store.decide(candidateIds.map((candidateId) => ({ candidateId, action })));
+      return ok;
+    },
+    answer: async (questionId, a) => {
+      try {
+        const envelope = await o.session.answer(o.sessionId, o.documentId, [toAnswerIn(questionId, a)], o.wait);
+        o.onEnvelope?.(envelope);
+        return ok;
+      } catch (e) {
+        return { ok: false, reason: reasonOf(e) };
+      }
+    }
+  };
+}

@@ -1,0 +1,115 @@
+import { describe, it, expect, vi } from 'vitest';
+import { act } from 'react';
+import { readerSession } from 'hds-lib';
+import { useReaderRun, type ReaderRun, type ReaderRunOptions } from '../../src/session/useReaderRun';
+import type { ReaderClient } from '../../src/session/client';
+import type { Recording } from '../../src/session/recording';
+import { replayFetch } from '../../src/session/replay';
+import { render } from '../render';
+import { DOC, ENDPOINT, fixture, noon } from './helpers';
+
+/** A replay client whose every request is seen. */
+function spiedClient (recording: Recording) {
+  const replay = replayFetch(recording, { base: ENDPOINT });
+  const calls: string[] = [];
+  const f = (async (input: any, init?: any) => {
+    calls.push(`${init?.method ?? 'GET'} ${String(input).replace(ENDPOINT, '')}`);
+    return await replay(input, init);
+  }) as typeof fetch;
+  const client: ReaderClient = { session: readerSession.sessionClient({ baseUrl: ENDPOINT, key: 'k', fetch: f, pollMs: 0 }), mode: 'replay', recording, engineVersion: async () => recording.engineVersion };
+  return { client, calls };
+}
+
+function mount (opts: ReaderRunOptions) {
+  const holder: { run: ReaderRun | null } = { run: null };
+  function Probe () {
+    holder.run = useReaderRun(opts);
+    return <p data-phase={holder.run.phase}>{holder.run.status}</p>;
+  }
+  const view = render(<Probe />);
+  return { holder, view };
+}
+
+const flush = async () => { await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); }); };
+
+describe('useReaderRun', () => {
+  it('opens, sends, reads (through the polls), answers the row day, and deletes the session on unmount', async () => {
+    const { client, calls } = spiedClient(fixture('chart-row-date'));
+    const { holder, view } = mount({ client, document: DOC, profile: { subject: 'synthetic-trainer', kinds: ['menstrual-cycle-chart'] } });
+    expect(holder.run?.phase).toBe('idle');
+    expect(holder.run?.actions).toBeNull();
+
+    await act(async () => { await holder.run!.start(); });
+    expect(holder.run).toMatchObject({ phase: 'done', status: 'awaiting-answers', sessionId: 's-synth-1', documentId: 'd-synth-chart-1', holdCode: null, error: null });
+    expect(holder.run?.cost.map((c) => c.task)).toEqual(['prepare', 'read-chart']);
+    expect(holder.run?.draft?.rows).toHaveLength(1);
+    expect(holder.run?.conversation?.questions[0].code).toBe('which-row-date');
+
+    let outcome: any;
+    await act(async () => { outcome = await holder.run!.actions!.answer('q-row-1', { action: 'confirm', time: noon('2026-01-05'), timePrecision: 'day' }, 1); });
+    expect(outcome).toEqual({ ok: true });
+    expect(holder.run?.status).toBe('read');
+    expect(holder.run?.draft?.rows[0].startDate).toBe('2026-01-05');
+
+    // a value decision stays local, drawn at once
+    await act(async () => { await holder.run!.actions!.dismiss(['g-1-3'], 'skip', 1); });
+    expect(holder.run?.store.all()).toEqual([{ candidateId: 'g-1-3', action: 'skip' }]);
+    expect(holder.run?.conversation?.proposedValues.find((p) => p.candidateId === 'g-1-3')?.state).toBe('skipped');
+
+    view.unmount();
+    await flush();
+    expect(calls[calls.length - 1]).toBe('DELETE /sessions/s-synth-1');
+  });
+
+  it('shows busy as its own state, then the document\'s error on retry; leave deletes the session', async () => {
+    const { client, calls } = spiedClient(fixture('chart-busy-error'));
+    const { holder, view } = mount({ client, document: DOC });
+    await act(async () => { await holder.run!.start(); });
+    expect(holder.run).toMatchObject({ phase: 'busy', step: 'read', error: { reason: 'busy', status: 409 } });
+
+    await act(async () => { await holder.run!.retry(); });
+    expect(holder.run).toMatchObject({ phase: 'error', status: 'error', errorCode: 'reading-failed', error: null });
+    expect(holder.run?.cost.map((c) => c.task)).toEqual(['prepare', 'read-chart']);
+
+    await act(async () => { await holder.run!.leave(); });
+    expect(holder.run).toMatchObject({ phase: 'closed', closeTotal: { task: 'total', calls: 1 } });
+    view.unmount();
+    await flush();
+    expect(calls.filter((c) => c.startsWith('DELETE'))).toEqual(['DELETE /sessions/s-synth-2']);
+  });
+
+  it('sends the kept bytes again when a step answers needs-document', async () => {
+    const env = (status: string, extra: Record<string, unknown> = {}) => ({ session: 's', status, results: { documentId: 'd', values: [], questions: [], notices: [] }, cost: [], ...extra });
+    const session: any = {
+      open: vi.fn(async () => ({ session: 's', status: 'opened', results: { session: 's' }, cost: [] })),
+      submit: vi.fn(async () => ({ session: 's', status: 'prepared', results: { documents: [{ documentId: 'd' }] }, cost: [] })),
+      read: vi.fn(async () => env('on-hold', { holdCode: 'needs-document' })),
+      close: vi.fn(async () => ({ session: 's', status: 'closed', results: { records: 0 }, cost: [] }))
+    };
+    const { holder, view } = mount({ client: { session, mode: 'live', recording: null, engineVersion: async () => null }, document: DOC });
+    session.submit.mockImplementationOnce(async () => ({ session: 's', status: 'prepared', results: { documents: [{ documentId: 'd' }] }, cost: [] }))
+      .mockImplementationOnce(async () => env('read'));
+    await act(async () => { await holder.run!.start(); });
+    expect(session.submit).toHaveBeenCalledTimes(2);
+    expect(session.submit.mock.calls[1][1].bytes).toBe(DOC.bytes);
+    expect(holder.run?.status).toBe('read');
+    view.unmount();
+    await flush();
+    expect(session.close).toHaveBeenCalledWith('s');
+  });
+
+  it('ignores a step that ends after unmount, and deletes a session opened late', async () => {
+    let opened!: (v: unknown) => void;
+    const session: any = {
+      open: vi.fn(() => new Promise((resolve) => { opened = resolve; })),
+      close: vi.fn(async () => ({ results: {} }))
+    };
+    const { holder, view } = mount({ client: { session, mode: 'live', recording: null, engineVersion: async () => null }, document: DOC });
+    let started!: Promise<void>;
+    act(() => { started = holder.run!.start(); });
+    view.unmount();
+    opened({ session: 'late', status: 'opened', results: { session: 'late' }, cost: [] });
+    await started;
+    expect(session.close).toHaveBeenCalledWith('late');
+  });
+});

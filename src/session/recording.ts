@@ -1,0 +1,150 @@
+/**
+ * A Reader session recorded at the `fetch` layer, so a run can be replayed with the real hds-lib client (`replayFetch`).
+ * What is kept: the sequence, method, path pattern (ids rewritten), request JSON, the document's hash, media type and
+ * size, the HTTP status, the response JSON and the time it took. Never the `Authorization` header, never a document's bytes.
+ */
+
+export const RECORDING_FORMAT = 'hds-reader-recording/1';
+
+/** The document a request sent: its hash and size, never its bytes. */
+export interface RecordedDocument { sha256: string; mediaType: string; size: number }
+
+export interface RecordingEntry {
+  /** Order the requests were made in, from 1. */
+  seq: number;
+  method: string;
+  /** The path under the endpoint, ids rewritten: `/sessions/:session/documents/:document/read`. */
+  path: string;
+  requestJson?: unknown;
+  document?: RecordedDocument;
+  /** HTTP status; 0 when the request failed before an answer (`error`). */
+  status: number;
+  responseJson: unknown;
+  elapsedMs: number;
+  /** Set when the request failed before an answer (a network error). */
+  error?: string;
+}
+
+/** A versioned run of the session API, JSON as is. */
+export interface Recording {
+  format: typeof RECORDING_FORMAT;
+  /** The engine's version: its `GET /status`, else the values' `extraction.engineVersion`. */
+  engineVersion: string | null;
+  /** The KB that read: the draft's `kb.version`, else the values' `extraction.kbVersion`. */
+  kbVersion: string | null;
+  /** Invented data only (fixtures). */
+  synthetic?: boolean;
+  /** Written by hand, not recorded from an engine. */
+  handWritten?: boolean;
+  entries: RecordingEntry[];
+}
+
+export function createRecording (meta: Partial<Omit<Recording, 'format' | 'entries'>> = {}): Recording {
+  return { format: RECORDING_FORMAT, engineVersion: null, kbVersion: null, ...meta, entries: [] };
+}
+
+/** Whether a value is a recording this library reads. */
+export function isRecording (x: unknown): x is Recording {
+  const r = x as Recording | null;
+  return r != null && typeof r === 'object' && r.format === RECORDING_FORMAT && Array.isArray(r.entries);
+}
+
+/** A path with its session and document ids rewritten, so a replay matches whatever ids it hands out. */
+export function pathPattern (path: string): string {
+  return path
+    .replace(/^\/sessions\/[^/?]+/, '/sessions/:session')
+    .replace(/\/documents\/[^/?]+/, '/documents/:document');
+}
+
+/** The path of a URL under the endpoint's own path (`https://h/base/sessions/x` → `/sessions/x`). */
+export function pathUnder (url: string, base?: string): string {
+  let path: string;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    path = url.split('?')[0];
+  }
+  if (base != null) {
+    let prefix = '';
+    try { prefix = new URL(base).pathname.replace(/\/+$/, ''); } catch { prefix = ''; }
+    if (prefix !== '' && path.startsWith(prefix)) path = path.slice(prefix.length);
+  }
+  return path === '' ? '/' : path;
+}
+
+/** The SHA-256 of bytes, hex (WebCrypto). */
+export async function sha256Hex (bytes: Uint8Array): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes as unknown as ArrayBuffer);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const urlOf = (input: RequestInfo | URL): string => typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+
+function headerOf (headers: HeadersInit | undefined, name: string): string | undefined {
+  if (headers == null) return undefined;
+  if (headers instanceof Headers) return headers.get(name) ?? undefined;
+  const list = Array.isArray(headers) ? headers : Object.entries(headers);
+  return list.find(([k]) => k.toLowerCase() === name)?.[1];
+}
+
+/** The versions a response names: the draft's KB, else its values' extraction. */
+function versionsOf (json: any): { engineVersion?: string; kbVersion?: string } {
+  const r = json?.results;
+  const out: { engineVersion?: string; kbVersion?: string } = {};
+  if (typeof r?.kb?.version === 'string') out.kbVersion = r.kb.version;
+  const extraction = Array.isArray(r?.values) ? r.values.find((v: any) => v?.extraction != null)?.extraction : undefined;
+  if (out.kbVersion == null && typeof extraction?.kbVersion === 'string') out.kbVersion = extraction.kbVersion;
+  if (typeof extraction?.engineVersion === 'string') out.engineVersion = extraction.engineVersion;
+  return out;
+}
+
+const now = (): number => (globalThis.performance?.now?.() ?? Date.now());
+
+/**
+ * `baseFetch` that appends every request it makes to `sink` (in request order). `base`: the endpoint, so paths are kept
+ * relative to it. The `Authorization` header is never read; a binary body is kept as its SHA-256, media type and size.
+ */
+export function recordingFetch (baseFetch: typeof fetch, sink: Recording, opts: { base?: string } = {}): typeof fetch {
+  let seq = sink.entries.reduce((n, e) => Math.max(n, e.seq), 0);
+  const add = (entry: RecordingEntry): void => {
+    const at = sink.entries.findIndex((e) => e.seq > entry.seq);
+    if (at === -1) sink.entries.push(entry);
+    else sink.entries.splice(at, 0, entry);
+  };
+  return (async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    seq += 1;
+    const entry: RecordingEntry = {
+      seq,
+      method: (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase(),
+      path: pathPattern(pathUnder(urlOf(input), opts.base)),
+      status: 0,
+      responseJson: null,
+      elapsedMs: 0
+    };
+    const body = init?.body;
+    if (body instanceof Uint8Array || body instanceof ArrayBuffer) {
+      const bytes = body instanceof Uint8Array ? body : new Uint8Array(body);
+      entry.document = { sha256: await sha256Hex(bytes), mediaType: headerOf(init?.headers, 'content-type') ?? 'application/octet-stream', size: bytes.byteLength };
+    } else if (typeof body === 'string') {
+      try { entry.requestJson = JSON.parse(body); } catch { entry.requestJson = null; }
+    }
+    const t0 = now();
+    let res: Response;
+    try {
+      res = await baseFetch(input, init);
+    } catch (e) {
+      entry.elapsedMs = Math.round(now() - t0);
+      entry.error = (e as Error)?.name ?? 'Error';
+      add(entry);
+      throw e;
+    }
+    entry.elapsedMs = Math.round(now() - t0);
+    entry.status = res.status;
+    try { entry.responseJson = await res.clone().json(); } catch { entry.responseJson = null; }
+    const v = versionsOf(entry.responseJson);
+    if (v.kbVersion != null) sink.kbVersion = v.kbVersion;
+    if (v.engineVersion != null && sink.engineVersion == null) sink.engineVersion = v.engineVersion;
+    add(entry);
+    return res;
+  }) as typeof fetch;
+}
