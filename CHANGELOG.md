@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.3] - 2026-12-02
+- Tests: the replay test over the live recording now loads it (0.5.2 was tagged with this test failing; its code is unchanged and correct).
+
 ## [0.5.2] - 2026-12-02
 - Fixed: `replayFetch` skips recorded GETs the replaying client does not make, such as fewer polls or the recorder's last read before its DELETE. Ending a session while replaying the live recording no longer throws `ReplayMismatchError`. A write out of order still throws.
 
