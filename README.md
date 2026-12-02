@@ -175,6 +175,36 @@ const corrections = await correctionExport(client.recording!, run.store.all());
 `fixtures/README.md` for their limits. `fixtures/session/`: two hand-written synthetic recordings (a chart read with a
 row-day question then answered; a read refused `busy`, then failing), marked `"synthetic": true, "handWritten": true`.
 
+## Recording a live fixture
+
+`npm run record:live` runs one live session on a synthetic chart and writes it to `fixtures/session/`, with the
+library's own `createReaderClient` and `recordingFetch`: open (training off) → submit → read, polled until answers are
+awaited or the read is over → with `--answer-rows`, each `which-row-date` question answered with the day
+`fixtures/practice-charts/truth.json` gives that box (skipped when the truth has none) → final GET → DELETE.
+
+```sh
+READER_KEY_FILE=/path/outside/the/repo/reader-key.json \
+  npm run record:live -- --chart fixtures/practice-charts/chart-01.png --out fixtures/session/live-chart-01.json --answer-rows
+```
+
+| Input | |
+|---|---|
+| `READER_ENDPOINT` / `--endpoint` | the sessions server (default `https://demo-reader-s.datasafe.dev`) |
+| `READER_KEY_FILE` / `--key-file` | a JSON file `{ "appKey": "…" }`, outside this repository |
+| `--chart` | a file of `fixtures/practice-charts/`, or `fixtures/synthetic-chart.png`; any other path is refused |
+| `--out` | a `.json` under `fixtures/session/` (default `live-<chart>.json`); an existing file only with `--force` |
+| `--answer-rows` | answer the row-date questions from the truth |
+| `--dry-run` | no network: the same flow against `replayFetch` of a fixture (`--replay`, default `chart-row-date.json`) |
+
+- **Synthetic charts only.** Never point it at a real chart or a photo of one; the path guard refuses anything outside
+  the synthetic fixtures.
+- **The key file is never committed** and is refused inside the library's tree. The key is read from the file only, sent
+  in the `Authorization` header only, and never printed or written.
+- The recording is marked `"synthetic": true, "handWritten": false`, with `engineVersion` (`GET /status`) and
+  `kbVersion`. After writing, the script checks the file: no key, no `Authorization` header or `Bearer` token, each
+  document as its SHA-256, media type and size only. If the check fails the file is deleted and the script exits non-zero.
+- A `--dry-run` output is a replay of a fixture, not a recording of the engine: delete it, don't commit it.
+
 ## Prerequisites
 
 - Node.js >= 24
