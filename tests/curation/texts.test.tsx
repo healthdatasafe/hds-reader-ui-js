@@ -9,11 +9,21 @@ import { render } from '../render';
 afterEach(() => { settings.setPreferredLocales(['en']); });
 
 describe('texts', () => {
-  it('ship every text in English and in French', () => {
+  it('ship every text in English, French and Brazilian Portuguese, with the same placeholders', () => {
+    const holes = (s: string) => [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort();
     for (const [key, text] of Object.entries(READER_UI_TEXTS)) {
       expect(text.en, key).not.toBe('');
       expect(text.fr, key).not.toBe('');
+      expect(text['pt-BR'], key).not.toBe('');
+      expect(holes(text.fr), key).toEqual(holes(text.en));
+      expect(holes(text['pt-BR']), key).toEqual(holes(text.en));
     }
+  });
+  it('speak Brazilian Portuguese for pt-BR, and for pt (hds-lib reads the close locale)', () => {
+    settings.setPreferredLocales(['pt-BR']);
+    expect(readerUiText('reader.rowDay', { n: 2 })).toBe('Dia da linha 2:');
+    settings.setPreferredLocales(['pt']);
+    expect(readerUiText('reader.rowDayConfirm')).toBe('Confirmar');
   });
   it('follow hds-lib\'s preferred language and fill their values', () => {
     settings.setPreferredLocales(['fr']);

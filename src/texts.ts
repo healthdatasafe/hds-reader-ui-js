@@ -1,52 +1,52 @@
 import { localizeText, type Localizable } from 'hds-lib';
 
 /**
- * Every text the library shows, in each language it ships (FR and EN mandatory), keyed as its first host keyed them
+ * Every text the library shows, in each language it ships (FR and EN mandatory; pt-BR from Mater Fecunda, not yet read by a native speaker), keyed as its first host keyed them
  * (`workspace.*`, `reader.rowDay*`). The language is hds-lib's preferred locale (`settings.setPreferredLocales`), as for
  * hds-forms-js; a host replaces any wording with `strings` (`ReaderUiProvider`). `{{name}}` is filled from the values.
  */
 export const READER_UI_TEXTS = {
-  'workspace.layout': { en: 'Layout', fr: 'Disposition' },
-  'workspace.layouts.columns': { en: 'Three columns', fr: 'Trois colonnes' },
-  'workspace.layouts.pictureTop': { en: 'Photo above the chart, tasks on the right', fr: 'Photo au-dessus du tableau, tâches à droite' },
-  'workspace.layouts.documentTop': { en: 'Chart above the photo, tasks on the right', fr: 'Tableau au-dessus de la photo, tâches à droite' },
-  'workspace.layouts.workLeft': { en: 'Tasks on the left', fr: 'Tâches à gauche' },
-  'workspace.zones.picture': { en: 'Photo', fr: 'Photo' },
-  'workspace.zones.work': { en: 'Tasks', fr: 'Tâches' },
-  'workspace.zones.document': { en: 'Digital chart', fr: 'Tableau numérique' },
-  'workspace.resize.picture': { en: 'Photo width (arrow keys; double-click: default sizes)', fr: 'Largeur de la photo (flèches ; double-clic : tailles par défaut)' },
-  'workspace.resize.work': { en: 'Tasks width (arrow keys; double-click: default sizes)', fr: 'Largeur des tâches (flèches ; double-clic : tailles par défaut)' },
-  'workspace.resize.rows': { en: 'Height between photo and chart (arrow keys; double-click: default sizes)', fr: 'Hauteur entre photo et tableau (flèches ; double-clic : tailles par défaut)' },
-  'workspace.wholePhoto': { en: 'Whole photo', fr: 'Toute la photo' },
-  'workspace.markedBox': { en: 'The marked box', fr: 'La case marquée' },
-  'workspace.intensity': { en: 'Intensity', fr: 'Intensité' },
-  'workspace.tones.legend': { en: 'Box colours', fr: 'Couleurs des cases' },
-  'workspace.tones.done': { en: 'Done', fr: 'Validée' },
-  'workspace.tones.sure': { en: 'Read with confidence', fr: 'Lecture sûre' },
-  'workspace.tones.check': { en: 'To check', fr: 'À vérifier' },
-  'workspace.tones.problem': { en: 'To settle', fr: 'À régler' },
-  'workspace.tones.selected': { en: 'Selected', fr: 'Sélectionnée' },
+  'workspace.layout': { en: 'Layout', fr: 'Disposition', 'pt-BR': 'Disposição' },
+  'workspace.layouts.columns': { en: 'Three columns', fr: 'Trois colonnes', 'pt-BR': 'Três colunas' },
+  'workspace.layouts.pictureTop': { en: 'Photo above the chart, tasks on the right', fr: 'Photo au-dessus du tableau, tâches à droite', 'pt-BR': 'Foto acima do gráfico, tarefas à direita' },
+  'workspace.layouts.documentTop': { en: 'Chart above the photo, tasks on the right', fr: 'Tableau au-dessus de la photo, tâches à droite', 'pt-BR': 'Gráfico acima da foto, tarefas à direita' },
+  'workspace.layouts.workLeft': { en: 'Tasks on the left', fr: 'Tâches à gauche', 'pt-BR': 'Tarefas à esquerda' },
+  'workspace.zones.picture': { en: 'Photo', fr: 'Photo', 'pt-BR': 'Foto' },
+  'workspace.zones.work': { en: 'Tasks', fr: 'Tâches', 'pt-BR': 'Tarefas' },
+  'workspace.zones.document': { en: 'Digital chart', fr: 'Tableau numérique', 'pt-BR': 'Gráfico digital' },
+  'workspace.resize.picture': { en: 'Photo width (arrow keys; double-click: default sizes)', fr: 'Largeur de la photo (flèches ; double-clic : tailles par défaut)', 'pt-BR': 'Largura da foto (setas; duplo clique: tamanhos padrão)' },
+  'workspace.resize.work': { en: 'Tasks width (arrow keys; double-click: default sizes)', fr: 'Largeur des tâches (flèches ; double-clic : tailles par défaut)', 'pt-BR': 'Largura das tarefas (setas; duplo clique: tamanhos padrão)' },
+  'workspace.resize.rows': { en: 'Height between photo and chart (arrow keys; double-click: default sizes)', fr: 'Hauteur entre photo et tableau (flèches ; double-clic : tailles par défaut)', 'pt-BR': 'Altura entre a foto e o gráfico (setas; duplo clique: tamanhos padrão)' },
+  'workspace.wholePhoto': { en: 'Whole photo', fr: 'Toute la photo', 'pt-BR': 'Foto inteira' },
+  'workspace.markedBox': { en: 'The marked box', fr: 'La case marquée', 'pt-BR': 'O quadro marcado' },
+  'workspace.intensity': { en: 'Intensity', fr: 'Intensité', 'pt-BR': 'Intensidade' },
+  'workspace.tones.legend': { en: 'Box colours', fr: 'Couleurs des cases', 'pt-BR': 'Cores dos quadros' },
+  'workspace.tones.done': { en: 'Done', fr: 'Validée', 'pt-BR': 'Concluído' },
+  'workspace.tones.sure': { en: 'Read with confidence', fr: 'Lecture sûre', 'pt-BR': 'Lido com segurança' },
+  'workspace.tones.check': { en: 'To check', fr: 'À vérifier', 'pt-BR': 'A conferir' },
+  'workspace.tones.problem': { en: 'To settle', fr: 'À régler', 'pt-BR': 'A resolver' },
+  'workspace.tones.selected': { en: 'Selected', fr: 'Sélectionnée', 'pt-BR': 'Selecionado' },
   // the picture's toolbar (Easy Monitor: `monitor.viewer.*`, renamed brand-neutral)
-  'workspace.viewer.tools': { en: 'Photo tools', fr: 'Outils de la photo' },
-  'workspace.viewer.zoomIn': { en: 'Zoom in', fr: 'Agrandir' },
-  'workspace.viewer.zoomOut': { en: 'Zoom out', fr: 'Réduire' },
-  'reader.rowDay': { en: 'Row {{n}} day:', fr: 'Jour ligne {{n}} :' },
-  'reader.rowDayEdit': { en: "Change row {{n}}'s day", fr: 'Changer le jour de la ligne {{n}}' },
-  'reader.rowDaySave': { en: 'OK', fr: 'OK' },
-  'reader.rowDayConfirm': { en: 'Confirm', fr: 'Confirmer' },
-  'reader.rowDayPrinted': { en: 'Printed on the chart: {{printed}}', fr: 'Imprimé sur le tableau : {{printed}}' },
-  'reader.rowDayDiscrepancy': { en: 'Read on the chart: {{read}}, you gave: {{given}}', fr: 'Lu sur le tableau : {{read}}, vous avez indiqué : {{given}}' },
-  'reader.rowDayDiscrepancyBox': { en: 'Box {{box}}: read on the chart {{read}}, you gave: {{given}}', fr: 'Case {{box}} : lu sur le tableau {{read}}, vous avez indiqué : {{given}}' },
-  'reader.rowDayCancel': { en: 'Cancel', fr: 'Annuler' },
-  'reader.rowDaySkip': { en: 'Skip', fr: 'Passer' },
-  'reader.rowDaySkipped': { en: 'unknown', fr: 'inconnu' },
-  'reader.rowDayAuto': { en: '(auto)', fr: '(auto)' },
-  'reader.rowDayAutoHelp': { en: 'Deduced from the row above: the day after its last box.', fr: 'Déduit de la ligne au-dessus : le jour après sa dernière case.' },
-  'reader.rowDayFuture': { en: 'Deduced from the row above, it would fall on {{date}}, after today: check the day of the rows above.', fr: "Déduite de la ligne au-dessus, elle tomberait le {{date}}, après aujourd'hui : vérifiez le jour des lignes au-dessus." },
-  'reader.rowDayUnknown': { en: 'No day deduced: the end of the row above is not certain (its last box, or every box, was not read). Give the day of the marked box.', fr: "Pas de jour déduit : la fin de la ligne au-dessus n'est pas sûre (sa dernière case n'a pas été lue, ou aucune). Indiquez le jour de la case marquée." },
-  'reader.rowDayPast': { en: 'With this day the row would run to {{date}}, after today: the reader would refuse it. Check the day (and the year).', fr: "Avec ce jour, la ligne irait jusqu'au {{date}}, après aujourd'hui : le lecteur la refuserait. Vérifiez le jour (et l'année)." },
-  'reader.rowDayOverlap': { en: 'With this day the row would overlap its neighbour: the reader would refuse it. Check the day.', fr: 'Avec ce jour, la ligne chevaucherait sa voisine : le lecteur la refuserait. Vérifiez le jour.' }
-} as const satisfies Record<string, { en: string; fr: string }>;
+  'workspace.viewer.tools': { en: 'Photo tools', fr: 'Outils de la photo', 'pt-BR': 'Ferramentas da foto' },
+  'workspace.viewer.zoomIn': { en: 'Zoom in', fr: 'Agrandir', 'pt-BR': 'Aproximar' },
+  'workspace.viewer.zoomOut': { en: 'Zoom out', fr: 'Réduire', 'pt-BR': 'Afastar' },
+  'reader.rowDay': { en: 'Row {{n}} day:', fr: 'Jour ligne {{n}} :', 'pt-BR': 'Dia da linha {{n}}:' },
+  'reader.rowDayEdit': { en: "Change row {{n}}'s day", fr: 'Changer le jour de la ligne {{n}}', 'pt-BR': 'Alterar o dia da linha {{n}}' },
+  'reader.rowDaySave': { en: 'OK', fr: 'OK', 'pt-BR': 'OK' },
+  'reader.rowDayConfirm': { en: 'Confirm', fr: 'Confirmer', 'pt-BR': 'Confirmar' },
+  'reader.rowDayPrinted': { en: 'Printed on the chart: {{printed}}', fr: 'Imprimé sur le tableau : {{printed}}', 'pt-BR': 'Impresso no gráfico: {{printed}}' },
+  'reader.rowDayDiscrepancy': { en: 'Read on the chart: {{read}}, you gave: {{given}}', fr: 'Lu sur le tableau : {{read}}, vous avez indiqué : {{given}}', 'pt-BR': 'Lido no gráfico: {{read}}, você informou: {{given}}' },
+  'reader.rowDayDiscrepancyBox': { en: 'Box {{box}}: read on the chart {{read}}, you gave: {{given}}', fr: 'Case {{box}} : lu sur le tableau {{read}}, vous avez indiqué : {{given}}', 'pt-BR': 'Quadro {{box}}: lido no gráfico {{read}}, você informou: {{given}}' },
+  'reader.rowDayCancel': { en: 'Cancel', fr: 'Annuler', 'pt-BR': 'Cancelar' },
+  'reader.rowDaySkip': { en: 'Skip', fr: 'Passer', 'pt-BR': 'Pular' },
+  'reader.rowDaySkipped': { en: 'unknown', fr: 'inconnu', 'pt-BR': 'desconhecido' },
+  'reader.rowDayAuto': { en: '(auto)', fr: '(auto)', 'pt-BR': '(automático)' },
+  'reader.rowDayAutoHelp': { en: 'Deduced from the row above: the day after its last box.', fr: 'Déduit de la ligne au-dessus : le jour après sa dernière case.', 'pt-BR': 'Deduzido da linha acima: o dia seguinte ao seu último quadro.' },
+  'reader.rowDayFuture': { en: 'Deduced from the row above, it would fall on {{date}}, after today: check the day of the rows above.', fr: "Déduite de la ligne au-dessus, elle tomberait le {{date}}, après aujourd'hui : vérifiez le jour des lignes au-dessus.", 'pt-BR': 'Deduzido da linha acima, cairia em {{date}}, depois de hoje: confira o dia das linhas acima.' },
+  'reader.rowDayUnknown': { en: 'No day deduced: the end of the row above is not certain (its last box, or every box, was not read). Give the day of the marked box.', fr: "Pas de jour déduit : la fin de la ligne au-dessus n'est pas sûre (sa dernière case n'a pas été lue, ou aucune). Indiquez le jour de la case marquée.", 'pt-BR': 'Nenhum dia deduzido: o fim da linha acima não é certo (seu último quadro, ou todos os quadros, não foram lidos). Informe o dia do quadro marcado.' },
+  'reader.rowDayPast': { en: 'With this day the row would run to {{date}}, after today: the reader would refuse it. Check the day (and the year).', fr: "Avec ce jour, la ligne irait jusqu'au {{date}}, après aujourd'hui : le lecteur la refuserait. Vérifiez le jour (et l'année).", 'pt-BR': 'Com este dia a linha iria até {{date}}, depois de hoje: o leitor a recusaria. Confira o dia (e o ano).' },
+  'reader.rowDayOverlap': { en: 'With this day the row would overlap its neighbour: the reader would refuse it. Check the day.', fr: 'Avec ce jour, la ligne chevaucherait sa voisine : le lecteur la refuserait. Vérifiez le jour.', 'pt-BR': 'Com este dia a linha se sobreporia à vizinha: o leitor a recusaria. Confira o dia.' }
+} as const satisfies Record<string, { en: string; fr: string; 'pt-BR': string }>;
 
 export type ReaderUiTextKey = keyof typeof READER_UI_TEXTS;
 /** A host's wording: one text for every language, or one per language (`en` required). */

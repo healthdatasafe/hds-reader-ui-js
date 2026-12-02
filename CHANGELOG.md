@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.3.1] - 2026-12-02
+- Added: Brazilian Portuguese (`pt-BR`) for every text, from Mater Fecunda. A native speaker has not read it yet (MF OQ-06). hds-lib reads it for `pt` too.
+
 ## [0.3.0] - 2026-12-02
 - Added: `RowDays` `printed` (the date printed under the row's asked box, said beside the day to type: "Printed on the chart: 27.10") and `discrepancy` (a day given, typed or answered, that disagrees with the dates read on the row: "Read on the chart: 27.10, you gave: 29.09", with the box when known; a warning, never a block). Both come from the host, with no date rule in the lib (C-8). Type `RowDayDiscrepancy`.
 - Added: `npm run record:live`, which records a live Reader session on a synthetic chart as a fixture (key from a file, self-checked).
