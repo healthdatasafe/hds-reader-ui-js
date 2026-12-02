@@ -51,6 +51,18 @@ describe('row days deduced from the row above', () => {
     const late = [q(1, 'answered', '2026-11-01'), q(2, 'open')];
     expect(nextDeducedRow(convOf(late, [...boxes(1, 28), ...boxes(2, 31)]), late, [], new Set(), TODAY)).toBeNull();
   });
+  it('never dates a row from its printed day and month: a pre-fill she saves; only when the print agrees with the deduction', () => {
+    const printed = (row: number, dayOfMonth: number, month: number): any => { const x = q(row, 'open'); x.item.content.context.printedDate = { dayOfMonth, month }; return x; };
+    // no row above dated: the printed date is only a pre-fill (an older chart must never get this year's days)
+    const first = [printed(1, 24, 6)];
+    expect(nextDeducedRow(convOf(first, boxes(1, 28)), first, [], new Set(), TODAY)).toBeNull();
+    // a print that disagrees with the day after the row above
+    const off = [q(1, 'answered', '2024-08-14'), printed(2, 20, 9)];
+    expect(nextDeducedRow(convOf(off, [...boxes(1, 28), ...boxes(2, 31)]), off, [], new Set(), TODAY)).toBeNull();
+    // a print that agrees: the deduction stands
+    const agree = [q(1, 'answered', '2024-08-14'), printed(2, 11, 9)];
+    expect(nextDeducedRow(convOf(agree, [...boxes(1, 28), ...boxes(2, 31)]), agree, [], new Set(), TODAY)).toEqual({ q: agree[1], day: '2024-09-11' });
+  });
   it('gives the days the dated rows cover, for the title', () => {
     const conv: any = { questions: [q(1, 'answered', '2024-08-14'), q(2, 'answered', '2024-09-11'), q(3, 'open')], proposedValues: [...boxes(1, 28), ...boxes(2, 31)] };
     expect(draftSpan(conv)).toEqual({ from: '2024-08-14', to: '2024-10-11' });

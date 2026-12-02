@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.7.1] - 2026-12-02
+- Fixed: `nextDeducedRow` dated rows from their printed day and month. Since hds-lib 2.106.0, `suggestedRowDays` pre-fills a row's printed date before the deduction, and with no dated row above it took today's year: an older chart got this year's days, and a host that auto-dates (Easy Monitor) confirmed them. Only a true deduction (the day after the last box of the row above) is dated now; a printed date stays a pre-fill she saves or changes, and a row with one is dated by deduction only when that pre-fill is the same day. `deducedRowDay` (the day shown) is unchanged. Reported by HDS3.
+
 ## [0.7.0] - 2026-12-02
 - Added: a Reader session run shows its progress too (C-9, second part). `useReaderRun` passes hds-lib's `onPoll` to `submit`, `read` and `answer`, keeps the polled `reading` envelopes' `progress` (engine 0.57.0) in its state and log (`progress`, null once the step is over), and `stepsFromSessionRun` puts it on the `working` step, so `ReadingSteps` says "Reading… · 3 of 12 rows read" for a session host as for a CMC one. `progressOfEnvelope(env)` reads it tolerantly. `ReadingProgress` is now exported from `hds-reader-ui/session` as well.
 - Changed: peer dependency `hds-lib` ≥ 2.106.0 (`onPoll`, typed `progress` on the envelope).

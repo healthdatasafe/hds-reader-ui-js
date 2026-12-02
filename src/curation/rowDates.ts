@@ -55,19 +55,40 @@ export function deducedRowDay (conv: Conv, q: Question, today: string = new Date
   return cmcConversation.suggestedRowDays(conv, { today, answered: true })[q.item.id] ?? null;
 }
 
+const printedDateOf = (q: Question): unknown => (q.item.content as any)?.context?.printedDate;
+
+/** The conversation without any row's printed day and month: HDS's rule then gives only the day deduced from the row above. */
+function withoutPrintedDates (conv: Conv): Conv {
+  if (!conv.questions.some((q) => printedDateOf(q) != null)) return conv;
+  const strip = (q: Question): Question => {
+    if (printedDateOf(q) == null) return q;
+    const { printedDate: _, ...context } = (q.item.content as any).context;
+    return { ...q, item: { ...q.item, content: { ...q.item.content, context } } } as Question;
+  };
+  return { ...conv, questions: conv.questions.map(strip) };
+}
+
 /**
  * The next row to date by deduction, top down: an open or skipped one, or one dated by deduction before whose row above changed;
  * never one the person dated herself, nor one with a value already sent. Null when none. A row's day is its answer, else
  * (a Reader session) the day its dated values give.
+ *
+ * Only a true deduction (the day after the last box of the row above): a printed day and month (hds-lib 2.106.0) is a
+ * pre-fill she saves or changes, never dated for her. A row with one is dated by deduction only when HDS's pre-fill for it
+ * is that same day.
  */
 export function nextDeducedRow (conv: Conv, rows: Question[], autoRows: readonly string[], sentRows: ReadonlySet<string>, today?: string): { q: Question; day: string } | null {
   const dated = lazyDatedRowDays(conv);
+  const now = today ?? new Date().toISOString().slice(0, 10);
+  const suggested = cmcConversation.suggestedRowDays(conv, { today: now, answered: true });
+  const deduced = cmcConversation.suggestedRowDays(withoutPrintedDates(conv), { today: now, answered: true });
   for (const q of rows) {
     const auto = autoRows.includes(q.item.id);
     // a skipped row is still to date: a skip settles nothing (hds-lib)
     if (!(q.state !== 'answered' || auto) || sentRows.has(rowKey(q.item.content))) continue;
-    const day = deducedRowDay(conv, q, today);
-    if (day != null && rowDayOf(q, dated) !== day && rowEnd(conv, q, day) <= (today ?? new Date().toISOString().slice(0, 10))) return { q, day };
+    const day = deduced[q.item.id] ?? null;
+    if (day == null || suggested[q.item.id] !== day) continue;
+    if (rowDayOf(q, dated) !== day && rowEnd(conv, q, day) <= now) return { q, day };
   }
   return null;
 }
