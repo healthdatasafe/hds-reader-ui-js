@@ -4,7 +4,7 @@ import { readerSession, settings } from 'hds-lib';
 import type { ConversationAlert } from 'hds-lib';
 import { ReadingSteps } from '../../src/curation/ReadingSteps';
 import { stepsFromConversationAlerts, stepsFromSessionRun, type ReadingStep } from '../../src/curation/stepsOf';
-import { useReaderRun, type ReaderRun, type ReaderRunOptions } from '../../src/session/useReaderRun';
+import { useReaderRun, type ReaderRun, type ReaderRunOptions, type RunLogEntry } from '../../src/session/useReaderRun';
 import type { ReaderClient } from '../../src/session/client';
 import type { Recording } from '../../src/session/recording';
 import { replayFetch } from '../../src/session/replay';
@@ -101,6 +101,14 @@ describe('stepsFromSessionRun', () => {
     expect(after.map((s) => s.kind)).toEqual(['sent', 'started', 'values', 'questions', 'done']);
     expect(after[after.length - 1].at).toBe(holder.run!.log[holder.run!.log.length - 1].at);
     view.unmount();
+  });
+  it('carry the run\'s progress on the step under way while it reads, none once it holds', () => {
+    const entry = (at: number, phase: RunLogEntry['phase'], progress: RunLogEntry['progress'] = null): RunLogEntry => ({ at, phase, step: 'read', status: phase === 'working' ? 'reading' : 'on-hold', holdCode: null, errorCode: null, reason: null, progress, values: 0, questions: 0, notices: [] });
+    const p = { step: 'rows-read', done: 3, total: 12 };
+    const reading = stepsFromSessionRun({ log: [entry(100, 'working'), entry(110, 'working', p)] });
+    expect(reading[reading.length - 1]).toEqual({ kind: 'working', at: 100, progress: p, state: 'current' });
+    const held = stepsFromSessionRun({ log: [entry(100, 'working', p), entry(120, 'on-hold')] });
+    expect(held[held.length - 1].progress).toBeUndefined();
   });
   it('show busy as a hold under way, then failed with the document\'s error on retry (fixtures/session/chart-busy-error)', async () => {
     const { holder, view } = mount({ client: spiedClient(fixture('chart-busy-error')), document: DOC, now: ticking() });

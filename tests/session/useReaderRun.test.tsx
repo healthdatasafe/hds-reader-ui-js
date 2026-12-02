@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { act } from 'react';
 import { readerSession } from 'hds-lib';
-import { useReaderRun, type ReaderRun, type ReaderRunOptions } from '../../src/session/useReaderRun';
+import { progressOfEnvelope, useReaderRun, type ReaderRun, type ReaderRunOptions } from '../../src/session/useReaderRun';
 import type { ReaderClient } from '../../src/session/client';
 import type { Recording } from '../../src/session/recording';
 import { replayFetch } from '../../src/session/replay';
@@ -31,6 +31,30 @@ function mount (opts: ReaderRunOptions) {
 }
 
 const flush = async () => { await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); }); };
+
+describe('useReaderRun progress', () => {
+  it('keeps each polled reading envelope\'s progress in the log, and none once the read is over', async () => {
+    const rec = fixture('chart-row-date');
+    // the read's 202 and its first poll say how far it is (engine 0.57.0); invented counts on the synthetic fixture
+    (rec.entries[2] as any).responseJson.progress = { step: 'grid-found', total: 12 };
+    (rec.entries[3] as any).responseJson.progress = { step: 'rows-read', done: 3, total: 12 };
+    const { client } = spiedClient(rec);
+    const { holder, view } = mount({ client, document: DOC });
+    await act(async () => { await holder.run!.start(); });
+    const seen = holder.run!.log.map((e) => e.progress).filter((p) => p != null);
+    expect(seen).toEqual([{ step: 'grid-found', total: 12 }, { step: 'rows-read', done: 3, total: 12 }]);
+    expect(holder.run!.progress).toBeNull();
+    expect(holder.run!.log[holder.run!.log.length - 1].progress).toBeNull();
+    view.unmount();
+  });
+  it('reads an envelope\'s progress tolerantly', () => {
+    expect(progressOfEnvelope({ status: 'reading', progress: { step: 'rows-read', done: 3, total: 12 } })).toEqual({ step: 'rows-read', done: 3, total: 12 });
+    expect(progressOfEnvelope({ status: 'reading', progress: { step: 'rows-read', done: -1, total: 'x' } })).toEqual({ step: 'rows-read' });
+    expect(progressOfEnvelope({ status: 'read', progress: { step: 'rows-read', done: 3, total: 12 } })).toBeNull();
+    expect(progressOfEnvelope({ status: 'reading' })).toBeNull();
+    expect(progressOfEnvelope(null)).toBeNull();
+  });
+});
 
 describe('useReaderRun', () => {
   it('opens, sends, reads (through the polls), answers the row day, and deletes the session on unmount', async () => {

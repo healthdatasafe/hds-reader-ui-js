@@ -1,6 +1,8 @@
 import { cmcConversation } from 'hds-lib';
 import type { ConversationAlert } from 'hds-lib';
-import type { RunLogEntry, RunPhase } from '../session/useReaderRun';
+import type { ReadingProgress, RunLogEntry, RunPhase } from '../session/useReaderRun';
+
+export type { ReadingProgress };
 
 /**
  * The Reader's steps on one document, neutral (no transport): what `ReadingSteps` draws. `at` is in seconds since the
@@ -20,9 +22,6 @@ export interface ReadingStep {
   progress?: ReadingProgress;
   state: ReadingStepState;
 }
-
-/** How far a read is: `rows-read` (`done` of `total`), `grid-found` (`total`), or a step this version does not know. */
-export interface ReadingProgress { step: string; done?: number; total?: number }
 
 const RANK: Record<ReadingStepKind, number> = { sent: 0, started: 1, notice: 2, values: 3, questions: 4, 'on-hold': 5, done: 6, failed: 6, waiting: 7, working: 7 };
 
@@ -105,7 +104,8 @@ function since<T> (log: readonly RunLogEntry[], pick: (e: RunLogEntry) => T, sam
  * The steps of a `useReaderRun` run (its `log`): sent (the run's start), started (the read step), the values (the boxes
  * written `not-read` left out) and questions of the latest draft, each notice, each hold (`busy` included), then done
  * (a read status: `awaiting-answers`, `read`, `identity-pending`, `not-mine`) or failed (the document's `errorCode`, else
- * the refusal's reason). Done when the run's last change ends it; none while idle.
+ * the refusal's reason). Done when the run's last change ends it; none while idle. While it reads, the step under way
+ * carries the run's latest `progress` (0.7.0).
  */
 export function stepsFromSessionRun (run: { log: readonly RunLogEntry[] } | null | undefined): ReadingStep[] {
   const log = run?.log ?? [];
@@ -132,5 +132,5 @@ export function stepsFromSessionRun (run: { log: readonly RunLogEntry[] } | null
   }
   const finished = ENDED.has(last.phase) || (last.phase === 'done' && last.status != null && READ.has(last.status));
   const started = steps.some((s) => s.kind === 'started');
-  return withCurrent(steps, finished, !started || last.phase === 'busy' || last.phase === 'on-hold');
+  return withCurrent(steps, finished, !started || last.phase === 'busy' || last.phase === 'on-hold', last.phase === 'working' ? last.progress ?? null : null);
 }

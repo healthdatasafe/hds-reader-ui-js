@@ -9,6 +9,19 @@ import { useChartDraft } from './useChartDraft';
 /** A document as the session API takes it; its bytes are kept in memory for a `needs-document` step. */
 export interface RunDocument { bytes: Uint8Array; mediaType: string }
 
+/** How far a read is: `rows-read` (`done` of `total`), `grid-found` (`total`), or a step this version does not know. */
+export interface ReadingProgress { step: string; done?: number; total?: number }
+
+/** A `reading` envelope's `progress` (engine 0.57.0, hds-lib 2.106.0), read tolerantly: null without a step code. */
+export function progressOfEnvelope (env: { status?: string; progress?: unknown } | null | undefined): ReadingProgress | null {
+  const p = env?.progress as Record<string, unknown> | null | undefined;
+  if (env?.status !== 'reading' || p == null || typeof p.step !== 'string') return null;
+  const count = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
+  return { step: p.step, ...(count(p.done) ? { done: p.done } : {}), ...(count(p.total) ? { total: p.total } : {}) };
+}
+
+const sameProgress = (a: ReadingProgress | null, b: ReadingProgress | null): boolean => a === b || (a != null && b != null && a.step === b.step && a.done === b.done && a.total === b.total);
+
 export type RunStep = 'open' | 'submit' | 'read' | 'answer' | 'draft';
 
 /**
@@ -27,6 +40,8 @@ export interface ReaderRunState {
   status: ReaderSessionStatus | null;
   holdCode: string | null;
   errorCode: string | null;
+  /** While a step reads: how far it is, from the envelopes hds-lib polls (`onPoll`); null otherwise. */
+  progress: ReadingProgress | null;
   /** The draft as the session last gave it. */
   view: DraftView | null;
   /** The cost records of every step this run made (a refresh adds none). */
@@ -50,6 +65,8 @@ export interface RunLogEntry {
   errorCode: string | null;
   /** A refusal's or a failure's reason (`busy`, …). */
   reason: string | null;
+  /** How far the read is, while it reads (0.7.0). */
+  progress: ReadingProgress | null;
   /** The draft's proposed values (the boxes written `not-read` left out), its questions and its notices then. */
   values: number;
   questions: number;
@@ -88,7 +105,7 @@ export interface ReaderRunOptions {
   now?: () => number;
 }
 
-const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, view: null, cost: [], closeTotal: null, error: null, log: [] };
+const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, log: [] };
 
 /** The entry a state gives, at `at`. */
 function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
@@ -101,6 +118,7 @@ function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
     holdCode: s.holdCode,
     errorCode: s.errorCode,
     reason: s.error?.reason ?? null,
+    progress: s.progress,
     values: v == null ? 0 : v.values.filter((x) => x?.reason !== 'not-read').length,
     questions: v == null ? 0 : v.questions.length,
     notices: v == null ? [] : [...(v.notices ?? [])]
@@ -109,7 +127,7 @@ function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
 
 const sameEntry = (a: RunLogEntry, b: RunLogEntry): boolean => a.phase === b.phase && a.step === b.step && a.status === b.status &&
   a.holdCode === b.holdCode && a.errorCode === b.errorCode && a.reason === b.reason && a.values === b.values &&
-  a.questions === b.questions && a.notices.join('|') === b.notices.join('|');
+  a.questions === b.questions && a.notices.join('|') === b.notices.join('|') && sameProgress(a.progress, b.progress);
 
 /** `next` with an entry added to its log when it changed something the log keeps; an idle state logs nothing. */
 function withLog (next: ReaderRunState, at: number): ReaderRunState {
@@ -168,15 +186,24 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
       status: env.status,
       holdCode,
       errorCode: env.errorCode ?? null,
+      progress: progressOfEnvelope(env),
       ...(isView(env.results) ? { view: env.results } : {}),
       ...(withCost && Array.isArray(env.cost) && env.cost.length > 0 ? { cost: [...s.cost, ...env.cost] } : {}),
       error: null
     }));
   }, [patch]);
 
+  /** hds-lib's `onPoll`: each `reading` envelope while it polls, for its progress (the drafts in between are not kept). */
+  const polled = useMemo(() => ({
+    onPoll: (env: ReaderEnvelope<any>) => {
+      const progress = progressOfEnvelope(env);
+      patch((s) => (s.phase === 'working' && !sameProgress(s.progress, progress) ? { progress } : {}));
+    }
+  }), [patch]);
+
   const runStep = useCallback(async (step: RunStep, fn: () => Promise<ReaderEnvelope<any>>, withCost = true): Promise<ConversationOutcome> => {
     last.current = async () => await runStep(step, fn, withCost);
-    patch({ phase: 'working', step, error: null });
+    patch({ phase: 'working', step, progress: null, error: null });
     try {
       const env = await fn();
       if (!alive.current) return { ok: false, reason: 'left' };
@@ -184,7 +211,7 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
       const c = client.current;
       if (env.status === 'on-hold' && env.holdCode === 'needs-document' && bytes.current != null && c != null && sid.current != null) {
         patch({ step: 'submit' });
-        const again = await c.session.submit(sid.current, bytes.current);
+        const again = await c.session.submit(sid.current, bytes.current, polled);
         if (!alive.current) return { ok: false, reason: 'left' };
         apply(again, true);
       }
@@ -196,7 +223,7 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
       patch({ phase: reason === 'busy' ? 'busy' : 'error', step, error: { reason, ...(typeof status === 'number' ? { status } : {}) } });
       return { ok: false, reason };
     }
-  }, [apply, patch]);
+  }, [apply, patch, polled]);
 
   const start = useCallback(async () => {
     const c = client.current;
@@ -221,7 +248,7 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     if (!opened.ok || sid.current == null) return;
     const session = sid.current;
     const submitted = await runStep('submit', async () => {
-      let env: ReaderEnvelope<any> = await c.session.submit(session, bytes.current as RunDocument);
+      let env: ReaderEnvelope<any> = await c.session.submit(session, bytes.current as RunDocument, polled);
       // S6: a preparation past its budget answers `preparing`; the session's status lists the documents once it is over
       const pollMs = opts.current.preparePollMs ?? (c.mode === 'replay' ? 0 : 5000);
       const t0 = Date.now();
@@ -240,16 +267,16 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
       return;
     }
     const documentId = did.current;
-    await runStep('read', async () => await c.session.read(session, documentId));
-  }, [patch, runStep]);
+    await runStep('read', async () => await c.session.read(session, documentId, polled));
+  }, [patch, runStep, polled]);
 
   const answer = useCallback(async (answers: ReaderAnswerIn[]): Promise<ConversationOutcome> => {
     const c = client.current;
     const session = sid.current;
     const documentId = did.current;
     if (c == null || session == null || documentId == null) return { ok: false, reason: 'no-session' };
-    return await runStep('answer', async () => await c.session.answer(session, documentId, answers));
-  }, [runStep]);
+    return await runStep('answer', async () => await c.session.answer(session, documentId, answers, polled));
+  }, [runStep, polled]);
 
   const refresh = useCallback(async (): Promise<ConversationOutcome> => {
     const c = client.current;

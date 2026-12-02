@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.0] - 2026-12-02
+- Added: a Reader session run shows its progress too (C-9, second part). `useReaderRun` passes hds-lib's `onPoll` to `submit`, `read` and `answer`, keeps the polled `reading` envelopes' `progress` (engine 0.57.0) in its state and log (`progress`, null once the step is over), and `stepsFromSessionRun` puts it on the `working` step, so `ReadingSteps` says "Reading… · 3 of 12 rows read" for a session host as for a CMC one. `progressOfEnvelope(env)` reads it tolerantly. `ReadingProgress` is now exported from `hds-reader-ui/session` as well.
+- Changed: peer dependency `hds-lib` ≥ 2.106.0 (`onPoll`, typed `progress` on the envelope).
+- Changed: `fixtures/practice-charts/` redrawn at 2000×1400 by Mater Fecunda's generator (custom-mater-fecunda `f4d64f3`): the Reader read nothing on the old 1600×450 set (`too-small`). Same names, seeds, texts and `truth.json` format; 41 stamps differ (the generator's stamp rule was tightened, yellow only over mucus), and `truth.json` follows the new pictures. Synthetic only.
+
 ## [0.6.0] - 2026-12-02
 - Added: `ReadingSteps` says how far the Reader is while it reads ("Reading… · 3 of 12 rows read", the hds-forms-js `readingProgressText`). `stepsFromConversationAlerts` puts the latest `task-status`'s `progress` (data-model 4.69.0, hds-lib `progressOf`) on the `working` step; a step hds-forms-js cannot word, or no counts, keeps "Reading…". Type `ReadingProgress`. Asked by Easy Monitor (C-9). `stepsFromSessionRun` does not carry progress yet: hds-lib's session client polls `reading` itself and does not hand over the envelopes in between.
 - Changed: peer dependencies `hds-lib` ≥ 2.105.0 (`progressOf`, progress alerts kept apart) and `hds-forms-js` ≥ 0.80.0 (`readingProgressText`).

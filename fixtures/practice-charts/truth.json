@@ -29,7 +29,7 @@
       "cycleDay": 4,
       "date": "2023-05-22",
       "raw": "2W X3",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
@@ -311,7 +311,7 @@
       "cycleDay": 5,
       "date": "2023-06-28",
       "raw": "4 X2",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 6,
@@ -395,13 +395,13 @@
       "cycleDay": 4,
       "date": "2023-07-25",
       "raw": "2 X2",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
       "date": "2023-07-26",
       "raw": "2 AD",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 6,
@@ -587,7 +587,7 @@
       "cycleDay": 5,
       "date": "2023-07-14",
       "raw": "4 AD",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 6,
@@ -623,7 +623,7 @@
       "cycleDay": 11,
       "date": "2023-07-20",
       "raw": "4 AD",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 12,
@@ -635,7 +635,7 @@
       "cycleDay": 13,
       "date": "2023-07-22",
       "raw": "2W X3",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 14,
@@ -809,7 +809,7 @@
       "cycleDay": 12,
       "date": "2023-09-15",
       "raw": "2W X2",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
@@ -905,7 +905,7 @@
       "cycleDay": 12,
       "date": "2023-01-29",
       "raw": "8C X2",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 13,
@@ -947,7 +947,7 @@
       "cycleDay": 4,
       "date": "2023-02-18",
       "raw": "4 AD",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
@@ -1037,7 +1037,7 @@
       "cycleDay": 4,
       "date": "2023-03-18",
       "raw": "4 AD",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
@@ -1223,7 +1223,7 @@
       "cycleDay": 4,
       "date": "2023-04-07",
       "raw": "4 X1",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
@@ -1361,7 +1361,7 @@
       "cycleDay": 12,
       "date": "2023-05-13",
       "raw": "6C AD",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 13,
@@ -1451,7 +1451,7 @@
       "cycleDay": 11,
       "date": "2023-03-09",
       "raw": "8CK X1",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 12,
@@ -1637,7 +1637,7 @@
       "cycleDay": 12,
       "date": "2023-05-05",
       "raw": "2 X2",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
@@ -1727,7 +1727,7 @@
       "cycleDay": 11,
       "date": "2023-05-19",
       "raw": "8C X3",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 12,
@@ -2009,7 +2009,7 @@
       "cycleDay": 12,
       "date": "2023-05-15",
       "raw": "4 X2",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
@@ -2099,7 +2099,7 @@
       "cycleDay": 12,
       "date": "2023-06-12",
       "raw": "10K X3",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 13,
@@ -2837,7 +2837,7 @@
       "cycleDay": 12,
       "date": "2023-03-26",
       "raw": "2 X3",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
@@ -2921,13 +2921,13 @@
       "cycleDay": 11,
       "date": "2023-04-22",
       "raw": "4 X1",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 12,
       "date": "2023-04-23",
       "raw": "2 X3",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
@@ -3113,7 +3113,7 @@
       "cycleDay": 12,
       "date": "2023-07-01",
       "raw": "2 AD",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
@@ -3209,7 +3209,7 @@
       "cycleDay": 13,
       "date": "2023-07-30",
       "raw": "2W X3",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 14,
@@ -3293,7 +3293,7 @@
       "cycleDay": 12,
       "date": "2023-08-26",
       "raw": "8CK AD",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 13,
@@ -3341,7 +3341,7 @@
       "cycleDay": 4,
       "date": "2023-05-26",
       "raw": "4 X1",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
@@ -3395,7 +3395,7 @@
       "cycleDay": 13,
       "date": "2023-06-04",
       "raw": "2 X2",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 14,
@@ -3437,7 +3437,7 @@
       "cycleDay": 5,
       "date": "2023-06-24",
       "raw": "2 X1",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 6,
@@ -3665,13 +3665,13 @@
       "cycleDay": 12,
       "date": "2023-02-22",
       "raw": "2 X3",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
       "date": "2023-02-23",
       "raw": "4 X2",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 14,
@@ -3803,7 +3803,7 @@
       "cycleDay": 5,
       "date": "2023-04-12",
       "raw": "2 X3",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 6,
@@ -3941,13 +3941,13 @@
       "cycleDay": 12,
       "date": "2023-07-21",
       "raw": "4 X1",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
       "date": "2023-07-22",
       "raw": "2 X2",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 14,
@@ -3983,7 +3983,7 @@
       "cycleDay": 4,
       "date": "2023-08-10",
       "raw": "2W AD",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
@@ -4121,7 +4121,7 @@
       "cycleDay": 12,
       "date": "2023-09-15",
       "raw": "6C X2",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 13,
@@ -4223,7 +4223,7 @@
       "cycleDay": 13,
       "date": "2023-05-29",
       "raw": "2 X3",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 14,
@@ -4349,7 +4349,7 @@
       "cycleDay": 4,
       "date": "2023-07-15",
       "raw": "4 X3",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
@@ -4445,7 +4445,7 @@
       "cycleDay": 4,
       "date": "2023-01-09",
       "raw": "2W AD",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 5,
@@ -4481,7 +4481,7 @@
       "cycleDay": 10,
       "date": "2023-01-15",
       "raw": "8C AD",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 11,
@@ -5039,13 +5039,13 @@
       "cycleDay": 11,
       "date": "2023-03-12",
       "raw": "8CK X1",
-      "stamp": "yellow-baby"
+      "stamp": "yellow"
      },
      {
       "cycleDay": 12,
       "date": "2023-03-13",
       "raw": "4 X1",
-      "stamp": "yellow"
+      "stamp": "green-baby"
      },
      {
       "cycleDay": 13,
@@ -5369,7 +5369,7 @@
       "cycleDay": 5,
       "date": "2023-08-14",
       "raw": "2 X3",
-      "stamp": "yellow"
+      "stamp": "green"
      },
      {
       "cycleDay": 6,
