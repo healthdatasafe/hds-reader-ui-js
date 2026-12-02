@@ -33,6 +33,7 @@ export const READER_UI_TEXTS = {
   'reader.rowDay': { en: 'Row {{n}} day:', fr: 'Jour ligne {{n}} :' },
   'reader.rowDayEdit': { en: "Change row {{n}}'s day", fr: 'Changer le jour de la ligne {{n}}' },
   'reader.rowDaySave': { en: 'OK', fr: 'OK' },
+  'reader.rowDayConfirm': { en: 'Confirm', fr: 'Confirmer' },
   'reader.rowDayCancel': { en: 'Cancel', fr: 'Annuler' },
   'reader.rowDaySkip': { en: 'Skip', fr: 'Passer' },
   'reader.rowDaySkipped': { en: 'unknown', fr: 'inconnu' },

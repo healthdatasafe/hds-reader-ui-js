@@ -50,7 +50,9 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
         const n = rowNumber(q);
         const day = answeredDayOf(q) ?? dated[q.item.id] ?? null;
         const open = q.state !== 'answered' || editing === q.item.id;
-        const value = typed[q.item.id] ?? (editing === q.item.id ? suggest(q) ?? day : suggest(q)) ?? '';
+        const suggested = suggest(q) ?? null;
+        const value = typed[q.item.id] ?? (editing === q.item.id ? suggested ?? day : suggested) ?? '';
+        const saveLabel = suggested != null && value === suggested ? t('reader.rowDayConfirm') : t('reader.rowDaySave');
         const ok = ISO_DAY.test(value) && value >= '1900' && value <= max;
         const refusal = ok ? refuse(q, value) : null;
         const id = `row-day-${q.item.id}`;
@@ -70,7 +72,7 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
               <>
                 <label htmlFor={id} className='text-sm'>{t('reader.rowDay', { n })}</label>
                 <input id={id} type='date' max={max} value={value} onChange={(e) => setTyped((x) => ({ ...x, [q.item.id]: e.target.value }))} className='h-9 rounded-md border border-reader-input bg-reader-surface px-2 text-sm' />
-                <button type='button' className='rounded-md bg-reader-accent px-3 py-1 text-sm font-medium text-reader-on-accent hover:bg-reader-accent-hover disabled:bg-reader-disabled disabled:text-reader-text-muted' disabled={busy || !ok || refusal != null} onClick={() => { setEditing(null); onAnswer(q, { action: 'confirm', time: dayToTime(value), timePrecision: 'day' }); }}>{t('reader.rowDaySave')}</button>
+                <button type='button' className='rounded-md bg-reader-accent px-3 py-1 text-sm font-medium text-reader-on-accent hover:bg-reader-accent-hover disabled:bg-reader-disabled disabled:text-reader-text-muted' disabled={busy || !ok || refusal != null} onClick={() => { setEditing(null); onAnswer(q, { action: 'confirm', time: dayToTime(value), timePrecision: 'day' }); }}>{saveLabel}</button>
                 {editing === q.item.id
                   ? <button type='button' className='text-sm text-reader-accent-text underline' onClick={() => setEditing(null)}>{t('reader.rowDayCancel')}</button>
                   : <button type='button' className='text-sm text-reader-text-muted underline' disabled={busy} onClick={() => onAnswer(q, { action: 'skip' })}>{t('reader.rowDaySkip')}</button>}

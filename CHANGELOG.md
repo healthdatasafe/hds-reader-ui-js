@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.2.4] - 2026-12-02
+- Changed: `RowDays`' save button reads "Confirm" / "Confirmer" (`reader.rowDayConfirm`) while the date holds the suggested day, and "OK" on a typed day or with no suggestion. Same action; the accessible name follows the label.
+
 ## [0.2.3] - 2026-12-02
 - Fixed: `draftSpan` and `nextDeducedRow` in a Reader session: an answered row whose question carries no answer takes the day its dated values give (`datedRowDays`), so the span covers it and a deduced row already dated on the deduced day is not dated again. A question that carries its answer (Easy Monitor) is read as before.
 

@@ -27,18 +27,40 @@ describe('the row days', () => {
     const onAnswer = vi.fn();
     const rows = [q(2, 'open')];
     const view = render(<RowDays {...base} rows={rows} suggest={() => '2024-09-11'} onAnswer={onAnswer} />);
-    click(buttonText(view.container, 'OK'));
+    click(buttonText(view.container, 'Confirm'));
     expect(onAnswer).toHaveBeenLastCalledWith(rows[0], { action: 'confirm', time: at('2024-09-11'), timePrecision: 'day' });
     click(buttonText(view.container, 'Skip'));
     expect(onAnswer).toHaveBeenLastCalledWith(rows[0], { action: 'skip' });
     view.unmount();
   });
-  it('say what the host refuses or hints, and keep OK off on a refusal', () => {
+  it('say what the host refuses or hints, and keep the save button off on a refusal', () => {
     const view = render(<RowDays {...base} rows={[q(2, 'open')]} suggest={() => '2024-09-11'} refuse={() => 'refused'} hint={() => 'hinted'} onAnswer={() => {}} />);
     expect(view.container.querySelector('[role="alert"]')?.textContent).toBe('refused');
     expect(view.container.textContent).not.toContain('hinted');
-    expect((buttonText(view.container, 'OK') as HTMLButtonElement).disabled).toBe(true);
+    expect((buttonText(view.container, 'Confirm') as HTMLButtonElement).disabled).toBe(true);
     view.unmount();
+  });
+  it('label the save button "Confirm" on the suggested day, "OK" on a typed day or without a suggestion', () => {
+    const onAnswer = vi.fn();
+    const rows = [q(2, 'open')];
+    const view = render(<RowDays {...base} rows={rows} suggest={() => '2024-09-11'} onAnswer={onAnswer} />);
+    expect(buttonText(view.container, 'Confirm')).not.toBeNull();
+    const input = view.container.querySelector('input[type="date"]') as HTMLInputElement;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '2024-09-12');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(buttonText(view.container, 'Confirm')).toBeNull();
+    click(buttonText(view.container, 'OK'));
+    expect(onAnswer).toHaveBeenLastCalledWith(rows[0], { action: 'confirm', time: at('2024-09-12'), timePrecision: 'day' });
+    view.unmount();
+    const none = render(<RowDays {...base} rows={[q(3, 'open')]} suggest={() => null} onAnswer={() => {}} />);
+    expect(buttonText(none.container, 'OK')).not.toBeNull();
+    none.unmount();
+    act(() => { settings.setPreferredLocales(['fr']); });
+    const fr = render(<RowDays {...base} rows={[q(2, 'open')]} suggest={() => '2024-09-11'} onAnswer={() => {}} />);
+    expect(buttonText(fr.container, 'Confirmer')).not.toBeNull();
+    fr.unmount();
   });
   it('in a Reader session (no answer on the question), show the day the row\'s dated values give', () => {
     // the session's draft once row 1 is answered: its undated values replaced by dated ones (2026-01-05, column 1)
