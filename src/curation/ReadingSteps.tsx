@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CONVERSATION_TEXTS, conversationText, errorText, noticeText, statusText } from 'hds-forms-js/conversation';
+import { CONVERSATION_TEXTS, conversationText, errorText, noticeText, readingProgressText, statusText } from 'hds-forms-js/conversation';
 import type { ConversationTextKey } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 import type { ReaderUiTextKey } from '../texts';
@@ -11,7 +11,8 @@ import type { ReadingStep } from './stepsOf';
  * step under way carries a spinner and a running clock. A polite live region: a new step is read out, the clock never
  * (it is hidden from assistive technology, the steps' own times are not). While the reader still waits, its latest
  * hold says why (`daily-limit`, `busy`, `paused`…: the hds-forms-js `hold.<code>` text); an earlier hold, or a code
- * without a text, says only that it waits.
+ * without a text, says only that it waits. While it reads, the step under way says how far it is when the step carries a
+ * `progress` hds-forms-js can word ("Reading… · 3 of 12 rows read").
  */
 export function ReadingSteps ({ steps, readerName, now }: {
   steps: readonly ReadingStep[];
@@ -51,7 +52,10 @@ export function ReadingSteps ({ steps, readerName, now }: {
       case 'done': return t('reader.steps.done');
       case 'failed': return errorText(s.code ?? null, readerName);
       case 'waiting': return t('reader.steps.waiting');
-      case 'working': return t('reader.steps.working');
+      case 'working': {
+        const p = readingProgressText(s.progress);
+        return p == null ? t('reader.steps.working') : `${t('reader.steps.working')} · ${p}`;
+      }
     }
   };
   return (

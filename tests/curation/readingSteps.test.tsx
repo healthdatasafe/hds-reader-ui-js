@@ -46,6 +46,16 @@ describe('stepsFromConversationAlerts', () => {
     const held = [alert('task-status', 110, { status: 'received', attempt: 1 }), alert('task-status', 120, { status: 'on-hold', attempt: 1, holdCode: 'daily-limit' })];
     expect(shape(stepsFromConversationAlerts(held, 100))).toEqual([['sent', 100, null, 'done'], ['started', 110, null, 'done'], ['on-hold', 120, 'daily-limit', 'done'], ['waiting', 120, null, 'current']]);
   });
+  it('carry the latest reading progress on the step under way, only while it reads', () => {
+    const reading = (progress?: Record<string, unknown>) => alert('task-status', 120, { status: 'reading', attempt: 1, ...(progress != null ? { progress } : {}) });
+    const current = (alerts: ConversationAlert[]) => { const s = stepsFromConversationAlerts(alerts, 100); return s[s.length - 1]; };
+    const received = alert('task-status', 110, { status: 'received', attempt: 1 });
+    expect(current([received, reading({ step: 'rows-read', done: 3, total: 12 })])).toEqual({ kind: 'working', at: 110, progress: { step: 'rows-read', done: 3, total: 12 }, state: 'current' });
+    expect(current([received, reading()]).progress).toBeUndefined();
+    // a later status without progress (on hold) drops it
+    const held = [received, reading({ step: 'rows-read', done: 3, total: 12 }), alert('task-status', 130, { status: 'on-hold', attempt: 1, holdCode: 'busy' })];
+    expect(current(held)).toEqual({ kind: 'waiting', at: 130, state: 'current' });
+  });
   it('end on failed, with the error code', () => {
     const failed = [alert('task-status', 110, { status: 'received', attempt: 1 }), alert('task-status', 150, { status: 'error', attempt: 1, errorCode: 'reading-failed' })];
     expect(shape(stepsFromConversationAlerts(failed, 100))).toEqual([['sent', 100, null, 'done'], ['started', 110, null, 'done'], ['failed', 150, 'reading-failed', 'failed']]);
@@ -161,6 +171,18 @@ describe('ReadingSteps', () => {
     expect(moved).toEqual([generic.replace('0:20', '0:10')]);
     act(() => { settings.setPreferredLocales(['fr']); });
     expect(lineOf(waiting([{ kind: 'on-hold', at: 120, code: 'busy', state: 'done' }]))[0]).toContain('Le service de lecture est occupé');
+  });
+  it('say how far the read is on the step under way; an unknown step or no counts, as before', () => {
+    const working = (progress?: ReadingStep['progress']) => {
+      const view = render(<ReadingSteps steps={[{ kind: 'sent', at: 100, state: 'done' }, { kind: 'working', at: 100, ...(progress != null ? { progress } : {}), state: 'current' }]} readerName='The reader' now={110} />);
+      const line = view.container.querySelector('[data-step="working"]')?.textContent;
+      view.unmount();
+      return line;
+    };
+    expect(working({ step: 'rows-read', done: 3, total: 12 })).toBe('0:10Reading… · 3 of 12 rows read');
+    expect(working({ step: 'x-new-step', done: 3, total: 12 })).toBe('0:10Reading…');
+    expect(working({ step: 'rows-read' })).toBe('0:10Reading…');
+    expect(working()).toBe('0:10Reading…');
   });
   it('mark a failure, show no clock once done, nothing without steps, and speak French and Brazilian Portuguese', () => {
     const failed = render(<ReadingSteps steps={[{ kind: 'sent', at: 100, state: 'done' }, { kind: 'failed', at: 160, code: 'reading-failed', state: 'failed' }]} readerName='The reader' />);

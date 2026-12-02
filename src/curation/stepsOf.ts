@@ -1,3 +1,4 @@
+import { cmcConversation } from 'hds-lib';
 import type { ConversationAlert } from 'hds-lib';
 import type { RunLogEntry, RunPhase } from '../session/useReaderRun';
 
@@ -5,7 +6,8 @@ import type { RunLogEntry, RunPhase } from '../session/useReaderRun';
  * The Reader's steps on one document, neutral (no transport): what `ReadingSteps` draws. `at` is in seconds since the
  * epoch. `count` with `values` and `questions`; `code` with `notice` (the notice's code), `on-hold` (the hold code) and
  * `failed` (the error code). `waiting` and `working` are the step under way, the last one and `current` while the reader
- * is not done: `waiting` before it starts or while it holds the document, `working` while it reads.
+ * is not done: `waiting` before it starts or while it holds the document, `working` while it reads. `progress` with
+ * `working`: how far the read is (data-model 4.69.0 `task-status.progress`, as hds-lib `progressOf` reads it).
  */
 export type ReadingStepKind = 'sent' | 'started' | 'notice' | 'values' | 'questions' | 'on-hold' | 'done' | 'failed' | 'waiting' | 'working';
 export type ReadingStepState = 'done' | 'current' | 'failed';
@@ -15,8 +17,12 @@ export interface ReadingStep {
   at: number;
   count?: number;
   code?: string;
+  progress?: ReadingProgress;
   state: ReadingStepState;
 }
+
+/** How far a read is: `rows-read` (`done` of `total`), `grid-found` (`total`), or a step this version does not know. */
+export interface ReadingProgress { step: string; done?: number; total?: number }
 
 const RANK: Record<ReadingStepKind, number> = { sent: 0, started: 1, notice: 2, values: 3, questions: 4, 'on-hold': 5, done: 6, failed: 6, waiting: 7, working: 7 };
 
@@ -24,11 +30,11 @@ const RANK: Record<ReadingStepKind, number> = { sent: 0, started: 1, notice: 2, 
 const ordered = (steps: ReadingStep[]): ReadingStep[] => [...steps].sort((a, b) => a.at - b.at || RANK[a.kind] - RANK[b.kind]);
 
 /** The step under way, added after the others unless the reader is done. */
-function withCurrent (steps: ReadingStep[], finished: boolean, waiting: boolean): ReadingStep[] {
+function withCurrent (steps: ReadingStep[], finished: boolean, waiting: boolean, progress: ReadingProgress | null = null): ReadingStep[] {
   const sorted = ordered(steps);
   if (finished) return sorted;
   const last = sorted[sorted.length - 1];
-  return [...sorted, { kind: waiting ? 'waiting' : 'working', at: last?.at ?? 0, state: 'current' }];
+  return [...sorted, { kind: waiting ? 'waiting' : 'working', at: last?.at ?? 0, ...(!waiting && progress != null ? { progress } : {}), state: 'current' }];
 }
 
 /** One "done" line, the latest: a read after an answer ends again. */
@@ -45,7 +51,8 @@ const ENDS = new Set(['awaiting-answers', 'done', 'error']);
  * The steps of one document from its conversation alerts (hds-lib `cmcConversation.listConversationAlerts`), for a CMC
  * host: sent (`sentAt`, seconds), started (the first `received` or `reading`), the values and questions proposed (one
  * step each, counted, at the latest), each notice, each hold, then done or failed. The reader is done when its latest
- * `task-status` is `awaiting-answers`, `done` or `error`. `about` keeps the alerts of one document only.
+ * `task-status` is `awaiting-answers`, `done` or `error`; while it reads, the step under way carries the latest
+ * `task-status`'s `progress`. `about` keeps the alerts of one document only.
  */
 export function stepsFromConversationAlerts (alerts: readonly ConversationAlert[] | null | undefined, sentAt: number, opts: { about?: string } = {}): ReadingStep[] {
   const mine = (alerts ?? []).filter((a) => opts.about == null || a.hds?.about === opts.about).sort((x, y) => x.time - y.time);
@@ -55,11 +62,13 @@ export function stepsFromConversationAlerts (alerts: readonly ConversationAlert[
   let questions = 0;
   let questionsAt = 0;
   let latest: string | null = null;
+  let progress: ReadingProgress | null = null;
   for (const a of mine) {
     const h = a.hds ?? {};
     if (a.kind === 'task-status') {
       const status = String(h.status);
       latest = status;
+      progress = cmcConversation.progressOf(a);
       if ((status === 'received' || status === 'reading') && !steps.some((s) => s.kind === 'started')) steps.push({ kind: 'started', at: a.time, state: 'done' });
       else if (status === 'awaiting-answers' || status === 'done') pushDone(steps, a.time);
       else if (status === 'error') steps.push({ kind: 'failed', at: a.time, ...(h.errorCode != null ? { code: String(h.errorCode) } : {}), state: 'failed' });
@@ -77,7 +86,7 @@ export function stepsFromConversationAlerts (alerts: readonly ConversationAlert[
   if (values > 0) steps.push({ kind: 'values', at: valuesAt, count: values, state: 'done' });
   if (questions > 0) steps.push({ kind: 'questions', at: questionsAt, count: questions, state: 'done' });
   const started = steps.some((s) => s.kind === 'started');
-  return withCurrent(steps, latest != null && ENDS.has(latest), !started || latest === 'on-hold');
+  return withCurrent(steps, latest != null && ENDS.has(latest), !started || latest === 'on-hold', progress);
 }
 
 /** The session statuses of a read document, its values waiting for the check. */

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.0] - 2026-12-02
+- Added: `ReadingSteps` says how far the Reader is while it reads ("Reading… · 3 of 12 rows read", the hds-forms-js `readingProgressText`). `stepsFromConversationAlerts` puts the latest `task-status`'s `progress` (data-model 4.69.0, hds-lib `progressOf`) on the `working` step; a step hds-forms-js cannot word, or no counts, keeps "Reading…". Type `ReadingProgress`. Asked by Easy Monitor (C-9). `stepsFromSessionRun` does not carry progress yet: hds-lib's session client polls `reading` itself and does not hand over the envelopes in between.
+- Changed: peer dependencies `hds-lib` ≥ 2.105.0 (`progressOf`, progress alerts kept apart) and `hds-forms-js` ≥ 0.80.0 (`readingProgressText`).
+
 ## [0.5.4] - 2026-12-02
 - Changed: `ReadingSteps` says why the Reader holds a copy while it still waits: the latest `on-hold` step shows the hds-forms-js `hold.<code>` text (`daily-limit`, `busy`, `paused`; any code hds-forms-js adds later, such as `monthly-limit`, without a change here). An earlier hold, or a code without a text, keeps the generic "Waiting to be read". Asked by Easy Monitor (C-12): a held copy looked like a slow one.
 

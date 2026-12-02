@@ -11,7 +11,7 @@ export type { PictureSyncProps, PictureSyncBox, PictureSyncConversation, ToneCon
 export { RowDays, type RowDayDiscrepancy } from './RowDays';
 export { ReadingSteps } from './ReadingSteps';
 export { stepsFromConversationAlerts, stepsFromSessionRun } from './stepsOf';
-export type { ReadingStep, ReadingStepKind, ReadingStepState } from './stepsOf';
+export type { ReadingStep, ReadingStepKind, ReadingStepState, ReadingProgress } from './stepsOf';
 export { readerPhaseOf } from './readerPhase';
 export type { ReaderPhase, ReaderPhaseInput } from './readerPhase';
 export { TONE_RGB, TONES, ToneMark, ToneLegend } from './tones';
