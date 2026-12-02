@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.4] - 2026-12-02
+- Changed: `ReadingSteps` says why the Reader holds a copy while it still waits: the latest `on-hold` step shows the hds-forms-js `hold.<code>` text (`daily-limit`, `busy`, `paused`; any code hds-forms-js adds later, such as `monthly-limit`, without a change here). An earlier hold, or a code without a text, keeps the generic "Waiting to be read". Asked by Easy Monitor (C-12): a held copy looked like a slow one.
+
 ## [0.5.3] - 2026-12-02
 - Tests: the replay test over the live recording now loads it (0.5.2 was tagged with this test failing; its code is unchanged and correct).
 

@@ -139,6 +139,29 @@ describe('ReadingSteps', () => {
     expect(clock()).toBe('0:13');
     view.unmount();
   });
+  it('say why the reader holds the copy while it still waits (the latest hold only; an unknown code, the generic text)', () => {
+    const waiting = (holds: ReadingStep[]): ReadingStep[] => [{ kind: 'sent', at: 100, state: 'done' }, ...holds, { kind: 'waiting', at: 130, state: 'current' }];
+    const lineOf = (steps: ReadingStep[]) => {
+      const view = render(<ReadingSteps steps={steps} readerName='The reader' now={140} />);
+      const lines = [...view.container.querySelectorAll('[data-step="on-hold"]')].map((li) => li.textContent);
+      view.unmount();
+      return lines;
+    };
+    const [daily] = lineOf(waiting([{ kind: 'on-hold', at: 120, code: 'daily-limit', state: 'done' }]));
+    expect(daily).toMatch(/^✓0:20Today’s reading limit is reached/);
+    const generic = lineOf(waiting([{ kind: 'on-hold', at: 120, state: 'done' }]))[0];
+    expect(lineOf(waiting([{ kind: 'on-hold', at: 120, code: 'no-such-code', state: 'done' }]))).toEqual([generic]);
+    expect(generic).not.toContain('limit');
+    // two holds: only the latest says why
+    const two = lineOf(waiting([{ kind: 'on-hold', at: 110, code: 'busy', state: 'done' }, { kind: 'on-hold', at: 120, code: 'daily-limit', state: 'done' }]));
+    expect(two[0]).not.toContain('busy');
+    expect(two[1]).toContain('reading limit');
+    // the reader moved on: the hold is history, the generic text
+    const moved = lineOf([{ kind: 'sent', at: 100, state: 'done' }, { kind: 'on-hold', at: 110, code: 'daily-limit', state: 'done' }, { kind: 'started', at: 120, state: 'done' }, { kind: 'working', at: 120, state: 'current' }]);
+    expect(moved).toEqual([generic.replace('0:20', '0:10')]);
+    act(() => { settings.setPreferredLocales(['fr']); });
+    expect(lineOf(waiting([{ kind: 'on-hold', at: 120, code: 'busy', state: 'done' }]))[0]).toContain('Le service de lecture est occupé');
+  });
   it('mark a failure, show no clock once done, nothing without steps, and speak French and Brazilian Portuguese', () => {
     const failed = render(<ReadingSteps steps={[{ kind: 'sent', at: 100, state: 'done' }, { kind: 'failed', at: 160, code: 'reading-failed', state: 'failed' }]} readerName='The reader' />);
     expect(failed.container.querySelector('[data-state="failed"]')?.textContent).toMatch(/^✕1:00\S/);
