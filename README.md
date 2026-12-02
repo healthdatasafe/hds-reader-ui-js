@@ -63,6 +63,17 @@ render in the HDS patient look.
 | `--hds-reader-ui-surface` | the zones' background | `--hds-card` (`#FFFFFF`) |
 | `--hds-reader-ui-border` | the zones' edge | `--hds-border` (`#E5E7EB`) |
 | `--hds-reader-ui-grip` | a splitter's grip at rest | `--hds-input` (`#848C97`) |
+| `--hds-reader-ui-text` | the zones' text | `--hds-card-foreground` (`#111827`) |
+| `--hds-reader-ui-text-muted` | secondary text: tone legend, zoom level, "auto", skip link, a disabled button's label | `--hds-muted-foreground` (`#4F7471`) |
+| `--hds-reader-ui-input` | a field's edge (the row-day date) | `--hds-input` (`#848C97`) |
+| `--hds-reader-ui-outline` | the zoom buttons' and the picture frame's edge | `--hds-input` (`#848C97`) |
+| `--hds-reader-ui-disabled` | a disabled button's background | `--hds-muted` (`#F1F5F9`) |
+| `--hds-reader-ui-error-text` | a refusal under a row-day | `--hds-destructive-text` (`#B91C1C`) |
+| `--hds-reader-ui-warning-text` | a hint under a row-day | `--hds-warning` (`#B45309`) |
+
+**Dark mode.** hds-style switches to dark with a class on `<html>` (`palette-dark`, or `palette-patient palette-dark`
+for the patient teal), which redefines the `--hds-*` tokens. Every `reader-*` colour is read where it is used, so the
+components follow with nothing to add; no component carries a stock neutral (`stone-*`, `white`).
 
 Set any of them to rebrand, on `:root` or on any ancestor of the components. Easy Monitor keeps its own look with its
 brand variables (`--brand-*` from the brand's theme file, `--sand-*` with its stone fallbacks; the demo brand is
@@ -79,11 +90,23 @@ brand variables (`--brand-*` from the brand's theme file, `--sand-*` with its st
   --hds-reader-ui-surface: #fff;
   --hds-reader-ui-border: var(--sand-200, #e7e5e4);
   --hds-reader-ui-grip: var(--sand-300, #d6d3d1);
+  /* 0.2.1: the text and neutrals that were stock Tailwind classes until 0.2.0 */
+  --hds-reader-ui-text: currentColor; /* the zones' text inherits, as before */
+  --hds-reader-ui-text-muted: var(--color-stone-700, oklch(37.4% 0.01 67.558));
+  --hds-reader-ui-input: var(--color-stone-400, oklch(70.9% 0.01 56.259));
+  --hds-reader-ui-outline: var(--color-stone-300, oklch(86.9% 0.005 56.366));
+  --hds-reader-ui-disabled: var(--color-stone-200, oklch(92.3% 0.003 48.717));
+  --hds-reader-ui-error-text: var(--color-red-800, oklch(44.4% 0.177 26.899));
+  --hds-reader-ui-warning-text: var(--color-amber-800, oklch(47.3% 0.137 46.201));
 }
 ```
 
-Neutral text, inputs and picture marks keep stock Tailwind colours (`stone-*`, `sky-*`, `red-*`, `amber-*`); the tone
-marks use `TONE_RGB`. The hook classes `em-zone`, `em-splitter` and `em-tone` are left for host CSS.
+The marks drawn over the picture keep stock Tailwind colours (`sky-*` outlines, the `red-*` frame), being on the photo
+rather than on a surface; the tone marks use `TONE_RGB`.
+
+**Hook classes**, left for host CSS: `hds-reader-ui-zone` (each zone), `hds-reader-ui-splitter` (each splitter),
+`hds-reader-ui-tone` (each tone mark). The 0.1 names `em-zone`, `em-splitter` and `em-tone` are still on the same
+elements for Easy Monitor's CSS, but are **deprecated**: new CSS uses `hds-reader-ui-*`.
 
 ## Session
 

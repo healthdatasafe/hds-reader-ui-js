@@ -41,15 +41,15 @@ function MarkedPicture ({ focus }: { focus: PictureFocus }) {
     <div className='flex min-h-0 flex-1 flex-col'>
       <div className='mb-2 flex flex-wrap items-center gap-2' role='toolbar' aria-label={t('workspace.viewer.tools')}>
         <span className='grow text-sm font-medium'>{focus.label}</span>
-        <label className='flex items-center gap-1 text-xs text-stone-700'>
+        <label className='flex items-center gap-1 text-xs text-reader-text-muted'>
           {t('workspace.intensity')}
           <input type='range' min={0} max={100} step={5} value={intensity} onChange={(e) => setIntensity(Number(e.target.value))} className='w-20' />
         </label>
-        <button type='button' className='rounded-md border border-stone-300 px-2 py-0.5 text-sm' onClick={() => setZoom(Math.max(0, zoom - 1))} disabled={zoom === 0} aria-label={t('workspace.viewer.zoomOut')}>−</button>
-        <span className='text-xs text-stone-700' aria-live='polite'>{Math.round(scale * 100)} %</span>
-        <button type='button' className='rounded-md border border-stone-300 px-2 py-0.5 text-sm' onClick={() => setZoom(Math.min(SCALES.length - 1, zoom + 1))} disabled={zoom === SCALES.length - 1} aria-label={t('workspace.viewer.zoomIn')}>+</button>
+        <button type='button' className='rounded-md border border-reader-outline px-2 py-0.5 text-sm' onClick={() => setZoom(Math.max(0, zoom - 1))} disabled={zoom === 0} aria-label={t('workspace.viewer.zoomOut')}>−</button>
+        <span className='text-xs text-reader-text-muted' aria-live='polite'>{Math.round(scale * 100)} %</span>
+        <button type='button' className='rounded-md border border-reader-outline px-2 py-0.5 text-sm' onClick={() => setZoom(Math.min(SCALES.length - 1, zoom + 1))} disabled={zoom === SCALES.length - 1} aria-label={t('workspace.viewer.zoomIn')}>+</button>
       </div>
-      <div ref={scroller} className='min-h-0 flex-1 cursor-grab select-none overflow-auto rounded border border-stone-300'>
+      <div ref={scroller} className='min-h-0 flex-1 cursor-grab select-none overflow-auto rounded border border-reader-outline'>
         <div className='relative' style={{ width: `${scale * 100}%` }}>
           <img src={focus.url} alt={focus.label} className='block w-full' draggable={false} />
           {(focus.boxes ?? []).map((b) => {

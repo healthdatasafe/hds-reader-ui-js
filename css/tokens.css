@@ -14,7 +14,10 @@
  *   - a host rebrands them by setting the variables, for instance on :root:
  *       :root { --hds-reader-ui-accent: #7C3AED; }
  *
- * `inline`: the utilities read the variables where they are used, so a value set on any ancestor applies.
+ * `inline`: the utilities read the variables where they are used, so a value set on any ancestor applies. That is also
+ * how dark mode works: hds-style's `.palette-dark` (on <html>) redefines the `--hds-*` tokens, and every `reader-*`
+ * colour, read where it is used, follows. No component carries a stock neutral (`stone-*`, `white`): every surface,
+ * text and edge is a `reader-*` colour.
  */
 
 @theme inline {
@@ -36,4 +39,18 @@
   --color-reader-border: var(--hds-reader-ui-border, var(--hds-border, #E5E7EB));
   /* a splitter's grip at rest */
   --color-reader-grip: var(--hds-reader-ui-grip, var(--hds-input, #848C97));
+  /* the zones' text (0.2.1) */
+  --color-reader-text: var(--hds-reader-ui-text, var(--hds-card-foreground, #111827));
+  /* secondary text: the tone legend, the zoom level, "auto", the skip link, a disabled button's label (0.2.1) */
+  --color-reader-text-muted: var(--hds-reader-ui-text-muted, var(--hds-muted-foreground, #4F7471));
+  /* a field's edge: the row-day date (0.2.1) */
+  --color-reader-input: var(--hds-reader-ui-input, var(--hds-input, #848C97));
+  /* the zoom buttons' and the picture frame's edge (0.2.1) */
+  --color-reader-outline: var(--hds-reader-ui-outline, var(--hds-input, #848C97));
+  /* a disabled button's background (0.2.1) */
+  --color-reader-disabled: var(--hds-reader-ui-disabled, var(--hds-muted, #F1F5F9));
+  /* a refusal under a row-day (0.2.1) */
+  --color-reader-error-text: var(--hds-reader-ui-error-text, var(--hds-destructive-text, #B91C1C));
+  /* a hint under a row-day (0.2.1) */
+  --color-reader-warning-text: var(--hds-reader-ui-warning-text, var(--hds-warning, #B45309));
 }

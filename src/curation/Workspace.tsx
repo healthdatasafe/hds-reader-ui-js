@@ -189,7 +189,8 @@ export function Workspace ({ head, picture, work, document }: { head: ReactNode;
 
   const ctx = useMemo<Ctx>(() => ({ targets, widths, picture: focus, setPicture }), [targets, widths, focus, setPicture]);
   const g = { areas: AREAS[layout], ...tracks(layout, sizes, gridW) };
-  const zoneClass = 'em-zone relative min-h-0 min-w-0 overflow-auto rounded-xl border border-reader-border bg-reader-surface p-3';
+  // em-*: the 0.1 hook classes, kept for Easy Monitor's CSS (deprecated: hds-reader-ui-*)
+  const zoneClass = 'hds-reader-ui-zone em-zone relative min-h-0 min-w-0 overflow-auto rounded-xl border border-reader-border bg-reader-surface p-3 text-reader-text';
   return (
     <WorkspaceContext.Provider value={ctx}>
       <div className='flex flex-wrap items-center gap-x-4 gap-y-1'>
@@ -235,7 +236,7 @@ export function Workspace ({ head, picture, work, document }: { head: ReactNode;
             aria-valuemin={0}
             aria-valuemax={hd.vertical ? Math.round(gridW) : 100}
             title={hd.label}
-            className={`em-splitter group absolute z-10 mt-2 flex touch-none items-center justify-center ${hd.vertical ? 'cursor-col-resize' : 'cursor-row-resize'}`}
+            className={`hds-reader-ui-splitter em-splitter group absolute z-10 mt-2 flex touch-none items-center justify-center ${hd.vertical ? 'cursor-col-resize' : 'cursor-row-resize'}`}
             style={hd.at}
             onPointerDown={(e) => { drag.current = hd.key; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ } }}
             onPointerMove={(e) => {

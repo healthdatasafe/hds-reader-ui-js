@@ -12,7 +12,7 @@ export const TONES = ['done', 'sure', 'check', 'problem', 'selected'] as const;
 export function ToneMark ({ tone }: { tone: Tone | 'selected' }) {
   const t = useReaderUiText();
   return (
-    <span className='em-tone mt-0.5 block h-1.5 w-full rounded-full' style={{ background: `rgb(${TONE_RGB[tone]})` }} data-tone={tone}>
+    <span className='hds-reader-ui-tone em-tone mt-0.5 block h-1.5 w-full rounded-full' style={{ background: `rgb(${TONE_RGB[tone]})` }} data-tone={tone}>
       <span className='sr-only'>{t(`workspace.tones.${tone}`)}</span>
     </span>
   );
@@ -22,7 +22,7 @@ export function ToneMark ({ tone }: { tone: Tone | 'selected' }) {
 export function ToneLegend () {
   const t = useReaderUiText();
   return (
-    <ul className='flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-700' aria-label={t('workspace.tones.legend')}>
+    <ul className='flex flex-wrap gap-x-3 gap-y-1 text-xs text-reader-text-muted' aria-label={t('workspace.tones.legend')}>
       {TONES.map((k) => (
         <li key={k} className='flex items-center gap-1'>
           <span aria-hidden='true' className='inline-block h-2.5 w-2.5 rounded-sm' style={{ background: `rgb(${TONE_RGB[k]})` }} />
