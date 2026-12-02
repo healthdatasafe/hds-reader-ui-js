@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.2.3] - 2026-12-02
+- Fixed: `draftSpan` and `nextDeducedRow` in a Reader session: an answered row whose question carries no answer takes the day its dated values give (`datedRowDays`), so the span covers it and a deduced row already dated on the deduced day is not dated again. A question that carries its answer (Easy Monitor) is read as before.
+
 ## [0.2.2] - 2026-12-02
 - Fixed: `RowDays` in a Reader session showed "Row 1 day: unknown" once a row was answered (a session's questions carry no answer). New `conversation` prop: a row whose question has no answer takes the day its dated values give (hds-forms-js `chartDraftOf`'s row start, at the asked column), exported as `datedRowDays`. A question that carries its answer (an HDS conversation, Easy Monitor) shows that day, as before.
 - Fixed: recordings are kept relative to the endpoint's path also for a relative endpoint (`/reader`, a dev proxy): `/sessions/...`, not `/reader/sessions/...`. `replayFetch` matches a recorded path whatever the prefix, the recording's or the replaying endpoint's (a recording made before 0.2.2 under `/reader` replays too).

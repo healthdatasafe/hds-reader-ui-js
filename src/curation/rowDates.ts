@@ -39,6 +39,16 @@ export function datedRowDays (conv: Conv | null | undefined): Record<string, str
   return out;
 }
 
+/** `datedRowDays` worked out once, and only when asked (a question with its answer never needs it). */
+const lazyDatedRowDays = (conv: Conv): (() => Record<string, string>) => {
+  let days: Record<string, string> | null = null;
+  return () => (days ??= datedRowDays(conv));
+};
+
+/** A row's day: its question's answer; for an answered question carrying none (a Reader session), its dated values' day. */
+const rowDayOf = (q: Question, dated: () => Record<string, string>): string | null =>
+  answeredDayOf(q) ?? (q.state === 'answered' ? dated()[q.item.id] ?? null : null);
+
 export function deducedRowDay (conv: Conv, q: Question, today: string = new Date().toISOString().slice(0, 10)): string | null {
   // HDS's rule (hds-lib 2.102.0 `suggestedRowDays`, `answered: true`: an answered row again when the row above changed and
   // none of its values is confirmed or written); a row whose last box above was not read gets none, a skipped row neither
@@ -47,30 +57,34 @@ export function deducedRowDay (conv: Conv, q: Question, today: string = new Date
 
 /**
  * The next row to date by deduction, top down: an open or skipped one, or one dated by deduction before whose row above changed;
- * never one the person dated herself, nor one with a value already sent. Null when none.
+ * never one the person dated herself, nor one with a value already sent. Null when none. A row's day is its answer, else
+ * (a Reader session) the day its dated values give.
  */
 export function nextDeducedRow (conv: Conv, rows: Question[], autoRows: readonly string[], sentRows: ReadonlySet<string>, today?: string): { q: Question; day: string } | null {
+  const dated = lazyDatedRowDays(conv);
   for (const q of rows) {
     const auto = autoRows.includes(q.item.id);
     // a skipped row is still to date: a skip settles nothing (hds-lib)
     if (!(q.state !== 'answered' || auto) || sentRows.has(rowKey(q.item.content))) continue;
     const day = deducedRowDay(conv, q, today);
-    if (day != null && answeredDayOf(q) !== day && rowEnd(conv, q, day) <= (today ?? new Date().toISOString().slice(0, 10))) return { q, day };
+    if (day != null && rowDayOf(q, dated) !== day && rowEnd(conv, q, day) <= (today ?? new Date().toISOString().slice(0, 10))) return { q, day };
   }
   return null;
 }
 
 /**
  * The days the reader's draft covers, from its dated rows: each row from its marked box's day back to its first column,
- * on to its last box with a value. Null while no row is dated.
+ * on to its last box with a value. Null while no row is dated. A row's day is its answer, else (a Reader session) the day
+ * its dated values give.
  */
 export function draftSpan (conv: Conv | null | undefined): { from: string; to: string } | null {
   if (conv == null) return null;
+  const dated = lazyDatedRowDays(conv);
   let from: string | null = null;
   let to: string | null = null;
   for (const q of conv.questions) {
     if (q.code !== 'which-row-date' || q.state !== 'answered') continue;
-    const day = answeredDayOf(q);
+    const day = rowDayOf(q, dated);
     if (day == null) continue;
     const c = q.item.content;
     const marked = columnOf(c) ?? 1;
