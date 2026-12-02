@@ -93,6 +93,29 @@ describe('the row days', () => {
     expect(view.container.textContent).toContain('Row 1 day: August 14, 2024');
     view.unmount();
   });
+  it('say the date printed under the asked box, and a discrepancy the host finds, typing or answered (C-8)', () => {
+    const seen: Array<string | null> = [];
+    const gap = (_q: any, day: string | null) => { seen.push(day); return day === '2024-09-29' ? { box: 1, read: '27.10', given: '29.09' } : null; };
+    const open = render(<RowDays {...base} rows={[q(2, 'open')]} suggest={() => '2024-10-27'} printed={() => '27.10'} discrepancy={gap} onAnswer={() => {}} />);
+    expect(open.container.textContent).toContain('Printed on the chart: 27.10');
+    expect(open.container.querySelector('[role="status"]')).toBeNull();
+    const input = open.container.querySelector('input[type="date"]') as HTMLInputElement;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '2024-09-29');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(open.container.querySelector('[role="status"]')?.textContent).toBe('Box 1: read on the chart 27.10, you gave: 29.09');
+    expect((buttonText(open.container, 'OK') as HTMLButtonElement).disabled).toBe(false);
+    open.unmount();
+    const answered = render(<RowDays {...base} rows={[q(1, 'answered', '2024-09-29')]} suggest={() => null} discrepancy={() => ({ read: '27.10', given: '29.09' })} onAnswer={() => {}} />);
+    expect(answered.container.querySelector('[role="status"]')?.textContent).toBe('Read on the chart: 27.10, you gave: 29.09');
+    answered.unmount();
+    expect(seen).toContain('2024-10-27');
+    act(() => { settings.setPreferredLocales(['fr']); });
+    const fr = render(<RowDays {...base} rows={[q(1, 'answered', '2024-09-29')]} suggest={() => null} discrepancy={() => ({ read: '27.10', given: '29.09' })} onAnswer={() => {}} />);
+    expect(fr.container.querySelector('[role="status"]')?.textContent).toBe('Lu sur le tableau : 27.10, vous avez indiqué : 29.09');
+    fr.unmount();
+  });
   it('speak French when hds-lib does', () => {
     act(() => { settings.setPreferredLocales(['fr']); });
     const view = render(<RowDays {...base} rows={[q(3, 'open')]} suggest={() => null} onAnswer={() => {}} />);

@@ -6,7 +6,7 @@
 export { Workspace, InZone, LAYOUTS, useInWorkspace, useZoneWidth, usePictureFocus, usePictureShown } from './Workspace';
 export type { Zone, Layout, PictureBox, PictureFocus } from './Workspace';
 export { Picture } from './Picture';
-export { RowDays } from './RowDays';
+export { RowDays, type RowDayDiscrepancy } from './RowDays';
 export { TONE_RGB, TONES, ToneMark, ToneLegend } from './tones';
 export type { Tone } from './tones';
 export { rowKey, rowOf, answeredDayOf, datedRowDays, deducedRowDay, nextDeducedRow, draftSpan, rowEnd, rowAboveDated } from './rowDates';

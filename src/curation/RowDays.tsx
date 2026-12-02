@@ -20,8 +20,24 @@ function Pencil () {
   return <svg viewBox='0 0 20 20' width='16' height='16' aria-hidden='true' focusable='false'><path d='M13.6 3.2a1.8 1.8 0 0 1 2.6 2.6l-9 9-3.6 1 1-3.6 9-9Z' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinejoin='round' /></svg>;
 }
 
-export function RowDays ({ rows, conversation, canChange, suggest, hint = () => null, refuse = () => null, isAuto = () => false, busy, focusedId, onFocus, onAnswer, lang }: {
+export interface RowDayDiscrepancy {
+  /** The box whose printed date disagrees (1-based column), when the host knows it */
+  box?: number | null;
+  /** What was read on the chart, as printed ("27.10") */
+  read: string;
+  /** The day given, as the host wants it said ("29.09") */
+  given: string;
+}
+
+export function RowDays ({ rows, conversation, canChange, suggest, hint = () => null, refuse = () => null, isAuto = () => false, printed = () => null, discrepancy = () => null, busy, focusedId, onFocus, onAnswer, lang }: {
   rows: QuestionView[];
+  /** The date printed under the row's asked box, as read ("27.10"): said beside the day to type (C-8). From the host. */
+  printed?: (q: QuestionView) => string | null | undefined;
+  /**
+   * A day given for the row (typed, or answered) that disagrees with the dates read on that row (C-8), said under it as a
+   * warning; it does not block. From the host: `day` is the day being typed when open, the row's day when answered.
+   */
+  discrepancy?: (q: QuestionView, day: string | null) => RowDayDiscrepancy | null | undefined;
   /** The conversation the rows are from: a row whose question carries no answer is dated from its dated values */
   conversation?: DocumentConversation | null;
   /** Answered by deduction from the row above: marked "auto" */
@@ -56,6 +72,11 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
         const ok = ISO_DAY.test(value) && value >= '1900' && value <= max;
         const refusal = ok ? refuse(q, value) : null;
         const id = `row-day-${q.item.id}`;
+        const print = printed(q) ?? null;
+        const gap = discrepancy(q, open ? (ok ? value : null) : day) ?? null;
+        const gapLine = gap == null
+          ? null
+          : <p role='status' className='w-full text-xs text-reader-warning-text'>{gap.box != null ? t('reader.rowDayDiscrepancyBox', { box: gap.box, read: gap.read, given: gap.given }) : t('reader.rowDayDiscrepancy', { read: gap.read, given: gap.given })}</p>;
         return (
           <li key={q.item.id} onFocusCapture={() => onFocus(q.item.id)} onPointerDown={() => onFocus(q.item.id)} className={`flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-2 py-1 ${focusedId === q.item.id ? 'bg-reader-selected ring-1 ring-reader-accent' : ''}`}>
             {!open && (
@@ -66,11 +87,13 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
                     <Pencil />
                   </button>
                 )}
+                {gapLine}
               </>
             )}
             {open && (
               <>
                 <label htmlFor={id} className='text-sm'>{t('reader.rowDay', { n })}</label>
+                {print != null && <span className='text-xs text-reader-text-muted'>{t('reader.rowDayPrinted', { printed: print })}</span>}
                 <input id={id} type='date' max={max} value={value} onChange={(e) => setTyped((x) => ({ ...x, [q.item.id]: e.target.value }))} className='h-9 rounded-md border border-reader-input bg-reader-surface px-2 text-sm' />
                 <button type='button' className='rounded-md bg-reader-accent px-3 py-1 text-sm font-medium text-reader-on-accent hover:bg-reader-accent-hover disabled:bg-reader-disabled disabled:text-reader-text-muted' disabled={busy || !ok || refusal != null} onClick={() => { setEditing(null); onAnswer(q, { action: 'confirm', time: dayToTime(value), timePrecision: 'day' }); }}>{saveLabel}</button>
                 {editing === q.item.id
@@ -78,6 +101,7 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
                   : <button type='button' className='text-sm text-reader-text-muted underline' disabled={busy} onClick={() => onAnswer(q, { action: 'skip' })}>{t('reader.rowDaySkip')}</button>}
                 {refusal != null && <p role='alert' className='w-full text-xs text-reader-error-text'>{refusal}</p>}
                 {refusal == null && hint(q) != null && <p className='w-full text-xs text-reader-warning-text'>{hint(q)}</p>}
+                {refusal == null && gapLine}
               </>
             )}
           </li>
