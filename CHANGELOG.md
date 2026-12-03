@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.10.1] - 2026-12-03
+- Fixed: `RowDays` said "Row 1 day:" while the question asks the day of the row's marked box, not always its first: a day typed for box 1 was refused on box 8 ("Box 8: read January 29, you gave January 22"). It now names the box: "Row 1, day of box 8:" to type, "Row 1, box 8: January 29, 2025" once answered (new texts `reader.rowDayBox`, `reader.rowDayBoxDone`, en, fr, pt-BR); "Row 1 day:" stays when the question gives no column. From perki's live test, via Easy-Monitor.
+
 ## [0.10.0] - 2026-12-03
 - Added: `ReaderThread` (`hds-reader-ui/session`), a Reader session run as the person's chat with the Reader would show it, from hds-forms-js's conversation bubbles: the document's state and notices (`DocumentStatusBubble`), her answers (`ConversationAnswerBubble`, runs folded), the Reader working (`ContactWorkingIndicator`), then the one step that waits for her (`nextStep` + `ConversationStepBubble`). A simulation over a session, not the webapp chat: no identity question, no proposed document, no check against her record. Nothing is answered without her act (R3). The host owns `useStepChoices(null)` and loads the HDS model. Plan 148 phase 6, Fable-reviewed design.
 - Added: the adapters it uses, exported: `statusAlertOf` and `noticeAlertsOf` (a session's state as task-status and notice alerts), `threadAnswersOf` (her acts as answers), `withSessionAnswers` (her row days as answers, so the next row's day is pre-filled); `RunForThread`.

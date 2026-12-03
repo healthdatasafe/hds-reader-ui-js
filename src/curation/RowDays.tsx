@@ -29,6 +29,8 @@ function gridOf (conversation: DocumentConversation | null | undefined): Map<str
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const todayIso = (): string => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
 const rowNumber = (q: QuestionView): number => { const c = q.item.content as any; const g = c?.grid ?? c?.context?.grid; return typeof g?.row === 'number' ? g.row : 0; };
+/** The box whose day the row's question asks (its marked box, 1-based column), null when not known. */
+const askedBox = (q: QuestionView): number | null => { const c = q.item.content as any; const g = c?.grid ?? c?.context?.grid; return Number.isInteger(g?.column) ? g.column : null; };
 
 function Pencil () {
   return <svg viewBox='0 0 20 20' width='16' height='16' aria-hidden='true' focusable='false'><path d='M13.6 3.2a1.8 1.8 0 0 1 2.6 2.6l-9 9-3.6 1 1-3.6 9-9Z' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinejoin='round' /></svg>;
@@ -97,6 +99,10 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
     <ul className='space-y-1'>
       {rows.map((q) => {
         const n = rowNumber(q);
+        // the day asked is the marked box's, not always the row's first: say which (a day for box 1 was refused on box 8)
+        const box = askedBox(q);
+        const openLabel = box != null ? t('reader.rowDayBox', { n, box }) : t('reader.rowDay', { n });
+        const doneLabel = box != null ? t('reader.rowDayBoxDone', { n, box }) : t('reader.rowDay', { n });
         const day = answeredDayOf(q) ?? dated[q.item.id] ?? null;
         const open = q.state !== 'answered' || editing === q.item.id || grid.get(q.item.id)?.state === 'day-not-kept';
         const suggested = suggest(q) ?? null;
@@ -115,7 +121,7 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
           <li key={q.item.id} onFocusCapture={() => onFocus(q.item.id)} onPointerDown={() => onFocus(q.item.id)} className={`flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-2 py-1 ${focusedId === q.item.id ? 'bg-reader-selected ring-1 ring-reader-accent' : ''}`}>
             {!open && (
               <>
-                <span className='text-sm'>{t('reader.rowDay', { n })} <strong className='font-semibold'>{day != null ? long(day) : t('reader.rowDaySkipped')}</strong>{isAuto(q) && <span className='ml-1 text-xs text-reader-text-muted' title={t('reader.rowDayAutoHelp')}>{t('reader.rowDayAuto')}</span>}</span>
+                <span className='text-sm'>{doneLabel} <strong className='font-semibold'>{day != null ? long(day) : t('reader.rowDaySkipped')}</strong>{isAuto(q) && <span className='ml-1 text-xs text-reader-text-muted' title={t('reader.rowDayAutoHelp')}>{t('reader.rowDayAuto')}</span>}</span>
                 {canChange(q) && (
                   <button type='button' className='rounded p-1 text-reader-accent-text hover:bg-reader-hover' aria-label={t('reader.rowDayEdit', { n })} title={t('reader.rowDayEdit', { n })} onClick={() => { setEditing(q.item.id); onFocus(q.item.id); }}>
                     <Pencil />
@@ -126,7 +132,7 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
             )}
             {open && (
               <>
-                <label htmlFor={id} className='text-sm'>{t('reader.rowDay', { n })}</label>
+                <label htmlFor={id} className='text-sm'>{openLabel}</label>
                 {print != null && <span className='text-xs text-reader-text-muted'>{t('reader.rowDayPrinted', { printed: print })}</span>}
                 <input id={id} type='date' max={max} value={value} onChange={(e) => setTyped((x) => ({ ...x, [q.item.id]: e.target.value }))} className='h-9 rounded-md border border-reader-input bg-reader-surface px-2 text-sm' />
                 <button type='button' className='rounded-md bg-reader-accent px-3 py-1 text-sm font-medium text-reader-on-accent hover:bg-reader-accent-hover disabled:bg-reader-disabled disabled:text-reader-text-muted' disabled={busy || !ok || refusal != null} onClick={() => { setEditing(null); onAnswer(q, { action: 'confirm', time: dayToTime(value), timePrecision: 'day' }); }}>{saveLabel}</button>

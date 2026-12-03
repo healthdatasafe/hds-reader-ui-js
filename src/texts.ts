@@ -33,6 +33,8 @@ export const READER_UI_TEXTS = {
   'workspace.viewer.zoomIn': { en: 'Zoom in', fr: 'Agrandir', 'pt-BR': 'Aproximar' },
   'workspace.viewer.zoomOut': { en: 'Zoom out', fr: 'Réduire', 'pt-BR': 'Afastar' },
   'reader.rowDay': { en: 'Row {{n}} day:', fr: 'Jour ligne {{n}} :', 'pt-BR': 'Dia da linha {{n}}:' },
+  'reader.rowDayBox': { en: 'Row {{n}}, day of box {{box}}:', fr: 'Ligne {{n}}, jour de la case {{box}} :', 'pt-BR': 'Linha {{n}}, dia do quadro {{box}}:' },
+  'reader.rowDayBoxDone': { en: 'Row {{n}}, box {{box}}:', fr: 'Ligne {{n}}, case {{box}} :', 'pt-BR': 'Linha {{n}}, quadro {{box}}:' },
   'reader.rowDayEdit': { en: "Change row {{n}}'s day", fr: 'Changer le jour de la ligne {{n}}', 'pt-BR': 'Alterar o dia da linha {{n}}' },
   'reader.rowDaySave': { en: 'OK', fr: 'OK', 'pt-BR': 'OK' },
   'reader.rowDayConfirm': { en: 'Confirm', fr: 'Confirmer', 'pt-BR': 'Confirmar' },
