@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { cmcConversation } from 'hds-lib';
 import {
-  ContactWorkingIndicator, ConversationAnswerBubble, ConversationStepBubble, DocumentStatusBubble,
+  ContactWorkingIndicator, ConversationAnswerBubble, ConversationStepBubble, DocumentConversationCard, DocumentStatusBubble,
   answerRuns, conversationProgress, nextStep, workState
 } from 'hds-forms-js/conversation';
 import type { AnchoredDocumentSource, PdfJsLike, StepChoiceHandlers, StepChoices } from 'hds-forms-js/conversation';
@@ -32,6 +32,8 @@ export interface ReaderThreadProps {
   pdfOptions?: Record<string, unknown>;
   /** Replaces the classes of the contact's bubbles */
   bubbleClassName?: string;
+  /** Replaces the surface classes of the "See everything" card (hds-forms-js `DocumentConversationCard`) */
+  cardClassName?: string;
   className?: string;
   /** The time (seconds); default: the device's */
   nowS?: number;
@@ -41,12 +43,14 @@ export interface ReaderThreadProps {
  * A Reader run as the person's chat with the Reader shows it, from hds-forms-js's conversation bubbles: the document's
  * state (its notices, where it stands), her answers (`run.journal`), the contact working, then the one step that waits
  * for her. A simulation of that chat over a session, not the chat itself: no clean-up after `done`, no proposed
- * document, no check against her record. Values are decided locally (`run.store`), questions answered
+ * document, no check against her record. "See everything" opens every question and value of the document at
+ * once (hds-forms-js `DocumentConversationCard`), as the webapp's chat does. Values are decided locally (`run.store`), questions answered
  * through the session; nothing is answered without her act (R3). `checkValueProposal` needs the HDS model loaded by the
  * host: without it, every value is shown and none can be confirmed.
  */
-export function ReaderThread ({ run, contactName, title, source, engines = READER_ENGINES, stepChoices, locale, loadPdfJs, pdfOptions, bubbleClassName, className, nowS }: ReaderThreadProps) {
+export function ReaderThread ({ run, contactName, title, source, engines = READER_ENGINES, stepChoices, locale, loadPdfJs, pdfOptions, bubbleClassName, cardClassName, className, nowS }: ReaderThreadProps) {
   const t = useReaderUiText();
+  const [expanded, setExpanded] = useState(false);
   const about = run.conversation?.about ?? run.documentId ?? 'reader-document';
   const conversation = useMemo(() => (run.conversation == null ? null : withSessionAnswers(run.conversation, run.journal)), [run.conversation, run.journal]);
   const answers = useMemo(() => answerRuns(threadAnswersOf(run.journal, about)), [run.journal, about]);
@@ -60,6 +64,8 @@ export function ReaderThread ({ run, contactName, title, source, engines = READE
   const step = conversation != null ? nextStep(conversation, engines, { status: statusCode, ...stepChoices.choices[about] }) : null;
   // a question is shown, not answerable, while a step of the run is under way
   const actions = run.phase === 'working' && step?.kind === 'question' ? null : run.actions;
+  // the overview answers nothing while a step runs
+  const cardActions = run.phase === 'working' ? null : run.actions;
   const sourceOf = (): AnchoredDocumentSource | null => source;
 
   return (
@@ -73,7 +79,27 @@ export function ReaderThread ({ run, contactName, title, source, engines = READE
         contactName={contactName}
         locale={locale}
         bubbleClassName={bubbleClassName}
-      />
+        expanded={conversation != null && expanded}
+        onToggle={conversation != null ? () => { setExpanded((open) => !open); } : undefined}
+      >
+        {conversation != null && (
+          <DocumentConversationCard
+            conversation={conversation}
+            status={status}
+            sentAt={run.log[0].at}
+            notices={notices}
+            engines={engines}
+            title={title}
+            contactName={contactName}
+            sourceOf={sourceOf}
+            actions={cardActions}
+            locale={locale}
+            loadPdfJs={loadPdfJs}
+            pdfOptions={pdfOptions}
+            surfaceClassName={cardClassName}
+          />
+        )}
+      </DocumentStatusBubble>
       {conversation != null && answers.map((group) => (
         <ConversationAnswerBubble
           key={group[0].id}

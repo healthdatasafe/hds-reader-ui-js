@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.12.0] - 2026-12-03
+- Added: "See everything" in `ReaderThread`'s status bubble, as the webapp's chat has: every question and value of the document at once (hds-forms-js `DocumentConversationCard`), over the same run (values decided locally, questions answered through the session, nothing while a step runs). New prop `cardClassName` (the card's surface classes). Plan 148 phase 6.
+
 ## [0.11.0] - 2026-12-03
 - Fixed: in a replay, an answer the recording does not hold ended the run in `error` (`ReplayMismatchError`), and `ReaderThread` said "Could not be read" with no next step. Now `useReaderRun` refuses that answer only (`{ ok: false, reason: 'not-recorded' }`): the run stays where it was and the other recorded answers still play. Any other request the recording did not make still throws.
 - Added: `ReaderRunState.notRecorded`, true until the next step; `ReaderThread` says it under the step (new text `thread.notRecorded`, en, fr, pt-BR).

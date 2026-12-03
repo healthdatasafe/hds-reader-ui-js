@@ -156,6 +156,34 @@ describe('ReaderThread', () => {
     view.unmount();
   });
 
+  it('opens every value and question with See everything, decided locally', async () => {
+    const { client, calls, release } = gatedClient(fixture('chart-row-date'));
+    const { holder, view } = mount(client);
+    const root = view.container;
+    release();
+    await act(async () => { await holder.run!.start(); });
+    await act(async () => { await holder.run!.actions!.answer('q-row-1', { action: 'confirm', time: noon('2026-01-05'), timePrecision: 'day' }, 1); });
+    const toggle = button(root, 'See everything')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    const before = calls.length;
+    const inCard = (text: string) => [...root.querySelectorAll('[data-document-status] button')].filter((b) => b.textContent?.trim() === text);
+    expect(inCard('Check on the document')).toHaveLength(0);
+
+    click(toggle);
+    expect(button(root, 'Hide')?.getAttribute('aria-expanded')).toBe('true');
+    // the row's day as answered, then row 1's three values to check on the document
+    expect($(root, '[data-document-status]')?.textContent).toContain('You gave the day');
+    expect(inCard('Check on the document')).toHaveLength(3);
+    await act(async () => { inCard('Skip')[0].click(); await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(holder.run!.store.all()).toEqual([{ candidateId: 'g-1-1', action: 'skip' }]);
+    expect(calls.length).toBe(before);
+
+    click(button(root, 'Hide'));
+    expect(button(root, 'See everything')).not.toBeNull();
+    expect(inCard('Check on the document')).toHaveLength(0);
+    view.unmount();
+  });
+
   it('says busy as a hold, then the document\'s error, and keeps it once closed', async () => {
     const { client, release } = gatedClient(fixture('chart-busy-error'));
     const { holder, view } = mount(client, { nowS: T0 + 5 });
