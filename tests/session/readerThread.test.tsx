@@ -108,6 +108,24 @@ describe('ReaderThread', () => {
     view.unmount();
   });
 
+  it('says an answer the replay does not hold, and keeps the step', async () => {
+    const { client, release } = gatedClient(fixture('live-s-creighton-0003'));
+    const { holder, view } = mount(client);
+    const root = view.container;
+    release();
+    await act(async () => { await holder.run!.start(); });
+    const before = $(root, '[data-conversation-step]')?.getAttribute('data-conversation-step');
+    expect(before).toBeTruthy();
+    expect($(root, '[data-not-recorded]')).toBeNull();
+    const q = holder.run!.view!.questions[0].questionId;
+    await act(async () => { await holder.run!.actions!.answer(q, { action: 'confirm' }, 1); });
+    await flush();
+    expect($(root, '[data-not-recorded]')?.textContent).toContain('This replay does not hold that answer');
+    expect($(root, '[data-conversation-step]')?.getAttribute('data-conversation-step')).toBe(before);
+    expect(root.textContent).not.toContain('Could not be read');
+    view.unmount();
+  });
+
   it('decides a value locally and moves to the next with no request; Later writes nothing', async () => {
     sessionStorage.clear();
     const { client, calls, release } = gatedClient(fixture('chart-row-date'));

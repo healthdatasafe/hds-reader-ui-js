@@ -50,6 +50,8 @@ export interface ReaderRunState {
   closeTotal: ReaderCostRecord | null;
   /** A refusal (the server's code, its HTTP status) or a failure. */
   error: { reason: string; status?: number } | null;
+  /** Replay: the last answer is not in the recording (0.11.0). Nothing changed: the run stays where it was. */
+  notRecorded: boolean;
   /** Each change of phase, step, status or draft counts since `start`, timed (0.4.0; `stepsFromSessionRun` reads it). */
   log: RunLogEntry[];
   /**
@@ -118,7 +120,7 @@ export interface ReaderRunOptions {
   now?: () => number;
 }
 
-const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, log: [], journal: [] };
+const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, notRecorded: false, log: [], journal: [] };
 
 /** The entry a state gives, at `at`. */
 function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
@@ -152,6 +154,8 @@ function withLog (next: ReaderRunState, at: number): ReaderRunState {
 // no `kinds`: the engine opens every kind the key may read (it requires the lab kind in a session, v0.55)
 const DEFAULT_PROFILE: ReaderProfile = { subject: 'hds-reader-ui' };
 const PREPARE_TIMEOUT_MS = 600_000;
+/** `ReplayMismatchError`'s name, as `reasonOf` gives it. */
+const REPLAY_MISMATCH = 'ReplayMismatchError';
 
 const isView = (r: any): r is DraftView => r != null && Array.isArray(r.values) && Array.isArray(r.questions);
 
@@ -216,7 +220,7 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
 
   const runStep = useCallback(async (step: RunStep, fn: () => Promise<ReaderEnvelope<any>>, withCost = true): Promise<ConversationOutcome> => {
     last.current = async () => await runStep(step, fn, withCost);
-    patch({ phase: 'working', step, progress: null, error: null });
+    patch({ phase: 'working', step, progress: null, error: null, notRecorded: false });
     try {
       const env = await fn();
       if (!alive.current) return { ok: false, reason: 'left' };
@@ -232,6 +236,11 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     } catch (e) {
       if (!alive.current) return { ok: false, reason: 'left' };
       const reason = reasonOf(e);
+      // an answer the recording does not hold: refused, and the run goes on from where it was
+      if (step === 'answer' && reason === REPLAY_MISMATCH) {
+        patch((s) => ({ phase: s.status === 'error' ? 'error' : s.status === 'on-hold' ? 'on-hold' : 'done', notRecorded: true }));
+        return { ok: false, reason: 'not-recorded' };
+      }
       const status = (e as { innerObject?: { status?: unknown } })?.innerObject?.status;
       patch({ phase: reason === 'busy' ? 'busy' : 'error', step, error: { reason, ...(typeof status === 'number' ? { status } : {}) } });
       return { ok: false, reason };

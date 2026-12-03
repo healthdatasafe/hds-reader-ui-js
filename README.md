@@ -245,7 +245,8 @@ const corrections = await correctionExport(client.recording!, run.store.all());
 
 - **Transport**: hds-lib's `readerSession.sessionClient`, which polls `reading` steps itself, over a `fetch` chosen
   here: live (recorded by default) or a replay of a recording (`pollMs: 0`, so the real client runs 202 → poll → answer).
-  A request the recording did not make throws `ReplayMismatchError`.
+  A request the recording did not make throws `ReplayMismatchError`; `useReaderRun` refuses an answer it did not make
+  (`not-recorded`) and stays where it was.
 - **Recording** (`hds-reader-recording/1`): per request its order, method, path with ids rewritten, request JSON, the
   document's SHA-256, media type and size, status, response JSON, time taken; the engine and KB versions. Never the
   `Authorization` header, never a document's bytes. A recording of a real chart stays local; only synthetic ones are

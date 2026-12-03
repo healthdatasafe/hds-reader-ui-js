@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.11.0] - 2026-12-03
+- Fixed: in a replay, an answer the recording does not hold ended the run in `error` (`ReplayMismatchError`), and `ReaderThread` said "Could not be read" with no next step. Now `useReaderRun` refuses that answer only (`{ ok: false, reason: 'not-recorded' }`): the run stays where it was and the other recorded answers still play. Any other request the recording did not make still throws.
+- Added: `ReaderRunState.notRecorded`, true until the next step; `ReaderThread` says it under the step (new text `thread.notRecorded`, en, fr, pt-BR).
+
 ## [0.10.1] - 2026-12-03
 - Fixed: `RowDays` said "Row 1 day:" while the question asks the day of the row's marked box, not always its first: a day typed for box 1 was refused on box 8 ("Box 8: read January 29, you gave January 22"). It now names the box: "Row 1, day of box 8:" to type, "Row 1, box 8: January 29, 2025" once answered (new texts `reader.rowDayBox`, `reader.rowDayBoxDone`, en, fr, pt-BR); "Row 1 day:" stays when the question gives no column. From perki's live test, via Easy-Monitor.
 

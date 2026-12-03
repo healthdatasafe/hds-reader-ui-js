@@ -7,6 +7,7 @@ import {
 import type { AnchoredDocumentSource, PdfJsLike, StepChoiceHandlers, StepChoices } from 'hds-forms-js/conversation';
 import { noticeAlertsOf, statusAlertOf, threadAnswersOf, withSessionAnswers } from './thread';
 import type { ReaderRun } from './useReaderRun';
+import { useReaderUiText } from '../config';
 
 /** The engines vouched for the Reader's relationship (hds-lib `vouchedEnginesFor('hds-bridge-reader')`). */
 const READER_ENGINES: readonly string[] = cmcConversation.vouchedEnginesFor('hds-bridge-reader');
@@ -39,12 +40,13 @@ export interface ReaderThreadProps {
 /**
  * A Reader run as the person's chat with the Reader shows it, from hds-forms-js's conversation bubbles: the document's
  * state (its notices, where it stands), her answers (`run.journal`), the contact working, then the one step that waits
- * for her. A simulation of that chat over a session, not the chat itself: no clean-up after `done`, no identity question,
- * no proposed document, no check against her record. Values are decided locally (`run.store`), questions answered
+ * for her. A simulation of that chat over a session, not the chat itself: no clean-up after `done`, no proposed
+ * document, no check against her record. Values are decided locally (`run.store`), questions answered
  * through the session; nothing is answered without her act (R3). `checkValueProposal` needs the HDS model loaded by the
  * host: without it, every value is shown and none can be confirmed.
  */
 export function ReaderThread ({ run, contactName, title, source, engines = READER_ENGINES, stepChoices, locale, loadPdfJs, pdfOptions, bubbleClassName, className, nowS }: ReaderThreadProps) {
+  const t = useReaderUiText();
   const about = run.conversation?.about ?? run.documentId ?? 'reader-document';
   const conversation = useMemo(() => (run.conversation == null ? null : withSessionAnswers(run.conversation, run.journal)), [run.conversation, run.journal]);
   const answers = useMemo(() => answerRuns(threadAnswersOf(run.journal, about)), [run.journal, about]);
@@ -111,6 +113,7 @@ export function ReaderThread ({ run, contactName, title, source, engines = READE
           bubbleClassName={bubbleClassName}
         />
       )}
+      {run.notRecorded && <p role='alert' className='text-sm text-red-700' data-not-recorded=''>{t('thread.notRecorded')}</p>}
     </div>
   );
 }

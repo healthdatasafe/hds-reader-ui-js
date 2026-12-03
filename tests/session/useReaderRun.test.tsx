@@ -102,6 +102,23 @@ describe('useReaderRun', () => {
     expect(calls.filter((c) => c.startsWith('DELETE'))).toEqual(['DELETE /sessions/s-synth-2']);
   });
 
+  it('refuses an answer the recording does not hold, and stays where it was', async () => {
+    const { client } = spiedClient(fixture('live-s-creighton-0003'));
+    const { holder, view } = mount({ client, document: DOC });
+    await act(async () => { await holder.run!.start(); });
+    expect(holder.run).toMatchObject({ phase: 'done', status: 'awaiting-answers', notRecorded: false });
+    const draft = holder.run!.view;
+    const q = draft!.questions[0].questionId;
+    let out: unknown;
+    await act(async () => { out = await holder.run!.actions!.answer(q, { action: 'confirm' }, 1); });
+    expect(out).toEqual({ ok: false, reason: 'not-recorded' });
+    expect(holder.run).toMatchObject({ phase: 'done', status: 'awaiting-answers', error: null, notRecorded: true, journal: [] });
+    expect(holder.run!.view).toBe(draft);
+    await act(async () => { await holder.run!.leave(); });
+    expect(holder.run).toMatchObject({ phase: 'closed', error: null });
+    view.unmount();
+  });
+
   it('sends the kept bytes again when a step answers needs-document', async () => {
     const env = (status: string, extra: Record<string, unknown> = {}) => ({ session: 's', status, results: { documentId: 'd', values: [], questions: [], notices: [] }, cost: [], ...extra });
     const session: any = {

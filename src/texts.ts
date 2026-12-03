@@ -34,6 +34,7 @@ export const READER_UI_TEXTS = {
   'workspace.viewer.zoomOut': { en: 'Zoom out', fr: 'Réduire', 'pt-BR': 'Afastar' },
   'reader.rowDay': { en: 'Row {{n}} day:', fr: 'Jour ligne {{n}} :', 'pt-BR': 'Dia da linha {{n}}:' },
   'reader.rowDayBox': { en: 'Row {{n}}, day of box {{box}}:', fr: 'Ligne {{n}}, jour de la case {{box}} :', 'pt-BR': 'Linha {{n}}, dia do quadro {{box}}:' },
+  'thread.notRecorded': { en: 'This replay does not hold that answer: nothing was sent, and the replay stays where it was.', fr: 'Ce rejeu ne contient pas cette réponse : rien n’a été envoyé, et le rejeu reste où il était.', 'pt-BR': 'Esta repetição não contém essa resposta: nada foi enviado, e a repetição continua onde estava.' },
   'reader.rowDayBoxDone': { en: 'Row {{n}}, box {{box}}:', fr: 'Ligne {{n}}, case {{box}} :', 'pt-BR': 'Linha {{n}}, quadro {{box}}:' },
   'reader.rowDayEdit': { en: "Change row {{n}}'s day", fr: 'Changer le jour de la ligne {{n}}', 'pt-BR': 'Alterar o dia da linha {{n}}' },
   'reader.rowDaySave': { en: 'OK', fr: 'OK', 'pt-BR': 'OK' },
