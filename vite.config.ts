@@ -9,7 +9,7 @@ export default defineConfig({
   build: {
     outDir: 'js',
     lib: {
-      entry: { index: 'src/index.ts', creighton: 'src/creighton/index.ts', curation: 'src/curation/index.ts', session: 'src/session/index.ts' },
+      entry: { index: 'src/index.ts', creighton: 'src/creighton/index.ts', curation: 'src/curation/index.ts', session: 'src/session/index.ts', score: 'src/score/index.ts' },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`
     },

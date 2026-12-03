@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.13.0] - 2026-12-03
+- Added: `hds-reader-ui/score`, a chart read scored box by box against what the paper holds: `scoreChart(draft, truth)` gives a verdict per truth box (`exact`, `partly (right parts)`, `WRONG`, `not-read`, `not-read (must ask)`, `absent`), their tally and the draft boxes outside the truth. Written from HDS3's spec and checked on its 26 parity vectors (`tests/score/vectors.json`, synthetic; plan 148 H4). With the adapters from a session's draft (`draftCellsOf`, `boxesOf`) and from a truth chart (`truthCellsOf`, optional `mustAsk`). A session's draft lists no empty box, so one read as empty scores `absent`.
+
 ## [0.12.0] - 2026-12-03
 - Added: "See everything" in `ReaderThread`'s status bubble, as the webapp's chat has: every question and value of the document at once (hds-forms-js `DocumentConversationCard`), over the same run (values decided locally, questions answered through the session, nothing while a step runs). New prop `cardClassName` (the card's surface classes). Plan 148 phase 6.
 

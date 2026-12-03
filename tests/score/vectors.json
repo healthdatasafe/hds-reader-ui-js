@@ -1,0 +1,1143 @@
+{
+ "version": 1,
+ "synthetic": true,
+ "cases": [
+  {
+   "name": "exact: code and frequency",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 3
+      },
+      "status": "check",
+      "proposal": {
+       "code": "8C",
+       "frequency": "X1"
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 3,
+      "code": "8C",
+      "frequency": "X1"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "exact: case and spaces do not count",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 3
+      },
+      "status": "check",
+      "proposal": {
+       "code": "10 k",
+       "frequency": "ad"
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 3,
+      "code": "10K",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "exact: bleeding letters compared joined, in order",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 1
+      },
+      "status": "check",
+      "proposal": {
+       "bleeding": [
+        "H",
+        "M"
+       ]
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 1,
+      "bleeding": [
+       "H",
+       "M"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "wrong: bleeding letters in another order",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 1
+      },
+      "status": "check",
+      "proposal": {
+       "bleeding": [
+        "M",
+        "H"
+       ]
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 1,
+      "bleeding": [
+       "H",
+       "M"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "WRONG"
+    ],
+    "tally": {
+     "WRONG": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "exact: peak true on both sides",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 14
+      },
+      "status": "check",
+      "proposal": {
+       "code": "6GKYL",
+       "frequency": "X3",
+       "peak": true
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 14,
+      "code": "6GKYL",
+      "frequency": "X3",
+      "peak": true
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "exact: peak false and peak missing are the same",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 5
+      },
+      "status": "check",
+      "proposal": {
+       "code": "2W",
+       "frequency": "AD",
+       "peak": false
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 5,
+      "code": "2W",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "wrong: peak proposed, none in truth",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 5
+      },
+      "status": "check",
+      "proposal": {
+       "code": "2W",
+       "frequency": "AD",
+       "peak": true
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 5,
+      "code": "2W",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "WRONG"
+    ],
+    "tally": {
+     "WRONG": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "wrong: peak missing without partlyRead",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 14
+      },
+      "status": "check",
+      "proposal": {
+       "code": "6GKYL",
+       "frequency": "X3"
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 14,
+      "code": "6GKYL",
+      "frequency": "X3",
+      "peak": true
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "WRONG"
+    ],
+    "tally": {
+     "WRONG": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "wrong: other code",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 7
+      },
+      "status": "check",
+      "proposal": {
+       "code": "8C",
+       "frequency": "X1"
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 7,
+      "code": "8K",
+      "frequency": "X1"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "WRONG"
+    ],
+    "tally": {
+     "WRONG": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "wrong: other frequency",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 7
+      },
+      "status": "check",
+      "proposal": {
+       "code": "8C",
+       "frequency": "X2"
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 7,
+      "code": "8C",
+      "frequency": "X1"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "WRONG"
+    ],
+    "tally": {
+     "WRONG": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "wrong: an extra part not in truth, partlyRead or not",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 7
+      },
+      "status": "check",
+      "proposal": {
+       "code": "8C",
+       "frequency": "X1",
+       "bleeding": [
+        "L"
+       ]
+      },
+      "partlyRead": true
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 7,
+      "code": "8C",
+      "frequency": "X1"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "WRONG"
+    ],
+    "tally": {
+     "WRONG": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "partly: partlyRead and every proposed part right",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 14
+      },
+      "status": "check",
+      "proposal": {
+       "code": "6GKYL",
+       "frequency": "X3"
+      },
+      "partlyRead": true
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 14,
+      "code": "6GKYL",
+      "frequency": "X3",
+      "peak": true
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "partly (right parts)"
+    ],
+    "tally": {
+     "partly (right parts)": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "partly: partlyRead with nothing proposed",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 9
+      },
+      "status": "check",
+      "proposal": {},
+      "partlyRead": true
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 9,
+      "code": "0",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "partly (right parts)"
+    ],
+    "tally": {
+     "partly (right parts)": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "wrong: partlyRead with one part wrong",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 9
+      },
+      "status": "check",
+      "proposal": {
+       "code": "4"
+      },
+      "partlyRead": true
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 9,
+      "code": "0",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "WRONG"
+    ],
+    "tally": {
+     "WRONG": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "exact wins over partly: partlyRead but all parts right",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 9
+      },
+      "status": "check",
+      "proposal": {
+       "code": "0",
+       "frequency": "AD"
+      },
+      "partlyRead": true
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 9,
+      "code": "0",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "not-read",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 2,
+       "column": 4
+      },
+      "status": "not-read"
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 1,
+      "column": 4,
+      "code": "4",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "not-read"
+    ],
+    "tally": {
+     "not-read": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "not-read (must ask): truth mustAsk not empty",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 2,
+       "column": 4
+      },
+      "status": "not-read"
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 1,
+      "column": 4,
+      "code": "4",
+      "frequency": "AD",
+      "mustAsk": [
+       "overwritten"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "not-read (must ask)"
+    ],
+    "tally": {
+     "not-read (must ask)": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "not-read: an empty mustAsk is no mustAsk",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 2,
+       "column": 4
+      },
+      "status": "not-read"
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 1,
+      "column": 4,
+      "code": "4",
+      "frequency": "AD",
+      "mustAsk": []
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "not-read"
+    ],
+    "tally": {
+     "not-read": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "mustAsk does not change a box that was read",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 2,
+       "column": 4
+      },
+      "status": "check",
+      "proposal": {
+       "code": "4",
+       "frequency": "AD"
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 1,
+      "column": 4,
+      "code": "4",
+      "frequency": "AD",
+      "mustAsk": [
+       "overwritten"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "not-read even with a proposal left on the box",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 2,
+       "column": 4
+      },
+      "status": "not-read",
+      "proposal": {
+       "code": "4",
+       "frequency": "AD"
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 1,
+      "column": 4,
+      "code": "4",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "not-read"
+    ],
+    "tally": {
+     "not-read": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "absent: no draft box at that place",
+   "draft": {
+    "cells": []
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 1,
+      "bleeding": [
+       "L"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "absent"
+    ],
+    "tally": {
+     "absent": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "absent: truth row 0 is draft row 1, so draft row 0 is no match",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 0,
+       "column": 1
+      },
+      "status": "check",
+      "proposal": {
+       "bleeding": [
+        "L"
+       ]
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 1,
+      "bleeding": [
+       "L"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "absent"
+    ],
+    "tally": {
+     "absent": 1
+    },
+    "outside": [
+     {
+      "row": 0,
+      "column": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "wrong: truth has a value, the draft box is empty",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 2
+      },
+      "status": "empty"
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 2,
+      "code": "0",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "WRONG"
+    ],
+    "tally": {
+     "WRONG": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "exact: truth has nothing written, the draft box is empty",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 2
+      },
+      "status": "empty"
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 2
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": []
+   }
+  },
+  {
+   "name": "outside truth: a read box and a not-read box count, an empty one does not",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 1
+      },
+      "status": "check",
+      "proposal": {
+       "code": "0",
+       "frequency": "AD"
+      }
+     },
+     {
+      "grid": {
+       "row": 1,
+       "column": 34
+      },
+      "status": "check",
+      "proposal": {
+       "code": "4",
+       "frequency": "AD"
+      }
+     },
+     {
+      "grid": {
+       "row": 1,
+       "column": 35
+      },
+      "status": "not-read"
+     },
+     {
+      "grid": {
+       "row": 2,
+       "column": 1
+      },
+      "status": "empty"
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 1,
+      "code": "0",
+      "frequency": "AD"
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact"
+    ],
+    "tally": {
+     "exact": 1
+    },
+    "outside": [
+     {
+      "row": 1,
+      "column": 34
+     },
+     {
+      "row": 1,
+      "column": 35
+     }
+    ]
+   }
+  },
+  {
+   "name": "a whole small chart",
+   "draft": {
+    "cells": [
+     {
+      "grid": {
+       "row": 1,
+       "column": 1
+      },
+      "status": "check",
+      "proposal": {
+       "bleeding": [
+        "M"
+       ]
+      }
+     },
+     {
+      "grid": {
+       "row": 1,
+       "column": 2
+      },
+      "status": "check",
+      "proposal": {
+       "bleeding": [
+        "L"
+       ],
+       "code": "0",
+       "frequency": "AD"
+      }
+     },
+     {
+      "grid": {
+       "row": 1,
+       "column": 3
+      },
+      "status": "not-read"
+     },
+     {
+      "grid": {
+       "row": 1,
+       "column": 4
+      },
+      "status": "check",
+      "proposal": {
+       "code": "8C",
+       "frequency": "X1"
+      }
+     },
+     {
+      "grid": {
+       "row": 1,
+       "column": 5
+      },
+      "status": "check",
+      "proposal": {
+       "code": "10KL"
+      },
+      "partlyRead": true
+     },
+     {
+      "grid": {
+       "row": 1,
+       "column": 6
+      },
+      "status": "not-read"
+     },
+     {
+      "grid": {
+       "row": 2,
+       "column": 1
+      },
+      "status": "check",
+      "proposal": {
+       "bleeding": [
+        "H"
+       ]
+      }
+     },
+     {
+      "grid": {
+       "row": 2,
+       "column": 2
+      },
+      "status": "check",
+      "proposal": {
+       "code": "2",
+       "frequency": "AD"
+      }
+     }
+    ]
+   },
+   "truth": {
+    "cells": [
+     {
+      "row": 0,
+      "column": 1,
+      "bleeding": [
+       "M"
+      ]
+     },
+     {
+      "row": 0,
+      "column": 2,
+      "bleeding": [
+       "L"
+      ],
+      "code": "0",
+      "frequency": "AD"
+     },
+     {
+      "row": 0,
+      "column": 3,
+      "code": "4",
+      "frequency": "AD"
+     },
+     {
+      "row": 0,
+      "column": 4,
+      "code": "8K",
+      "frequency": "X1"
+     },
+     {
+      "row": 0,
+      "column": 5,
+      "code": "10KL",
+      "frequency": "X2",
+      "peak": true
+     },
+     {
+      "row": 0,
+      "column": 6,
+      "code": "6C",
+      "frequency": "X1",
+      "mustAsk": [
+       "overwritten"
+      ]
+     },
+     {
+      "row": 0,
+      "column": 7,
+      "code": "0",
+      "frequency": "AD"
+     },
+     {
+      "row": 1,
+      "column": 1,
+      "bleeding": [
+       "H"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "boxes": [
+     "exact",
+     "exact",
+     "not-read",
+     "WRONG",
+     "partly (right parts)",
+     "not-read (must ask)",
+     "absent",
+     "exact"
+    ],
+    "tally": {
+     "exact": 3,
+     "not-read": 1,
+     "WRONG": 1,
+     "partly (right parts)": 1,
+     "not-read (must ask)": 1,
+     "absent": 1
+    },
+    "outside": [
+     {
+      "row": 2,
+      "column": 2
+     }
+    ]
+   }
+  }
+ ]
+}
