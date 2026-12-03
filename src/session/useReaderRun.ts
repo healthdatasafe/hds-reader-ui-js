@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DraftView, ReaderAnswerIn, ReaderCostRecord, ReaderEnvelope, ReaderProfile, ReaderSessionStatus, SessionConversation } from 'hds-lib';
+import { readerQuota } from 'hds-lib';
+import type { DraftView, ReaderAnswerIn, ReaderCostRecord, ReaderEnvelope, ReaderProfile, ReaderQuotaState, ReaderSessionStatus, SessionConversation } from 'hds-lib';
 import type { ConversationActions, ConversationChartDraft, ConversationOutcome, QuestionAnswer } from 'hds-forms-js/conversation';
 import type { ReaderClient } from './client';
 import { createDecisionStore, type DecisionStore, type ValueDecision } from './decisions';
@@ -52,6 +53,11 @@ export interface ReaderRunState {
   error: { reason: string; status?: number } | null;
   /** Replay: the last answer is not in the recording (0.11.0). Nothing changed: the run stays where it was. */
   notRecorded: boolean;
+  /**
+   * The Reader's quota state as its latest answer said it (0.14.0); null while none did (an older engine) and in a replay,
+   * whose recorded state is past. It ages: read it through `useRunQuota`, or hds-lib `readerQuota.current`.
+   */
+  quota: ReaderQuotaState | null;
   /** Each change of phase, step, status or draft counts since `start`, timed (0.4.0; `stepsFromSessionRun` reads it). */
   log: RunLogEntry[];
   /**
@@ -116,11 +122,16 @@ export interface ReaderRunOptions {
   store?: DecisionStore;
   /** Between two polls of a submission still `preparing` (default 5000 ms live, 0 in replay; hds-lib does not poll it). */
   preparePollMs?: number;
+  /**
+   * What the document is, for the quota (0.14.0): live, when the session's opening says the Reader does not read it now, the
+   * session is deleted, nothing is sent and the run is `idle` again, with `quota` saying why. Default: none, never withheld.
+   */
+  reads?: 'chart' | 'picture' | 'pdf';
   /** The clock of `log`, in seconds (default `Date.now() / 1000`). */
   now?: () => number;
 }
 
-const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, notRecorded: false, log: [], journal: [] };
+const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, notRecorded: false, quota: null, log: [], journal: [] };
 
 /** The entry a state gives, at `at`. */
 function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
@@ -158,6 +169,10 @@ const PREPARE_TIMEOUT_MS = 600_000;
 const REPLAY_MISMATCH = 'ReplayMismatchError';
 
 const isView = (r: any): r is DraftView => r != null && Array.isArray(r.values) && Array.isArray(r.questions);
+
+/** The quota an answer says, over the one before (a lower version is dropped); a replay's, and none said, change nothing. */
+const quotaAfter = (before: ReaderQuotaState | null, env: { quota?: unknown } | null | undefined, mode: ReaderClient['mode'] | undefined): ReaderQuotaState | null =>
+  mode !== 'live' || env?.quota == null ? before : readerQuota.newer(before, readerQuota.fromEnvelope(env));
 
 /** The document a submission lists (readable first), or a resumed draft's. */
 function documentIdOf (results: any): string | null {
@@ -204,6 +219,7 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
       holdCode,
       errorCode: env.errorCode ?? null,
       progress: progressOfEnvelope(env),
+      quota: quotaAfter(s.quota, env, client.current?.mode),
       ...(isView(env.results) ? { view: env.results } : {}),
       ...(withCost && Array.isArray(env.cost) && env.cost.length > 0 ? { cost: [...s.cost, ...env.cost] } : {}),
       error: null
@@ -214,7 +230,10 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
   const polled = useMemo(() => ({
     onPoll: (env: ReaderEnvelope<any>) => {
       const progress = progressOfEnvelope(env);
-      patch((s) => (s.phase === 'working' && !sameProgress(s.progress, progress) ? { progress } : {}));
+      patch((s) => {
+        const quota = quotaAfter(s.quota, env, client.current?.mode);
+        return { ...(s.phase === 'working' && !sameProgress(s.progress, progress) ? { progress } : {}), ...(quota !== s.quota ? { quota } : {}) };
+      });
     }
   }), [patch]);
 
@@ -257,9 +276,11 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     bytes.current = { bytes: doc.bytes, mediaType: doc.mediaType };
     sid.current = null;
     did.current = null;
-    patch({ ...IDLE });
+    patch((s) => ({ ...IDLE, quota: s.quota }));
+    let saidAtOpen: ReaderQuotaState | null = null;
     const opened = await runStep('open', async () => {
       const env = await c.session.open(opts.current.profile ?? DEFAULT_PROFILE);
+      saidAtOpen = quotaAfter(null, env, c.mode);
       const id = env.results?.session ?? env.session;
       // opened after unmount: deleted at once
       if (!alive.current) { c.session.close(id).catch(() => {}); return env; }
@@ -269,6 +290,14 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     });
     if (!opened.ok || sid.current == null) return;
     const session = sid.current;
+    const what = opts.current.reads;
+    if (what != null && !readerQuota.allows(readerQuota.current(saidAtOpen), what)) {
+      sid.current = null;
+      last.current = null;
+      c.session.close(session).catch(() => {});
+      patch((s) => ({ ...IDLE, quota: s.quota }));
+      return;
+    }
     const submitted = await runStep('submit', async () => {
       let env: ReaderEnvelope<any> = await c.session.submit(session, bytes.current as RunDocument, polled);
       // S6: a preparation past its budget answers `preparing`; the session's status lists the documents once it is over

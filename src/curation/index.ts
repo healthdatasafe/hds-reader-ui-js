@@ -14,7 +14,7 @@ export type { ProposedRowDay, BoxCropStatus } from './ProposedRowDays';
 export { ReadingSteps } from './ReadingSteps';
 export { stepsFromConversationAlerts, stepsFromSessionRun } from './stepsOf';
 export type { ReadingStep, ReadingStepKind, ReadingStepState, ReadingProgress } from './stepsOf';
-export { readerPhaseOf } from './readerPhase';
+export { readerPhaseOf, readerHoldOf } from './readerPhase';
 export type { ReaderPhase, ReaderPhaseInput } from './readerPhase';
 export { TONE_RGB, TONES, ToneMark, ToneLegend } from './tones';
 export type { Tone } from './tones';

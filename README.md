@@ -8,9 +8,9 @@ workspace (picture, tasks, digital chart), the picture zone, the row-day lines, 
 | Import | What |
 |---|---|
 | `hds-reader-ui` | the chart-control tools (same as `/curation`) and the library's settings |
-| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `PictureSync` with `usePictureSync`, `pictureBoxesOf` and `toneOf`, `RowDays`, `ProposedRowDays` with `BoxCrop`, `proposedRowDays`, `rowBoxOf` and `cropView`, `ReadingSteps` with `stepsFromConversationAlerts` and `stepsFromSessionRun`, `readerPhaseOf`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day pre-fills (`deducedRowDay`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
+| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `PictureSync` with `usePictureSync`, `pictureBoxesOf` and `toneOf`, `RowDays`, `ProposedRowDays` with `BoxCrop`, `proposedRowDays`, `rowBoxOf` and `cropView`, `ReadingSteps` with `stepsFromConversationAlerts` and `stepsFromSessionRun`, `readerPhaseOf` with `readerHoldOf`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day pre-fills (`deducedRowDay`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
 | `hds-reader-ui/creighton` | the typed Creighton chart: `readCell`, `readRow`, `rowProblem`, `validDate`, `dateOf`, `restoreChart`, `startChart`, `codesOf`, `prepareChart`, `toValues`, `formOf`, `chartOf`, `summarize`, `notationOf`, `cellOf`, `useChartNotation`, `ChartDraft` (alias `TypedChart`), `ItemModel`, `LoadValue` |
-| `hds-reader-ui/session` | the Reader's session API, live or replayed: `createReaderClient`, `recordingFetch`, `replayFetch`, `createRecording`, `sessionActions`, `createDecisionStore`, `useChartDraft`, `useReaderRun`, `correctionExport`, `ReaderThread` (a run as her chat with the Reader would show it, with "See everything"; `run.notRecorded` says a replay has no such answer) with `statusAlertOf`, `noticeAlertsOf`, `threadAnswersOf`, `withSessionAnswers` (see "Session") |
+| `hds-reader-ui/session` | the Reader's session API, live or replayed: `createReaderClient`, `recordingFetch`, `replayFetch`, `createRecording`, `sessionActions`, `createDecisionStore`, `useChartDraft`, `useReaderRun`, `useRunQuota`, `correctionExport`, `ReaderThread` (a run as her chat with the Reader would show it, with "See everything"; `run.notRecorded` says a replay has no such answer) with `statusAlertOf`, `noticeAlertsOf`, `threadAnswersOf`, `withSessionAnswers` (see "Session") |
 | `hds-reader-ui/score` | a chart read scored box by box against a truth chart: `scoreChart`, with `draftCellsOf`, `boxesOf` and `truthCellsOf` (pure) |
 
 The HDS model is always passed in (`ItemModel`, `Model`); the library never reads a model singleton.
@@ -230,7 +230,8 @@ no text. It takes a CMC `task-status` (a string: the document sent), an input wi
 | `failed` | `error`, a run refused | Lecture échouée / Reading failed | **Détails** |
 | `checked` | the host's `checked` (wins) | Contrôlé / Checked | **Ouvrir** |
 
-"Contrôler" only once the reader has read it; "Voir" before.
+"Contrôler" only once the reader has read it; "Voir" before. `readerHoldOf`, on the same input (with its `holdCode`), says
+why a document `being-read` waits: `{ code }`, or null.
 
 ## Session
 
@@ -250,12 +251,17 @@ const corrections = await correctionExport(client.recording!, run.store.all());
   (`not-recorded`) and stays where it was.
 - **Recording** (`hds-reader-recording/1`): per request its order, method, path with ids rewritten, request JSON, the
   document's SHA-256, media type and size, status, response JSON, time taken; the engine and KB versions. Never the
-  `Authorization` header, never a document's bytes. A recording of a real chart stays local; only synthetic ones are
+  `Authorization` header, never a document's bytes, never an answer's `quota`. A recording of a real chart stays local; only synthetic ones are
   fixtures.
 - **Actions**: `sessionActions` is a hds-forms-js `ConversationActions`: `answer` goes to the session; `confirm`,
   `correct` and `dismiss` go to a local `DecisionStore` laid over the draft (the session API has no verb for values).
 - **Run**: `useReaderRun` opens a session, sends the document (its bytes kept in memory for `needs-document`), reads it,
   and deletes the session on `leave()` and on unmount. `busy` (another read runs) is a state of its own; `retry()`.
+- **Quota** (needs an engine that sends it, 0.62.0): `useRunQuota(client, run)` is what the Reader can be asked now, from
+  the sessions server's `GET /state` and the run's latest answer (`run.quota`); show hds-forms-js `ReaderQuotaNotice` in
+  place of the control its `allows` refuses. With `reads: 'chart' | 'picture' | 'pdf'`, a live run whose opening says it
+  would wait sends nothing and is `idle` again. `unknown` (an older engine, no answer, a replay) offers everything: the
+  server decides. No number is shown.
 - **Corrections**: `correctionExport` gives per box its page, row, column, the code read, the code kept, the outcome and
   a reason code, with the chart's SHA-256 and the engine and KB versions. Codes only: no picture, no date, no free text.
 - **The app key** is held by the host; a browser app pasting one is an exception to hds-lib's "keys on a backend" (a

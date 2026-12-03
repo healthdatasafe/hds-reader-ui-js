@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.0] - 2026-12-03
+- Added: the Reader's quota state for session hosts (plan 128 phase Q, Q1). `useReaderRun` gives `quota`, as the Reader's latest answer said it; its new option `reads` (`chart`, `picture`, `pdf`) stops a live run the session's opening says would be held: the session is deleted, nothing is sent, the run is `idle` again. `useRunQuota(client, run)` joins it with the sessions server's `GET /state` (hds-forms-js `useReaderQuota`; show its `ReaderQuotaNotice`). `ReaderThread` takes `quota` and says a limit under the thread; it withdraws nothing. With an older engine, or in a replay, nothing is known and everything is offered.
+- Added: `readerHoldOf`, why a document `being-read` waits. The phases of `readerPhaseOf` do not change.
+- Changed: a recording no longer keeps an answer's `quota` (the key's own use that day).
+- Changed: peer dependencies `hds-lib` ≥ 2.113.0 and `hds-forms-js` ≥ 0.83.1.
+
 ## [0.13.0] - 2026-12-03
 - Added: `hds-reader-ui/score`, a chart read scored box by box against what the paper holds: `scoreChart(draft, truth)` gives a verdict per truth box (`exact`, `partly (right parts)`, `WRONG`, `not-read`, `not-read (must ask)`, `absent`), their tally and the draft boxes outside the truth. Written from HDS3's spec and checked on its 26 parity vectors (`tests/score/vectors.json`, synthetic; plan 148 H4). With the adapters from a session's draft (`draftCellsOf`, `boxesOf`) and from a truth chart (`truthCellsOf`, optional `mustAsk`). A session's draft lists no empty box, so one read as empty scores `absent`.
 

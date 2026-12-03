@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { cmcConversation } from 'hds-lib';
-import { readerPhaseOf, type ReaderPhase } from '../../src/curation/readerPhase';
+import { readerHoldOf, readerPhaseOf, type ReaderPhase } from '../../src/curation/readerPhase';
 
 describe('readerPhaseOf', () => {
   it('maps every CMC task-status of a document sent (no status yet, or an unknown one: being read, R8)', () => {
@@ -41,5 +41,17 @@ describe('readerPhaseOf', () => {
     expect(run('error', null, 'open')).toBe('failed');
     expect(run('closed', 'closed')).toBe('not-read');
     expect(run('closed', null)).toBe('not-read');
+  });
+});
+
+describe('readerHoldOf', () => {
+  it('says why a document being read waits, from a status or a run', () => {
+    expect(readerHoldOf({ status: 'on-hold', holdCode: 'daily-limit' })).toEqual({ code: 'daily-limit' });
+    expect(readerHoldOf({ status: 'on-hold' })).toEqual({ code: null });
+    expect(readerHoldOf({ phase: 'on-hold', status: 'on-hold', holdCode: 'monthly-limit' })).toEqual({ code: 'monthly-limit' });
+    expect(readerHoldOf({ phase: 'busy', status: 'prepared' })).toEqual({ code: 'busy' });
+  });
+  it('is null when nothing waits', () => {
+    for (const i of [null, undefined, {}, { status: 'reading' }, { status: 'on-hold', checked: true, holdCode: 'busy' }, { phase: 'working', status: 'on-hold', step: 'read', holdCode: 'busy' }, { phase: 'done', status: 'read' }]) expect(readerHoldOf(i)).toBeNull();
   });
 });

@@ -28,6 +28,8 @@ export interface ReaderPhaseInput {
   /** A `useReaderRun` run's phase and step, when the input is a run (`readerPhaseOf(run)`). */
   phase?: string | null;
   step?: string | null;
+  /** The hold code of an `on-hold` status (hds-lib `cmcConversation.holdCodeOf`, a run's `holdCode`). */
+  holdCode?: string | null;
 }
 
 const READ = new Set(['awaiting-answers', 'done', 'read', 'identity-pending', 'not-mine']);
@@ -55,4 +57,15 @@ export function readerPhaseOf (input: ReaderPhaseInput | string | null | undefin
   if (READ.has(status)) return 'read';
   if (SENDING.has(status)) return 'launching';
   return 'being-read';
+}
+
+/**
+ * Why a document `being-read` waits (0.14.0): `{ code }` when it is on hold (null when no reason was said), null when it is
+ * not. Same input as `readerPhaseOf`, whose phases do not change; hds-forms-js words the codes (`ContactWorkingIndicator`).
+ */
+export function readerHoldOf (input: ReaderPhaseInput | null | undefined): { code: string | null } | null {
+  if (input == null || readerPhaseOf(input) !== 'being-read') return null;
+  if (input.phase === 'busy') return { code: 'busy' };
+  const held = input.phase != null ? input.phase === 'on-hold' : input.status === 'on-hold';
+  return held ? { code: input.holdCode ?? null } : null;
 }

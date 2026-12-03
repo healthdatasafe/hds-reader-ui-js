@@ -32,6 +32,8 @@ export interface ReaderClient {
    * recording holds.
    */
   engineVersion: () => Promise<string | null>;
+  /** Live: where the quota state is asked (`useRunQuota`), never through the recording. It holds the key: never log it. */
+  quotaServer?: { baseUrl: string; key: string; fetch: typeof fetch };
 }
 
 /** The Reader's session API, live or replayed: hds-lib's `sessionClient` plus a `fetch` choice. */
@@ -73,5 +75,5 @@ export function createReaderClient (o: ReaderClientOptions): ReaderClient {
     })();
     return await asked;
   };
-  return { session, mode: 'live', recording, engineVersion };
+  return { session, mode: 'live', recording, engineVersion, quotaServer: { baseUrl: o.endpoint, key: o.appKey, fetch: base } };
 }

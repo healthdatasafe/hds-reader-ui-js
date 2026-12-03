@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { cmcConversation } from 'hds-lib';
+import type { ReaderQuotaState } from 'hds-lib';
 import {
-  ContactWorkingIndicator, ConversationAnswerBubble, ConversationStepBubble, DocumentConversationCard, DocumentStatusBubble,
+  ContactWorkingIndicator, ConversationAnswerBubble, ConversationStepBubble, DocumentConversationCard, DocumentStatusBubble, ReaderQuotaNotice,
   answerRuns, conversationProgress, nextStep, workState
 } from 'hds-forms-js/conversation';
 import type { AnchoredDocumentSource, PdfJsLike, StepChoiceHandlers, StepChoices } from 'hds-forms-js/conversation';
@@ -35,6 +36,11 @@ export interface ReaderThreadProps {
   /** Replaces the surface classes of the "See everything" card (hds-forms-js `DocumentConversationCard`) */
   cardClassName?: string;
   className?: string;
+  /**
+   * What the Reader can be asked now (`useRunQuota`'s `quota`, 0.14.0): a limit is said under the thread. Nothing is
+   * withdrawn here: an answer is always taken, and one that reads again is held by the Reader, with its reason
+   */
+  quota?: ReaderQuotaState | null;
   /** The time (seconds); default: the device's */
   nowS?: number;
 }
@@ -48,7 +54,7 @@ export interface ReaderThreadProps {
  * through the session; nothing is answered without her act (R3). `checkValueProposal` needs the HDS model loaded by the
  * host: without it, every value is shown and none can be confirmed.
  */
-export function ReaderThread ({ run, contactName, title, source, engines = READER_ENGINES, stepChoices, locale, loadPdfJs, pdfOptions, bubbleClassName, cardClassName, className, nowS }: ReaderThreadProps) {
+export function ReaderThread ({ run, contactName, title, source, engines = READER_ENGINES, stepChoices, locale, loadPdfJs, pdfOptions, bubbleClassName, cardClassName, className, quota, nowS }: ReaderThreadProps) {
   const t = useReaderUiText();
   const [expanded, setExpanded] = useState(false);
   const about = run.conversation?.about ?? run.documentId ?? 'reader-document';
@@ -139,6 +145,8 @@ export function ReaderThread ({ run, contactName, title, source, engines = READE
           bubbleClassName={bubbleClassName}
         />
       )}
+      {/* on hold, the indicator above says why */}
+      {quota !== undefined && <ReaderQuotaNotice quota={statusCode === 'on-hold' ? null : quota} what='chart' stillReads={false} nowS={nowS} locale={locale} />}
       {run.notRecorded && <p role='alert' className='text-sm text-red-700' data-not-recorded=''>{t('thread.notRecorded')}</p>}
     </div>
   );

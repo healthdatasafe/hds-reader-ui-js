@@ -1,7 +1,8 @@
 /**
  * A Reader session recorded at the `fetch` layer, so a run can be replayed with the real hds-lib client (`replayFetch`).
  * What is kept: the sequence, method, path pattern (ids rewritten), request JSON, the document's hash, media type and
- * size, the HTTP status, the response JSON and the time it took. Never the `Authorization` header, never a document's bytes.
+ * size, the HTTP status, the response JSON and the time it took. Never the `Authorization` header, never a document's bytes,
+ * never the answer's `quota` (the key's own use that day: a recording may become a public fixture, and a replay ignores it).
  */
 
 export const RECORDING_FORMAT = 'hds-reader-recording/1';
@@ -162,6 +163,7 @@ export function recordingFetch (baseFetch: typeof fetch, sink: Recording, opts: 
     entry.elapsedMs = Math.round(now() - t0);
     entry.status = res.status;
     try { entry.responseJson = await res.clone().json(); } catch { entry.responseJson = null; }
+    if (entry.responseJson != null && typeof entry.responseJson === 'object') delete (entry.responseJson as { quota?: unknown }).quota;
     const v = versionsOf(entry.responseJson);
     if (v.kbVersion != null) sink.kbVersion = v.kbVersion;
     if (v.engineVersion != null && sink.engineVersion == null) sink.engineVersion = v.engineVersion;
