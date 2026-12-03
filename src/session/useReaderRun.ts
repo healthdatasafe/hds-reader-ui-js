@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DraftView, ReaderAnswerIn, ReaderCostRecord, ReaderEnvelope, ReaderProfile, ReaderSessionStatus, SessionConversation } from 'hds-lib';
-import type { ConversationActions, ConversationChartDraft, ConversationOutcome } from 'hds-forms-js/conversation';
+import type { ConversationActions, ConversationChartDraft, ConversationOutcome, QuestionAnswer } from 'hds-forms-js/conversation';
 import type { ReaderClient } from './client';
-import { createDecisionStore, type DecisionStore } from './decisions';
+import { createDecisionStore, type DecisionStore, type ValueDecision } from './decisions';
 import { reasonOf, sessionActions, toAnswerIn } from './sessionActions';
 import { useChartDraft } from './useChartDraft';
 
@@ -52,7 +52,20 @@ export interface ReaderRunState {
   error: { reason: string; status?: number } | null;
   /** Each change of phase, step, status or draft counts since `start`, timed (0.4.0; `stepsFromSessionRun` reads it). */
   log: RunLogEntry[];
+  /**
+   * What was answered and decided through `actions` since `start`, timed (0.10.0; `ReaderThread` shows it as her answers).
+   * The decisions themselves stay in `store`, without a time.
+   */
+  journal: RunJournalEntry[];
 }
+
+/**
+ * One act taken through a run's `actions`, in seconds since the epoch: a question answered (once the session took it), or
+ * values decided locally (`confirm`, `correct`, `skip`, `duplicate`, `request-item`).
+ */
+export type RunJournalEntry =
+  | { at: number; kind: 'question'; questionId: string; answer: QuestionAnswer }
+  | { at: number; kind: 'values'; action: ValueDecision['action']; candidateIds: string[] };
 
 /** One change of a run, as `ReadingSteps` shows it. */
 export interface RunLogEntry {
@@ -105,7 +118,7 @@ export interface ReaderRunOptions {
   now?: () => number;
 }
 
-const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, log: [] };
+const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, log: [], journal: [] };
 
 /** The entry a state gives, at `at`. */
 function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
@@ -314,12 +327,35 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
   const about = o.about ?? state.documentId ?? 'reader-document';
   const { conversation, draft } = useChartDraft(state.view, about, { store });
 
+  /** An act taken through `actions`, added to the journal once it went through. */
+  const record = useCallback((entry: RunJournalEntry) => {
+    if (alive.current) setState((s) => ({ ...s, journal: [...s.journal, entry] }));
+  }, []);
+
   const actions = useMemo<ConversationActions | null>(() => {
     const c = o.client;
     if (c == null || state.sessionId == null || state.documentId == null) return null;
     const base = sessionActions({ session: c.session, sessionId: state.sessionId, documentId: state.documentId, store });
-    return { ...base, answer: async (questionId, a) => await answer([toAnswerIn(questionId, a)]) };
-  }, [o.client, state.sessionId, state.documentId, store, answer]);
+    const clock = (): number => (opts.current.now ?? (() => Date.now() / 1000))();
+    const decided = async (action: ValueDecision['action'], candidateIds: string[], act: () => Promise<ConversationOutcome>): Promise<ConversationOutcome> => {
+      const at = clock();
+      const outcome = await act();
+      if (outcome.ok && candidateIds.length > 0) record({ at, kind: 'values', action, candidateIds: [...candidateIds] });
+      return outcome;
+    };
+    return {
+      ...base,
+      confirm: async (ids, shownAt, note) => await decided('confirm', ids, async () => await base.confirm(ids, shownAt, note)),
+      correct: async (id, correction, shownAt, note) => await decided('correct', [id], async () => await base.correct(id, correction, shownAt, note)),
+      dismiss: async (ids, action, shownAt, note) => await decided(action, ids, async () => await base.dismiss(ids, action, shownAt, note)),
+      answer: async (questionId, a) => {
+        const at = clock();
+        const outcome = await answer([toAnswerIn(questionId, a)]);
+        if (outcome.ok) record({ at, kind: 'question', questionId, answer: { ...a } });
+        return outcome;
+      }
+    };
+  }, [o.client, state.sessionId, state.documentId, store, answer, record]);
 
   return { ...state, conversation, draft, actions, store, start, answer, refresh, retry, leave };
 }

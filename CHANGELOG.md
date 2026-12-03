@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.10.0] - 2026-12-03
+- Added: `ReaderThread` (`hds-reader-ui/session`), a Reader session run as the person's chat with the Reader would show it, from hds-forms-js's conversation bubbles: the document's state and notices (`DocumentStatusBubble`), her answers (`ConversationAnswerBubble`, runs folded), the Reader working (`ContactWorkingIndicator`), then the one step that waits for her (`nextStep` + `ConversationStepBubble`). A simulation over a session, not the webapp chat: no identity question, no proposed document, no check against her record. Nothing is answered without her act (R3). The host owns `useStepChoices(null)` and loads the HDS model. Plan 148 phase 6, Fable-reviewed design.
+- Added: the adapters it uses, exported: `statusAlertOf` and `noticeAlertsOf` (a session's state as task-status and notice alerts), `threadAnswersOf` (her acts as answers), `withSessionAnswers` (her row days as answers, so the next row's day is pre-filled); `RunForThread`.
+- Added: `ReaderRunState.journal` (`RunJournalEntry`): what was answered and decided through a run's `actions`, timed; cleared by `start`. `ValueDecision` and `correctionExport` stay date-free.
+
 ## [0.9.0] - 2026-12-03
 - Added: `ProposedRowDays`, several rows' days saved in one act of hers (data-model 4.73.0 R3: one act may save several rows, each shown with its day and its box). It lists each open row she may change whose pre-filled day the reader would not refuse, with its box cut from the picture and outlined (`BoxCrop`, HDS3's ruling 2026-12-03), and one "Save these N days" button for the rows whose box is shown; a row whose box cannot be shown is left to `RowDays`. The host gives `pictureOf(q)` and sends the `onSave` answers top-down, stopping at the first refusal. Also `proposedRowDays`, `rowBoxOf`, `cropView`. From Easy Monitor's list (custom-easy-monitor ab74276), asked by Easy-Monitor.
 
