@@ -16,7 +16,7 @@ export { readerPhaseOf } from './readerPhase';
 export type { ReaderPhase, ReaderPhaseInput } from './readerPhase';
 export { TONE_RGB, TONES, ToneMark, ToneLegend } from './tones';
 export type { Tone } from './tones';
-export { rowKey, rowOf, answeredDayOf, datedRowDays, deducedRowDay, nextDeducedRow, draftSpan, rowEnd, rowAboveDated } from './rowDates';
+export { rowKey, rowOf, answeredDayOf, datedRowDays, deducedRowDay, draftSpan, rowEnd, rowAboveDated } from './rowDates';
 export { useDragPan } from './dragPan';
 export { ReaderUiProvider, useReaderUi, useReaderUiText, storageKeysFor, DEFAULT_STORAGE_KEYS } from '../config';
 export type { ReaderUiConfig, ReaderUiSettings, ReaderUiLogger, ReaderUiStorageKeys } from '../config';

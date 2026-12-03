@@ -54,7 +54,10 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
   discrepancy?: (q: QuestionView, day: string | null) => RowDayDiscrepancy | null | undefined;
   /** The conversation the rows are from: a row whose question carries no answer is dated from its dated values */
   conversation?: DocumentConversation | null;
-  /** Answered by deduction from the row above: marked "auto" */
+  /**
+   * Marked "auto": a row a host dated by itself before data-model 4.73.0. Kept to label those; an app no longer dates a row
+   * by itself (R3), so a new answer is never "auto".
+   */
   isAuto?: (q: QuestionView) => boolean;
   /** Why no day could be deduced for a row still to date (a day after today), said under it */
   hint?: (q: QuestionView) => string | null;

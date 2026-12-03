@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.0] - 2026-12-03
+- Removed (breaking): `nextDeducedRow`. Data-model 4.73.0 R3 ("No day without her act"): an app sends a `confirm` on a `which-row-date` only after she saved that day for that row, shown with the row's box, never by itself, whatever gave the day, a true deduction included. A host that auto-dated rows with it shows the day as a pre-fill instead (`RowDays` with `suggest`, which she saves with "Confirm"); one act of hers may save several rows, each shown with its day and its box.
+- Changed: `deducedRowDay` is documented as a pre-fill only; `RowDays`' `isAuto` is kept to label rows a host dated by itself before 4.73.0.
+- Changed: peer dependency `hds-lib` ≥ 2.108.1 (data-model 4.73.0: the printed day's year chained from the nearest row with a day, else the first day, never today's; `firstDay` on the first asked row of page 1; a second `is-this-yours` refused).
+
 ## [0.7.1] - 2026-12-02
 - Fixed: `nextDeducedRow` dated rows from their printed day and month. Since hds-lib 2.106.0, `suggestedRowDays` pre-fills a row's printed date before the deduction, and with no dated row above it took today's year: an older chart got this year's days, and a host that auto-dates (Easy Monitor) confirmed them. Only a true deduction (the day after the last box of the row above) is dated now; a printed date stays a pre-fill she saves or changes, and a row with one is dated by deduction only when that pre-fill is the same day. `deducedRowDay` (the day shown) is unchanged. Reported by HDS3.
 
