@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.9.0] - 2026-12-03
+- Added: `ProposedRowDays`, several rows' days saved in one act of hers (data-model 4.73.0 R3: one act may save several rows, each shown with its day and its box). It lists each open row she may change whose pre-filled day the reader would not refuse, with its box cut from the picture and outlined (`BoxCrop`, HDS3's ruling 2026-12-03), and one "Save these N days" button for the rows whose box is shown; a row whose box cannot be shown is left to `RowDays`. The host gives `pictureOf(q)` and sends the `onSave` answers top-down, stopping at the first refusal. Also `proposedRowDays`, `rowBoxOf`, `cropView`. From Easy Monitor's list (custom-easy-monitor ab74276), asked by Easy-Monitor.
+
 ## [0.8.0] - 2026-12-03
 - Removed (breaking): `nextDeducedRow`. Data-model 4.73.0 R3 ("No day without her act"): an app sends a `confirm` on a `which-row-date` only after she saved that day for that row, shown with the row's box, never by itself, whatever gave the day, a true deduction included. A host that auto-dated rows with it shows the day as a pre-fill instead (`RowDays` with `suggest`, which she saves with "Confirm"); one act of hers may save several rows, each shown with its day and its box.
 - Changed: `deducedRowDay` is documented as a pre-fill only; `RowDays`' `isAuto` is kept to label rows a host dated by itself before 4.73.0.

@@ -51,6 +51,12 @@ export const READER_UI_TEXTS = {
   // 0.4.0: a row whose day the reader did not keep (hds-lib `gridRows`, `day-not-kept`), and the row below it
   'reader.rowDayNotKept': { en: 'The reader did not keep the day {{day}} you gave: give it again.', fr: "Le lecteur n'a pas gardé le jour indiqué ({{day}}) : indiquez-le à nouveau.", 'pt-BR': 'O leitor não manteve o dia {{day}} que você informou: informe-o novamente.' },
   'reader.rowDayNotKeptNoDay': { en: 'The reader did not keep the day you gave: give it again.', fr: "Le lecteur n'a pas gardé le jour indiqué : indiquez-le à nouveau.", 'pt-BR': 'O leitor não manteve o dia que você informou: informe-o novamente.' },
+  'reader.proposedTitle': { en: 'Proposed days, to check before saving:', fr: "Jours proposés, à vérifier avant d'enregistrer :", 'pt-BR': 'Dias propostos, a conferir antes de salvar:' },
+  'reader.proposedRow': { en: 'Row {{n}}, box {{box}}: {{date}}', fr: 'Ligne {{n}}, case {{box}} : {{date}}', 'pt-BR': 'Linha {{n}}, quadro {{box}}: {{date}}' },
+  'reader.proposedRowNoBox': { en: 'Row {{n}}: {{date}}', fr: 'Ligne {{n}} : {{date}}', 'pt-BR': 'Linha {{n}}: {{date}}' },
+  'reader.proposedNoCrop': { en: 'Box not shown: confirm this day on its row above.', fr: 'Case non affichée : confirmez ce jour sur sa ligne ci-dessus.', 'pt-BR': 'Quadro não exibido: confirme este dia na sua linha acima.' },
+  'reader.proposedSave_one': { en: 'Save this day', fr: 'Enregistrer ce jour', 'pt-BR': 'Salvar este dia' },
+  'reader.proposedSave_other': { en: 'Save these {{count}} days', fr: 'Enregistrer ces {{count}} jours', 'pt-BR': 'Salvar estes {{count}} dias' },
   'reader.rowDayAboveNotKept': { en: 'Date row {{n}} first.', fr: "Datez d'abord la ligne {{n}}.", 'pt-BR': 'Date primeiro a linha {{n}}.' },
   // 0.4.0: the reader's steps while it works (`ReadingSteps`)
   'reader.steps.title': { en: 'Reading steps', fr: 'Étapes de la lecture', 'pt-BR': 'Etapas da leitura' },

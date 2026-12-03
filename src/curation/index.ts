@@ -9,6 +9,8 @@ export { Picture } from './Picture';
 export { PictureSync, usePictureSync, pictureBoxesOf, toneOf } from './PictureSync';
 export type { PictureSyncProps, PictureSyncBox, PictureSyncConversation, ToneConversation } from './PictureSync';
 export { RowDays, type RowDayDiscrepancy } from './RowDays';
+export { ProposedRowDays, BoxCrop, proposedRowDays, rowBoxOf, cropView } from './ProposedRowDays';
+export type { ProposedRowDay, BoxCropStatus } from './ProposedRowDays';
 export { ReadingSteps } from './ReadingSteps';
 export { stepsFromConversationAlerts, stepsFromSessionRun } from './stepsOf';
 export type { ReadingStep, ReadingStepKind, ReadingStepState, ReadingProgress } from './stepsOf';
