@@ -29,8 +29,11 @@ function gridOf (conversation: DocumentConversation | null | undefined): Map<str
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const todayIso = (): string => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
 const rowNumber = (q: QuestionView): number => { const c = q.item.content as any; const g = c?.grid ?? c?.context?.grid; return typeof g?.row === 'number' ? g.row : 0; };
-/** The box whose day the row's question asks (its marked box, 1-based column), null when not known. */
-const askedBox = (q: QuestionView): number | null => { const c = q.item.content as any; const g = c?.grid ?? c?.context?.grid; return Number.isInteger(g?.column) ? g.column : null; };
+/**
+ * The box whose day the row's question asks (its marked box, 1-based column), null when not known or the first one: the
+ * row's first day is said as such ("Row 1 day:", not "Row 1, day of box 1:").
+ */
+const askedBox = (q: QuestionView): number | null => { const c = q.item.content as any; const g = c?.grid ?? c?.context?.grid; return Number.isInteger(g?.column) && g.column > 1 ? g.column : null; };
 
 function Pencil () {
   return <svg viewBox='0 0 20 20' width='16' height='16' aria-hidden='true' focusable='false'><path d='M13.6 3.2a1.8 1.8 0 0 1 2.6 2.6l-9 9-3.6 1 1-3.6 9-9Z' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinejoin='round' /></svg>;

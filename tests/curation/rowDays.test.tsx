@@ -17,7 +17,7 @@ beforeEach(() => { settings.setPreferredLocales(['en']); });
 describe('the row days', () => {
   it('show an answered day, "(auto)" when the host says it was deduced, and a pencil to change it', () => {
     const view = render(<RowDays {...base} rows={[q(1, 'answered', '2024-08-14')]} suggest={() => null} isAuto={() => true} onAnswer={() => {}} />);
-    expect(view.container.textContent).toContain('Row 1, box 1: August 14, 2024(auto)');
+    expect(view.container.textContent).toContain('Row 1 day: August 14, 2024(auto)');
     click(byLabel(view.container, "Change row 1's day"));
     expect((view.container.querySelector('input[type="date"]') as HTMLInputElement).value).toBe('2024-08-14');
     click(buttonText(view.container, 'Cancel'));
@@ -71,10 +71,10 @@ describe('the row days', () => {
     expect(rows.map((x) => [x.state, x.answer])).toEqual([['answered', null]]);
     expect(datedRowDays(conv)).toEqual({ 'q-row-1': '2026-01-05' });
     const without = render(<RowDays {...base} rows={rows} suggest={() => null} onAnswer={() => {}} />);
-    expect(without.container.textContent).toContain('Row 1, box 1: unknown');
+    expect(without.container.textContent).toContain('Row 1 day: unknown');
     without.unmount();
     const view = render(<RowDays {...base} rows={rows} conversation={conv} suggest={() => null} onAnswer={() => {}} />);
-    expect(view.container.textContent).toContain('Row 1, box 1: January 5, 2026');
+    expect(view.container.textContent).toContain('Row 1 day: January 5, 2026');
     click(byLabel(view.container, "Change row 1's day"));
     expect((view.container.querySelector('input[type="date"]') as HTMLInputElement).value).toBe('2026-01-05');
     view.unmount();
@@ -91,7 +91,7 @@ describe('the row days', () => {
     const conv = readerSession.toDocumentConversation(answered.results, 'doc-1');
     const row = { ...q(1, 'answered', '2024-08-14'), item: { ...q(1, 'answered').item, id: 'q-row-1' } };
     const view = render(<RowDays {...base} rows={[row]} conversation={conv} suggest={() => null} onAnswer={() => {}} />);
-    expect(view.container.textContent).toContain('Row 1, box 1: August 14, 2024');
+    expect(view.container.textContent).toContain('Row 1 day: August 14, 2024');
     view.unmount();
   });
   it('say the date printed under the asked box, and a discrepancy the host finds, typing or answered (C-8)', () => {
@@ -149,7 +149,7 @@ describe('the row days', () => {
       view.unmount();
       // without the conversation the lib knows nothing of it: the answered day, as before
       const bare = render(<RowDays {...base} rows={conv.questions} suggest={() => null} onAnswer={() => {}} />);
-      expect(bare.container.textContent).toContain('Row 1, box 1: August 14, 2024');
+      expect(bare.container.textContent).toContain('Row 1 day: August 14, 2024');
       bare.unmount();
     });
     it('let the host\'s hint win, once (Easy Monitor passes such a row as open with its own hint)', () => {
@@ -176,10 +176,19 @@ describe('the row days', () => {
     expect(view.container.querySelector('label[for="row-day-q0"]')!.textContent).toBe('Row 3 day:');
     view.unmount();
   });
+  it('say a row\'s first box as the row\'s day, not "day of box 1"', () => {
+    const first: any = { code: 'which-row-date', state: 'open', item: { id: 'q1', content: { context: { grid: { row: 1, column: 1 } } } } };
+    const done: any = { ...first, item: { id: 'q2', content: { context: { grid: { row: 2, column: 1 } } } }, state: 'answered', answer: { content: { action: 'confirm', time: at('2025-01-29') } } };
+    const view = render(<RowDays {...base} rows={[first, done]} suggest={() => null} onAnswer={() => {}} />);
+    expect(view.container.querySelector('label[for="row-day-q1"]')!.textContent).toBe('Row 1 day:');
+    expect(view.container.textContent).toContain('Row 2 day: January 29, 2025');
+    expect(view.container.textContent).not.toContain('box 1');
+    view.unmount();
+  });
   it('speak French when hds-lib does', () => {
     act(() => { settings.setPreferredLocales(['fr']); });
     const view = render(<RowDays {...base} rows={[q(3, 'open')]} suggest={() => null} onAnswer={() => {}} />);
-    expect(view.container.textContent).toContain('Ligne 3, jour de la case 1 :');
+    expect(view.container.textContent).toContain('Jour ligne 3 :');
     expect(buttonText(view.container, 'Passer')).not.toBeNull();
     view.unmount();
   });

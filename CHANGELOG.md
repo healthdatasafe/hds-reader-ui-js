@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.14.1] - 2026-12-04
+- Fixed: `RowDays` said "Row 1, day of box 1:" for a row's first box; it says "Row 1 day:" (and "Row 1 day: …" once answered), as before 0.10.1. Another box keeps "Row 1, day of box 8:". Seen by Mater Fecunda.
+
 ## [0.14.0] - 2026-12-03
 - Added: the Reader's quota state for session hosts (plan 128 phase Q, Q1). `useReaderRun` gives `quota`, as the Reader's latest answer said it; its new option `reads` (`chart`, `picture`, `pdf`) stops a live run the session's opening says would be held: the session is deleted, nothing is sent, the run is `idle` again. `useRunQuota(client, run)` joins it with the sessions server's `GET /state` (hds-forms-js `useReaderQuota`; show its `ReaderQuotaNotice`). `ReaderThread` takes `quota` and says a limit under the thread; it withdraws nothing. With an older engine, or in a replay, nothing is known and everything is offered.
 - Added: `readerHoldOf`, why a document `being-read` waits. The phases of `readerPhaseOf` do not change.
