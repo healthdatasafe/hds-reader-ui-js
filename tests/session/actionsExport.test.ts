@@ -11,11 +11,17 @@ const lastDraft = (): any => (fixture('chart-row-date').entries[6].responseJson 
 const L = { itemKey: 'body-vulva-bleeding', type: 'ratio/proportion', content: 0.35 };
 const mucus = (code: string) => ({ itemKey: 'body-vulva-mucus-inspect', type: 'vulva-mucus-inspect/9d-vector', content: { vectors: {}, source: { key: 'creighton', sourceData: code } } });
 
-/** The last draft with a "?" box (D110, data-model 4.77.0) on row 1, box 5: `ask`, `marked-unsure`, its reading proposed. */
+/**
+ * The last draft with two "?" boxes (D110, data-model 4.77.0) on row 1: box 5 `ask`, `marked-unsure`, its reading proposed;
+ * box 6 the same with no single reading (no proposal).
+ */
 const draftWithAsk = (): any => {
   const d = structuredClone(lastDraft());
   const g = d.values.find((v: any) => v.candidateId === 'g-1-1');
   d.values.push({ ...structuredClone(g), candidateId: 'a-1-5', grid: { row: 1, column: 5 }, status: 'ask', reason: 'marked-unsure', printed: { label: '5', value: '10KL ?' }, proposal: { ...mucus('10KL'), time: g.proposal.time + 4 * 86400 } });
+  const noReading = { ...structuredClone(g), candidateId: 'a-1-6', grid: { row: 1, column: 6 }, status: 'ask', reason: 'marked-unsure', printed: { label: '6', value: 'L ? AD' } };
+  delete noReading.proposal;
+  d.values.push(noReading);
   return d;
 };
 const proposedOf = (view: any) => () => readerSession.toDocumentConversation(view, 'd-synth-chart-1', { at: 1 }).proposedValues;
@@ -52,26 +58,39 @@ describe('sessionActions', () => {
     expect(await actions.answer('q', { action: 'skip' }, 1)).toEqual({ ok: false, reason: 'busy' });
   });
 
-  it('confirms and corrects only a value of a confirmable status: an `ask`, a part not read, an unknown candidate are refused', async () => {
+  it('confirms and corrects only a value of a confirmable status, or a "?" box on its own: the rest is refused', async () => {
     const store = createDecisionStore();
     const actions = sessionActions({ session: fakeSession(), sessionId: 's', documentId: 'd', store, proposedValues: proposedOf(draftWithAsk()) });
-    // a row confirm reaching the "?" box (hds-forms-js before 0.87.0 draws it as a value read)
+    // a batch reaching a "?" box: the ask refused, the rest taken
     expect(await actions.confirm(['g-1-1', 'a-1-5', 'n-1-4', 'nope'], 1)).toEqual({
       ok: true,
-      refused: [{ candidateId: 'a-1-5', reason: 'status' }, { candidateId: 'n-1-4', reason: 'status' }, { candidateId: 'nope', reason: 'unknown-candidate' }]
+      refused: [{ candidateId: 'a-1-5', reason: 'ask-not-alone' }, { candidateId: 'n-1-4', reason: 'status' }, { candidateId: 'nope', reason: 'unknown-candidate' }]
     });
-    expect(await actions.correct('a-1-5', mucus('10C'), 1)).toEqual({ ok: true, refused: [{ candidateId: 'a-1-5', reason: 'status' }] });
+    // two boxes' asks at once: refused; one box's ask alone ("Yes, as read"): taken
+    expect(await actions.confirm(['a-1-5', 'a-1-6'], 1)).toMatchObject({ refused: [{ candidateId: 'a-1-5', reason: 'ask-not-alone' }, { candidateId: 'a-1-6', reason: 'ask-not-alone' }] });
+    expect(await actions.confirm(['a-1-5'], 1)).toEqual({ ok: true });
+    // no single reading: nothing to confirm or correct ("Enter this day" is her own entry)
+    expect(await actions.confirm(['a-1-6'], 1)).toEqual({ ok: true, refused: [{ candidateId: 'a-1-6', reason: 'no-proposal' }] });
+    expect(await actions.correct('a-1-6', mucus('8C'), 1)).toEqual({ ok: true, refused: [{ candidateId: 'a-1-6', reason: 'no-proposal' }] });
     expect(await actions.correct('n-1-4', mucus('6C'), 1)).toEqual({ ok: true, refused: [{ candidateId: 'n-1-4', reason: 'status' }] });
     // `Not sure` is always hers
-    expect(await actions.dismiss(['a-1-5'], 'skip', 1)).toEqual({ ok: true });
-    expect(store.all()).toEqual([{ candidateId: 'g-1-1', action: 'confirm' }, { candidateId: 'a-1-5', action: 'skip' }]);
+    expect(await actions.dismiss(['a-1-6'], 'skip', 1)).toEqual({ ok: true });
+    expect(store.all()).toEqual([{ candidateId: 'g-1-1', action: 'confirm' }, { candidateId: 'a-1-5', action: 'confirm' }, { candidateId: 'a-1-6', action: 'skip' }]);
+    // "Correct it" on the box with a reading
+    expect(await actions.correct('a-1-5', mucus('10C'), 1)).toEqual({ ok: true });
+    expect(store.get('a-1-5')).toEqual({ candidateId: 'a-1-5', action: 'correct', correction: mucus('10C') });
   });
 
-  it('lays no confirm or correct over a value not confirmable: it stays open', () => {
+  it('lays a confirm or correct over a "?" box with a reading, never over a value with nothing to confirm', () => {
     const conv = readerSession.toDocumentConversation(draftWithAsk(), 'd-synth-chart-1', { at: 1 });
-    const over = withDecisions(conv, [{ candidateId: 'a-1-5', action: 'confirm' }, { candidateId: 'n-1-4', action: 'correct', correction: mucus('6C') }, { candidateId: 'g-1-1', action: 'confirm' }]);
-    expect(Object.fromEntries(over.proposedValues.map((p) => [p.candidateId, p.state]))).toEqual({ 'g-1-1': 'confirmed', 'g-1-2': 'open', 'g-1-3': 'open', 'n-1-4': 'open', 'a-1-5': 'open' });
-    expect(withDecisions(conv, [{ candidateId: 'a-1-5', action: 'skip' }]).proposedValues.find((p) => p.candidateId === 'a-1-5')?.state).toBe('skipped');
+    const over = withDecisions(conv, [{ candidateId: 'a-1-5', action: 'confirm' }, { candidateId: 'a-1-6', action: 'confirm' }, { candidateId: 'n-1-4', action: 'correct', correction: mucus('6C') }, { candidateId: 'g-1-1', action: 'confirm' }]);
+    expect(Object.fromEntries(over.proposedValues.map((p) => [p.candidateId, p.state]))).toEqual({ 'g-1-1': 'confirmed', 'g-1-2': 'open', 'g-1-3': 'open', 'n-1-4': 'open', 'a-1-5': 'confirmed', 'a-1-6': 'open' });
+    expect(withDecisions(conv, [{ candidateId: 'a-1-6', action: 'skip' }]).proposedValues.find((p) => p.candidateId === 'a-1-6')?.state).toBe('skipped');
+    // hds-forms-js 0.87.0: an open ask is asked (`askIds`), a confirmed one drawn as a value
+    const draft = chartDraftOf(over, { written: writtenOf([]), today: '2026-02-01' });
+    const days = draft.days.get(draft.rows[0].id)!;
+    expect(days.get(5)).toMatchObject({ candidateIds: ['a-1-5'], askIds: [] });
+    expect(days.get(6)).toMatchObject({ candidateIds: [], askIds: ['a-1-6'] });
   });
 
   it('maps a choice and an unknown day', () => {
@@ -129,12 +148,15 @@ describe('the correction export', () => {
     });
   });
 
-  it('counts a confirm of a "?" box (`ask`) as nothing decided, a skip of it as dropped', async () => {
+  it('counts a "?" box answered like any box; a confirm of one with no reading as nothing decided', async () => {
     const run = { view: draftWithAsk(), document: { bytes: BYTES } };
-    const confirmed = await correctionExport(run, [{ candidateId: 'a-1-5', action: 'confirm' }]);
-    expect(confirmed.boxes.find((b) => b.column === 5)).toEqual({ page: 1, row: 1, column: 5, read: '10KL', kept: null, outcome: 'undecided' });
-    const skipped = await correctionExport(run, [{ candidateId: 'a-1-5', action: 'skip' }]);
-    expect(skipped.boxes.find((b) => b.column === 5)).toEqual({ page: 1, row: 1, column: 5, read: '10KL', kept: null, outcome: 'dropped' });
+    const out = await correctionExport(run, [{ candidateId: 'a-1-5', action: 'confirm' }, { candidateId: 'a-1-6', action: 'confirm' }]);
+    expect(out.boxes.filter((b) => b.column >= 5)).toEqual([
+      { page: 1, row: 1, column: 5, read: '10KL', kept: '10KL', outcome: 'as-proposed' },
+      { page: 1, row: 1, column: 6, read: null, kept: null, outcome: 'undecided' }
+    ]);
+    const corrected = await correctionExport(run, [{ candidateId: 'a-1-5', action: 'correct', correction: mucus('10C') }, { candidateId: 'a-1-6', action: 'skip' }]);
+    expect(corrected.boxes.filter((b) => b.column >= 5).map((b) => [b.kept, b.outcome])).toEqual([['10C', 'corrected'], [null, 'dropped']]);
   });
 
   it('holds no date, no printed text and no free text, whatever the decisions carry', async () => {

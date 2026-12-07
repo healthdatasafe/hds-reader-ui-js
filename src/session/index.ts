@@ -9,7 +9,7 @@ export { RECORDING_FORMAT, createRecording, isRecording, recordingFetch, pathPat
 export type { Recording, RecordingEntry, RecordedDocument } from './recording';
 export { replayFetch, ReplayMismatchError } from './replay';
 export type { ReplayFetch } from './replay';
-export { createDecisionStore, withDecisions, writtenOf, isConfirmable, isConfirmableStatus, isUndecided, STATUS_ASK } from './decisions';
+export { createDecisionStore, withDecisions, writtenOf, isConfirmable, isConfirmableStatus, isAnswerableAsk, mayBeConfirmed, isUndecided, STATUS_ASK } from './decisions';
 export type { DecisionStore, ValueDecision } from './decisions';
 export { sessionActions, toAnswerIn, reasonOf } from './sessionActions';
 export type { SessionActionsOptions } from './sessionActions';

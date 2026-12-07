@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useReaderUi, useReaderUiText } from '../config';
 import { usePictureShown, type PictureFocus } from './Workspace';
-import { TONE_RGB } from './tones';
+import { ReasonBadge, TONE_RGB } from './tones';
 import { useDragPan } from './dragPan';
 
 /** The picture zone: the one picture of the task at hand, framed on its box, every box clickable; else the host's photo. */
@@ -40,7 +40,7 @@ function MarkedPicture ({ focus }: { focus: PictureFocus }) {
   return (
     <div className='flex min-h-0 flex-1 flex-col'>
       <div className='mb-2 flex flex-wrap items-center gap-2' role='toolbar' aria-label={t('workspace.viewer.tools')}>
-        <span className='grow text-sm font-medium'>{focus.label}</span>
+        <span className='grow text-sm font-medium'>{focus.label}{focus.reason != null && <ReasonBadge reason={focus.reason} className='ml-2' />}</span>
         <label className='flex items-center gap-1 text-xs text-reader-text-muted'>
           {t('workspace.intensity')}
           <input type='range' min={0} max={100} step={5} value={intensity} onChange={(e) => setIntensity(Number(e.target.value))} className='w-20' />
@@ -56,7 +56,7 @@ function MarkedPicture ({ focus }: { focus: PictureFocus }) {
             const sel = focus.selectedKey === b.key;
             const rgb = sel ? TONE_RGB.selected : b.tone != null ? TONE_RGB[b.tone] : null;
             const toneText = sel ? t('workspace.tones.selected') : b.tone != null ? t(`workspace.tones.${b.tone}`) : null;
-            const label = toneText == null ? b.label : `${b.label} · ${toneText}`;
+            const label = [b.label, toneText, b.note].filter((x) => x != null && x !== '').join(' · ');
             return (
               <button
                 key={b.key}

@@ -1,6 +1,7 @@
-import type { DraftView, ProposedValueView, ReaderAnswerIn, ReaderEnvelope, ReaderSessionClient } from 'hds-lib';
+import { cmcConversation } from 'hds-lib';
+import type { DocumentConversation, DraftView, ProposedValueView, ReaderAnswerIn, ReaderEnvelope, ReaderSessionClient } from 'hds-lib';
 import type { ConversationActions, ConversationOutcome, QuestionAnswer } from 'hds-forms-js/conversation';
-import { isConfirmable, type DecisionStore } from './decisions';
+import { isAnswerableAsk, isConfirmable, type DecisionStore } from './decisions';
 
 export interface SessionActionsOptions {
   session: ReaderSessionClient;
@@ -38,20 +39,30 @@ export function toAnswerIn (questionId: string, a: QuestionAnswer): ReaderAnswer
  * `correct` and `dismiss` go to the local decision store, since the session API has no verb for values. A note typed with
  * an action is not kept (the session API takes none, and an export holds no free text). No document verbs.
  *
- * As hds-lib `acceptProposedValues`, value by value: only a value of a confirmable status (`clear`, `check`) is confirmed
- * or corrected; any other (`unmapped`, `ask`, a status not known, R8) or a candidate not in `proposedValues` is refused
- * (`refused`, reason `status` or `unknown-candidate`), recorded nowhere, and stays hers to decide.
+ * As hds-lib `acceptProposedValues`, value by value: a value of a confirmable status (`clear`, `check`) is confirmed or
+ * corrected; 0.16.0: so is a "?" box (`ask`, D110) with a reading, when the call names the asks of that one box and nothing
+ * else. Anything else is refused (`refused`), recorded nowhere, and stays hers to decide: `status` (`unmapped`, a status
+ * not known, R8), `ask-not-alone` (an ask in a batch with another box or value), `no-proposal` (an ask with no reading),
+ * `unknown-candidate` (not in `proposedValues`).
  */
 export function sessionActions (o: SessionActionsOptions): ConversationActions {
   const ok: ConversationOutcome = { ok: true };
   const split = (candidateIds: readonly string[]): { taken: string[]; refused: Array<{ candidateId: string; reason: string }> } => {
-    const by = new Map(o.proposedValues().map((pv) => [pv.candidateId, pv]));
+    const proposedValues = o.proposedValues();
+    const by = new Map(proposedValues.map((pv) => [pv.candidateId, pv]));
+    // 0.16.0 (4.77.0): an `ask` is answered with the asks of its own box only; mixed with anything else the asks are refused
+    const asks = candidateIds.filter((id) => cmcConversation.isAsk(by.get(id)?.item.content));
+    const asksAlone = asks.length === 0 || cmcConversation.askCoverRefusal({ proposedValues } as unknown as DocumentConversation, candidateIds) !== 'ask-not-alone';
     const taken: string[] = [];
     const refused: Array<{ candidateId: string; reason: string }> = [];
     for (const candidateId of candidateIds) {
       const pv = by.get(candidateId);
       if (pv == null) refused.push({ candidateId, reason: 'unknown-candidate' });
-      else if (!isConfirmable(pv)) refused.push({ candidateId, reason: 'status' });
+      else if (asks.includes(candidateId)) {
+        if (!asksAlone) refused.push({ candidateId, reason: 'ask-not-alone' });
+        else if (!isAnswerableAsk(pv)) refused.push({ candidateId, reason: 'no-proposal' });
+        else taken.push(candidateId);
+      } else if (!isConfirmable(pv)) refused.push({ candidateId, reason: 'status' });
       else taken.push(candidateId);
     }
     return { taken, refused };

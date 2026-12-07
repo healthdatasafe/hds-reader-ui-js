@@ -4,7 +4,8 @@ import { settings } from 'hds-lib';
 import type { ChartDayRef, ChartSelection, ConversationChartDraft } from 'hds-forms-js/conversation';
 import { Workspace } from '../../src/curation/Workspace';
 import { Picture } from '../../src/curation/Picture';
-import { PictureSync, pictureBoxesOf, toneOf, type PictureSyncConversation, type PictureSyncProps } from '../../src/curation/PictureSync';
+import { ToneMark } from '../../src/curation/tones';
+import { PictureSync, pictureBoxesOf, reasonOf, toneOf, type PictureSyncConversation, type PictureSyncProps } from '../../src/curation/PictureSync';
 import { ReaderUiProvider } from '../../src/config';
 import { render, click, byLabel } from '../render';
 
@@ -16,7 +17,7 @@ beforeEach(() => {
 afterEach(() => { window.matchMedia = realMatchMedia; settings.setPreferredLocales(['en']); });
 
 type Box = [number, number, number, number];
-const ref = (candidateIds: string[], notReadIds: string[], page: number, bbox: Box | null): ChartDayRef => ({ candidateIds, notReadIds, anchor: { page, ...(bbox == null ? {} : { bbox }) }, attachmentId: null });
+const ref = (candidateIds: string[], notReadIds: string[], page: number, bbox: Box | null, askIds: string[] = []): ChartDayRef => ({ candidateIds, notReadIds, askIds, anchor: { page, ...(bbox == null ? {} : { bbox }) }, attachmentId: null });
 const pv = (candidateId: string, state: string, status?: string): any => ({ candidateId, state, item: { id: `i-${candidateId}`, content: status == null ? {} : { status } }, answer: null, writtenEventId: null, replacedBy: null });
 
 // row 1 (page 1, dated): day 1 read clearly, day 2 unclear, day 3 confirmed, day 4 nothing read, day 5 a part not read,
@@ -56,12 +57,48 @@ describe('toneOf', () => {
     expect(toneOf(day('r2', 1), false, conversation)).toBe('problem');
   });
 
-  it('a value not confirmable still open (an `ask`, a status not known) is a problem, never a value to check', () => {
-    const conv = { proposedValues: [pv('a1', 'open', 'ask'), pv('x1', 'open', 'from-the-future'), pv('c1', 'open', 'clear'), pv('a2', 'skipped', 'ask')], questions: [] } as any;
-    expect(toneOf(ref(['a1'], [], 1, null), true, conv)).toBe('problem');
+  it('a "?" box asked (`askIds`) or a value not confirmable still open is a problem, never a value to check', () => {
+    const conv = { proposedValues: [pv('a1', 'open', 'ask'), pv('x1', 'open', 'from-the-future'), pv('c1', 'open', 'clear'), pv('a2', 'skipped', 'ask'), pv('a3', 'confirmed', 'ask')], questions: [] } as any;
+    expect(toneOf(ref([], [], 1, null, ['a1']), true, conv)).toBe('problem');
     expect(toneOf(ref(['c1', 'x1'], [], 1, null), true, conv)).toBe('problem');
-    // answered (`Not sure`): nothing open
-    expect(toneOf(ref(['a2'], [], 1, null), true, conv)).toBe('done');
+    // answered: `Not sure`, nothing open; `Yes, as read`, drawn as a value done
+    expect(toneOf(ref([], [], 1, null, ['a2']), true, conv)).toBe('done');
+    expect(toneOf(ref(['a3'], [], 1, null), true, conv)).toBe('done');
+    // a ref a host built without `askIds`
+    expect(toneOf({ candidateIds: ['c1'], notReadIds: [], anchor: null, attachmentId: null } as any, true, conv)).toBe('sure');
+  });
+});
+
+describe('reasonOf', () => {
+  it('says `marked-unsure` while a "?" box of it is open, nothing once answered or for a reason not known', () => {
+    const ask = (id: string, state: string, reason: string): any => ({ ...pv(id, state, 'ask'), item: { id: `i-${id}`, content: { status: 'ask', reason } } });
+    const conv = { proposedValues: [ask('a1', 'open', 'marked-unsure'), ask('a2', 'skipped', 'marked-unsure'), ask('a3', 'open', 'from-the-future'), pv('c1', 'open', 'check')], questions: [] } as any;
+    expect(reasonOf(ref([], [], 1, null, ['a1']), conv)).toBe('marked-unsure');
+    expect(reasonOf(ref([], [], 1, null, ['a2']), conv)).toBeNull();
+    expect(reasonOf(ref([], [], 1, null, ['a3']), conv)).toBeNull();
+    expect(reasonOf(ref(['c1'], [], 1, null), conv)).toBeNull();
+  });
+
+  it('is on the picture\'s box (its words after its tone) and beside the name of the box in hand', () => {
+    const conv = { proposedValues: [{ ...pv('a1', 'open', 'ask'), item: { id: 'i-a1', content: { status: 'ask', reason: 'marked-unsure' } } }], questions: [] } as any;
+    const askDraft: ConversationChartDraft = {
+      rows: [{ id: 'r1', startDate: '2026-01-01', ref: { row: 1, questionId: 'q1', anchor: null }, days: [] }],
+      days: new Map([['r1', new Map([[7, ref([], [], 1, [70, 10, 5, 5], ['a1'])]])]])
+    } as any;
+    expect(pictureBoxesOf(askDraft, conv, { label, note: (r) => `<${r}>` }).map((b) => [b.key, b.tone, b.reason, b.note])).toEqual([['r1:7', 'problem', 'marked-unsure', '<marked-unsure>']]);
+    const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<PictureSync url='data:image/png;base64,AAAA' draft={askDraft} conversation={conv} selected={{ cycleId: 'r1', day: 7 }} label='chart.png' onPick={() => {}} />} document={null} />);
+    expect([...view.container.querySelectorAll('button[title]')].map((b) => b.getAttribute('title'))).toContain('Row 1, day 7 · Selected · Marked "?"');
+    expect(view.container.querySelector('[data-reason="marked-unsure"]')?.textContent).toBe('Marked "?"');
+    view.unmount();
+  });
+
+  it('ToneMark says the reason in a cell: "?" under the mark, its words for a screen reader and on hover', () => {
+    const view = render(<><ToneMark tone='problem' reason='marked-unsure' /><ToneMark tone='check' /></>);
+    const marked = view.container.querySelector('[data-reason="marked-unsure"]')!;
+    expect(marked.getAttribute('title')).toBe('To settle · Marked "?"');
+    expect(marked.textContent).toBe('To settle · Marked "?"?');
+    expect(view.container.querySelectorAll('[data-reason]')).toHaveLength(1);
+    view.unmount();
   });
 });
 

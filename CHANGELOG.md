@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0] - 2026-12-07
+- Added: a "?" box (D110, data-model 4.77.0, status `ask`, reason `marked-unsure`) is answered and shown. `sessionActions` takes a `confirm` or `correct` of it, as hds-lib's `acceptProposedValues`, only when it names the asks of that one box and nothing else (hds-forms-js `AskCard`: "Yes, as read", "Correct it"); mixed with anything else they are refused `ask-not-alone`, one with no reading `no-proposal`. `withDecisions` and `correctionExport` count such an answer like any other.
+- Added: `reasonOf(ref, conversation)`, why a box is to settle: `marked-unsure` while a "?" box of it is open. The picture says it after the box's tone and beside the name of the box in hand (`ReasonBadge`, new); `ToneMark` takes `reason` and shows a "?" under its mark, its words for a screen reader and on hover. New text `reason.marked-unsure` (en, fr, pt-BR, as hds-forms-js words it). `PictureBox.note`, `PictureFocus.reason`, `PictureSyncBox.reason`; `pictureBoxesOf` option `note`.
+- Changed: `toneOf` reads hds-forms-js 0.87.0's `askIds`: a box asked is **to settle**. A ref with no `askIds` (built by a host) is still read.
+- Added: `isAnswerableAsk`, `mayBeConfirmed`, `BOX_REASONS`, `BoxReason`.
+- Changed: peer dependencies `hds-forms-js` ≥ 0.87.0 and `hds-lib` ≥ 2.121.0.
+
 ## [0.15.0] - 2026-12-07
 - Fixed: a value whose `status` is not confirmable could be confirmed or corrected by the operator. A row or day confirm (hds-forms-js before 0.87.0 draws a "?" box, D110 `ask`, as a value read) confirmed it, `withDecisions` showed it confirmed, `correctionExport` counted it `as-proposed`, and `toneOf` showed it as a value to check. Now, as hds-lib's `proposalRefusal`, only `clear` and `check` are confirmable: `sessionActions` refuses any other (`refused`, reason `status`; an unknown candidate `unknown-candidate`) and records nothing for it, `withDecisions` and `correctionExport` ignore a `confirm` or `correct` of one, `toneOf` shows the box **to settle**, and a run's journal leaves the refused values out. `skip` stays open to every value. Needed before hds-reader-engine v0.71.0 (plan 128 round 15).
 - Changed (API): `sessionActions` takes `proposedValues: () => ProposedValueView[]`, the run's values at the time of an action. `useReaderRun` passes them.

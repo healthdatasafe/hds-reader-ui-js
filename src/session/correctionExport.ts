@@ -1,7 +1,7 @@
 import type { DraftView } from 'hds-lib';
 import { notationOf } from '../creighton/notation';
 import { isRecording, sha256Hex, type Recording } from './recording';
-import { isConfirmableStatus, type ValueDecision } from './decisions';
+import { isConfirmableStatus, STATUS_ASK, type ValueDecision } from './decisions';
 
 /** What became of a box: every part kept as read, one corrected, all set aside, or not decided yet. */
 export type BoxOutcome = 'as-proposed' | 'corrected' | 'dropped' | 'undecided';
@@ -90,9 +90,10 @@ export async function correctionExport (source: Recording | RunForExport, decisi
   const all = new Map(decisions.map((d) => [d.candidateId, d]));
   const values =(view?.values ?? []).filter((v) => v?.grid != null && Number.isInteger(v.grid.row) && Number.isInteger(v.grid.column) && !NOT_DRAWN.has(v.state));
   const replaced = new Set(values.map((v) => v.replaces).filter((x): x is string => typeof x === 'string'));
-  // a `confirm` or `correct` of a value not confirmable (`ask`, `unmapped`, R8) decided nothing: the box stays undecided
-  const statusOf = new Map(values.map((v) => [v.candidateId, v.status]));
-  const by = new Map([...all].filter(([id, d]) => (d.action !== 'confirm' && d.action !== 'correct') || isConfirmableStatus(statusOf.get(id))));
+  // a `confirm` or `correct` of a value not confirmable (`unmapped`, an `ask` with no reading, R8) decided nothing: the box
+  // stays undecided; a "?" box with a reading (0.16.0) is answered like any other
+  const answerable = new Set(values.filter((v) => isConfirmableStatus(v.status) || (v.status === STATUS_ASK && v.proposal != null)).map((v) => v.candidateId));
+  const by = new Map([...all].filter(([id, d]) => (d.action !== 'confirm' && d.action !== 'correct') || answerable.has(id)));
   const boxes = new Map<string, { page: number; row: number; column: number; parts: Array<Record<string, any>> }>();
   for (const v of values) {
     if (replaced.has(v.candidateId)) continue;

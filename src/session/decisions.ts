@@ -14,17 +14,28 @@ export function isConfirmable (pv: ProposedValueView | null | undefined): boolea
   return pv != null && isConfirmableStatus(pv.item.content?.status);
 }
 
-/** data-model 4.77.0 (D110): a box the document marks unsure (a "?"), asked of her, never proposed. */
-export const STATUS_ASK = 'ask';
+/** data-model 4.77.0 (D110): a box the document marks unsure (a "?"), asked of her, never proposed (hds-lib `STATUS_ASK`). */
+export const STATUS_ASK = cmcConversation.STATUS_ASK;
+
+/** 0.16.0: an `ask` with a reading: confirmed or corrected on its own, with the asks of its box only (hds-lib `askCoverRefusal`). */
+export function isAnswerableAsk (pv: ProposedValueView | null | undefined): boolean {
+  return pv != null && cmcConversation.isAsk(pv.item.content) && pv.item.content.proposal != null;
+}
+
+/**
+ * 0.16.0: whether a `confirm` or `correct` of a value may stand: a confirmable status, or an `ask` with a reading (that it
+ * covered the asks of one box only is checked when it is taken, `sessionActions`).
+ */
+export function mayBeConfirmed (pv: ProposedValueView | null | undefined): boolean {
+  return isConfirmable(pv) || isAnswerableAsk(pv);
+}
 
 /**
  * A value still hers to decide: open, and either confirmable or an `ask` with a reading to confirm (D110: it waits for her
  * answer like a `check`; one with no reading does not hold up the work, like a box not read).
  */
 export function isUndecided (pv: ProposedValueView): boolean {
-  if (pv.state !== 'open') return false;
-  const c = pv.item.content;
-  return isConfirmableStatus(c?.status) || (c?.status === STATUS_ASK && c.proposal != null);
+  return pv.state === 'open' && mayBeConfirmed(pv);
 }
 
 /**
@@ -92,7 +103,7 @@ export const LOCAL_WRITTEN = 'local:';
 /**
  * The conversation with the decisions laid over its open values' states: confirmed, corrected (`writtenEventId`
  * `local:<candidateId>`, drawn through `writtenOf`), skipped, requested, duplicate. Values not open are left as they are,
- * and so is a value not confirmable (`isConfirmable`) a `confirm` or `correct` was recorded for: it stays open.
+ * and so is a value a `confirm` or `correct` cannot stand for (`mayBeConfirmed`): it stays open.
  */
 export function withDecisions<C extends DocumentConversation> (conv: C, decisions: readonly ValueDecision[]): C {
   if (decisions.length === 0) return conv;
@@ -102,7 +113,7 @@ export function withDecisions<C extends DocumentConversation> (conv: C, decision
     proposedValues: conv.proposedValues.map((pv) => {
       const d = by.get(pv.candidateId);
       if (d == null || pv.state !== 'open') return pv;
-      if ((d.action === 'confirm' || d.action === 'correct') && !isConfirmable(pv)) return pv;
+      if ((d.action === 'confirm' || d.action === 'correct') && !mayBeConfirmed(pv)) return pv;
       return { ...pv, state: STATE_OF[d.action], ...(d.action === 'correct' && d.correction != null ? { writtenEventId: LOCAL_WRITTEN + pv.candidateId } : {}) };
     })
   };

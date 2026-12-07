@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, u
 import { createPortal } from 'react-dom';
 import { useReaderUi, useReaderUiText } from '../config';
 import { sharedContext } from '../sharedContext';
-import type { Tone } from './tones';
+import type { BoxReason, Tone } from './tones';
 
 /**
  * A chart-checking page as one screen: three zones, the picture, the work panel and the digital chart, each scrolling on
@@ -52,12 +52,29 @@ function savedLayout (key: string): Layout {
 }
 
 /** A box of the document the picture can be clicked on: `bbox` is `[x, y, width, height]` in percent of the picture. */
-export interface PictureBox { key: string; bbox: [number, number, number, number]; label: string; tone?: Tone | null }
+export interface PictureBox {
+  key: string;
+  bbox: [number, number, number, number];
+  label: string;
+  tone?: Tone | null;
+  /** 0.16.0: why it is to settle, in words (`reason.*`), said after its tone */
+  note?: string | null;
+}
 /**
  * What the picture zone shows for the task at hand: one picture (`url`), framed on `anchor` when it has a box; its boxes
  * clickable (`onPick`), `selectedKey` the one in hand. `id` names the state: a new one replaces the old.
  */
-export interface PictureFocus { id: string; url: string; anchor: { page: number; bbox?: [number, number, number, number] } | null; label: string; boxes?: PictureBox[]; selectedKey?: string | null; onPick?: (key: string) => void }
+export interface PictureFocus {
+  id: string;
+  url: string;
+  anchor: { page: number; bbox?: [number, number, number, number] } | null;
+  label: string;
+  /** 0.16.0: a badge after the label (the box in hand's reason, `ReasonBadge`) */
+  reason?: BoxReason | null;
+  boxes?: PictureBox[];
+  selectedKey?: string | null;
+  onPick?: (key: string) => void;
+}
 interface Ctx { targets: Record<Zone, HTMLElement | null>; widths: Record<Zone, number>; picture: PictureFocus | null; setPicture: (f: PictureFocus | null) => void }
 const WorkspaceContext = sharedContext<Ctx | null>('WorkspaceContext', null);
 

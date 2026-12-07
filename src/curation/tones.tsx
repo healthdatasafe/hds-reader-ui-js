@@ -8,12 +8,40 @@ export type Tone = 'done' | 'sure' | 'check' | 'problem';
 export const TONE_RGB: Record<Tone | 'selected', string> = { done: '22 163 74', sure: '37 99 235', check: '234 179 8', problem: '234 88 12', selected: '220 38 38' };
 export const TONES = ['done', 'sure', 'check', 'problem', 'selected'] as const;
 
-/** The small mark in a day's cell of the digital chart. */
-export function ToneMark ({ tone }: { tone: Tone | 'selected' }) {
+/** The reasons a box can be shown with (`reasonOf`): `marked-unsure`, the chart marks it unsure (D110). */
+export const BOX_REASONS = ['marked-unsure'] as const;
+export type BoxReason = typeof BOX_REASONS[number];
+/** What a reason's mark shows in a cell, where a word does not fit. */
+const REASON_GLYPH: Record<BoxReason, string> = { 'marked-unsure': '?' };
+
+/**
+ * The small mark in a day's cell of the digital chart. 0.16.0: with `reason` (`reasonOf`), the reason too: its glyph under
+ * the mark ("?" for `marked-unsure`), its words for a screen reader and on hover.
+ */
+export function ToneMark ({ tone, reason = null }: { tone: Tone | 'selected'; reason?: BoxReason | null }) {
+  const t = useReaderUiText();
+  const toneText = t(`workspace.tones.${tone}`);
+  const reasonText = reason != null ? t(`reason.${reason}`) : null;
+  const bar = (
+    <span className='hds-reader-ui-tone em-tone mt-0.5 block h-1.5 w-full rounded-full' style={{ background: `rgb(${TONE_RGB[tone]})` }} data-tone={tone}>
+      <span className='sr-only'>{reasonText == null ? toneText : `${toneText} · ${reasonText}`}</span>
+    </span>
+  );
+  if (reason == null) return bar;
+  return (
+    <span className='block' title={`${toneText} · ${reasonText}`} data-reason={reason}>
+      {bar}
+      <span aria-hidden='true' className='block text-center text-[10px] font-bold leading-none' style={{ color: `rgb(${TONE_RGB[tone]})` }}>{REASON_GLYPH[reason]}</span>
+    </span>
+  );
+}
+
+/** 0.16.0: a reason as a badge in words (`reason.*`), beside a box's name or in its panel. */
+export function ReasonBadge ({ reason, className = '' }: { reason: BoxReason; className?: string }) {
   const t = useReaderUiText();
   return (
-    <span className='hds-reader-ui-tone em-tone mt-0.5 block h-1.5 w-full rounded-full' style={{ background: `rgb(${TONE_RGB[tone]})` }} data-tone={tone}>
-      <span className='sr-only'>{t(`workspace.tones.${tone}`)}</span>
+    <span className={`hds-reader-ui-reason rounded bg-amber-100 px-1 text-xs font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200 ${className}`.trim()} data-reason={reason}>
+      {t(`reason.${reason}`)}
     </span>
   );
 }

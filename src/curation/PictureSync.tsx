@@ -3,7 +3,7 @@ import type { DocumentConversation, ProposedValueView } from 'hds-lib';
 import type { ChartAnchor, ChartDayRef, ChartRowRef, ChartSelection, ConversationChartDraft } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 import { usePictureFocus, type PictureBox } from './Workspace';
-import type { Tone } from './tones';
+import { BOX_REASONS, type BoxReason, type Tone } from './tones';
 import { isConfirmable } from '../session/decisions';
 
 /** What the tones read of a conversation: its proposed values (an HDS conversation, or a Reader session's as hds-lib shapes it). */
@@ -24,30 +24,48 @@ function proposedOf (conv: ToneConversation): Map<string, ProposedValueView> {
 
 /**
  * A box's state (hds-forms-js `ChartDayRef` of `chartDraftOf`): a problem to settle (its row not dated, a part of it not
- * read still open, or an open value not confirmable: an `ask`, a status not known), a value to check (an open value not
- * read clearly), one read with confidence (open values, all clear), done (nothing open). Null for a box with nothing read.
+ * read or a "?" box asked still open, `askIds`, or an open value not confirmable, a status not known), a value to check (an
+ * open value not read clearly), one read with confidence (open values, all clear), done (nothing open). Null for a box with
+ * nothing read. Why a box is to settle: `reasonOf`.
  */
 export function toneOf (ref: ChartDayRef, dated: boolean, conversation: ToneConversation): Tone | null {
-  if (ref.candidateIds.length + ref.notReadIds.length === 0) return null;
+  // a ref a host built itself may have no `askIds` (hds-forms-js before 0.87.0)
+  const askIds = ref.askIds ?? [];
+  if (ref.candidateIds.length + ref.notReadIds.length + askIds.length === 0) return null;
   const pvs = proposedOf(conversation);
-  if (!dated || ref.notReadIds.some((id) => pvs.get(id)?.state === 'open')) return 'problem';
+  if (!dated || [...ref.notReadIds, ...askIds].some((id) => pvs.get(id)?.state === 'open')) return 'problem';
   const open = ref.candidateIds.map((id) => pvs.get(id)).filter((pv) => pv?.state === 'open');
   if (open.some((pv) => !isConfirmable(pv))) return 'problem';
   if (open.some((pv) => (pv?.item.content as { status?: string } | undefined)?.status !== 'clear')) return 'check';
   return open.length > 0 ? 'sure' : 'done';
 }
 
-/** A box of the picture with the day of the chart it is, and the page it is on. */
-export interface PictureSyncBox extends PictureBox { selection: ChartSelection; page: number }
+/**
+ * 0.16.0: why a box is to settle, when the contact said so: `marked-unsure` while a "?" box (D110 `ask`) of it is open
+ * (the chart itself marks it unsure). Null otherwise, and for a reason this version does not know (R8).
+ */
+export function reasonOf (ref: ChartDayRef, conversation: ToneConversation): BoxReason | null {
+  const pvs = proposedOf(conversation);
+  for (const id of ref.askIds ?? []) {
+    const pv = pvs.get(id);
+    const reason = pv?.state === 'open' ? (pv.item.content as { reason?: unknown }).reason : null;
+    if ((BOX_REASONS as readonly unknown[]).includes(reason)) return reason as BoxReason;
+  }
+  return null;
+}
+
+/** A box of the picture with the day of the chart it is, the page it is on, and why it is to settle (0.16.0, `reasonOf`). */
+export interface PictureSyncBox extends PictureBox { selection: ChartSelection; page: number; reason: BoxReason | null }
 
 const keyOf = (s: ChartSelection): string => `${s.cycleId}:${s.day}`;
 const pageOf = (a: { page?: number } | null | undefined): number => a?.page ?? 1;
 
 /**
- * The picture's boxes from a chart draft (hds-forms-js `chartDraftOf`): one per day with an anchored box, toned. `page`:
- * only the anchors on that page; null or left out, every page's.
+ * The picture's boxes from a chart draft (hds-forms-js `chartDraftOf`): one per day with an anchored box, toned, with its
+ * reason (`reasonOf`; `note`, its words, from `opts.note`). `page`: only the anchors on that page; null or left out, every
+ * page's.
  */
-export function pictureBoxesOf (draft: ConversationChartDraft, conversation: ToneConversation, opts: { label: (row: number, day: number) => string; page?: number | null }): PictureSyncBox[] {
+export function pictureBoxesOf (draft: ConversationChartDraft, conversation: ToneConversation, opts: { label: (row: number, day: number) => string; page?: number | null; note?: (reason: BoxReason) => string }): PictureSyncBox[] {
   const out: PictureSyncBox[] = [];
   for (const [cycleId, byDay] of draft.days) {
     const row = draft.rows.find((r) => r.id === cycleId);
@@ -58,7 +76,8 @@ export function pictureBoxesOf (draft: ConversationChartDraft, conversation: Ton
       const page = pageOf(ref.anchor);
       if (opts.page != null && page !== opts.page) continue;
       const selection = { cycleId, day };
-      out.push({ key: keyOf(selection), bbox, tone: toneOf(ref, row?.startDate != null, conversation), label: opts.label(rowNumber, day), selection, page });
+      const reason = reasonOf(ref, conversation);
+      out.push({ key: keyOf(selection), bbox, tone: toneOf(ref, row?.startDate != null, conversation), label: opts.label(rowNumber, day), note: reason != null ? opts.note?.(reason) ?? null : null, reason, selection, page });
     }
   }
   return out;
@@ -92,7 +111,8 @@ export interface PictureSyncProps {
 export function usePictureSync ({ url, draft, conversation, selected, focusedRow = null, label, onPick, page = null, boxLabel }: PictureSyncProps): void {
   const t = useReaderUiText();
   const labelOf = useCallback((row: number, day: number) => boxLabel?.(row, day) ?? t('workspace.box', { row, day }), [boxLabel, t]);
-  const boxes = useMemo(() => (draft == null || conversation == null ? [] : pictureBoxesOf(draft, conversation, { label: labelOf, page })), [draft, conversation, labelOf, page]);
+  const noteOf = useCallback((reason: BoxReason) => t(`reason.${reason}`), [t]);
+  const boxes = useMemo(() => (draft == null || conversation == null ? [] : pictureBoxesOf(draft, conversation, { label: labelOf, page, note: noteOf })), [draft, conversation, labelOf, page, noteOf]);
   const selectedKey = selected == null ? null : keyOf(selected);
   const box = boxes.find((b) => b.key === selectedKey) ?? null;
   const rowAnchor = focusedRow == null || box != null ? null : rowAnchorOf(draft, conversation, focusedRow);
@@ -108,7 +128,7 @@ export function usePictureSync ({ url, draft, conversation, selected, focusedRow
   }, []);
   usePictureFocus(url == null || (boxes.length === 0 && anchor == null)
     ? null
-    : { id: 'picture-sync', url, anchor, label: box?.label ?? label, boxes, selectedKey, onPick: pick });
+    : { id: 'picture-sync', url, anchor, label: box?.label ?? label, reason: box?.reason ?? null, boxes, selectedKey, onPick: pick });
 }
 
 /** `usePictureSync` as a component: draws nothing. */
