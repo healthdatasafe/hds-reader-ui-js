@@ -1,6 +1,6 @@
-import type { DraftView, ReaderAnswerIn, ReaderEnvelope, ReaderSessionClient } from 'hds-lib';
+import type { DraftView, ProposedValueView, ReaderAnswerIn, ReaderEnvelope, ReaderSessionClient } from 'hds-lib';
 import type { ConversationActions, ConversationOutcome, QuestionAnswer } from 'hds-forms-js/conversation';
-import type { DecisionStore } from './decisions';
+import { isConfirmable, type DecisionStore } from './decisions';
 
 export interface SessionActionsOptions {
   session: ReaderSessionClient;
@@ -8,6 +8,11 @@ export interface SessionActionsOptions {
   documentId: string;
   /** Where `confirm`, `correct` and `dismiss` go. */
   store: DecisionStore;
+  /**
+   * 0.15.0: the run's proposed values now (read at each `confirm` and `correct`), to refuse a value not confirmable: its
+   * status not `clear` or `check` (hds-lib `proposalRefusal`'s `status`), or a candidate not among them.
+   */
+  proposedValues: () => readonly ProposedValueView[];
   /** Each envelope an answer brought back (the new draft), before the action resolves. */
   onEnvelope?: (envelope: ReaderEnvelope<DraftView>) => void;
   /** How the session's verbs are polled (replay: `pollMs: 0` is the client's). */
@@ -32,17 +37,36 @@ export function toAnswerIn (questionId: string, a: QuestionAnswer): ReaderAnswer
  * hds-forms-js `ConversationActions` over a Reader session: `answer` goes to the session API (`/answers`); `confirm`,
  * `correct` and `dismiss` go to the local decision store, since the session API has no verb for values. A note typed with
  * an action is not kept (the session API takes none, and an export holds no free text). No document verbs.
+ *
+ * As hds-lib `acceptProposedValues`, value by value: only a value of a confirmable status (`clear`, `check`) is confirmed
+ * or corrected; any other (`unmapped`, `ask`, a status not known, R8) or a candidate not in `proposedValues` is refused
+ * (`refused`, reason `status` or `unknown-candidate`), recorded nowhere, and stays hers to decide.
  */
 export function sessionActions (o: SessionActionsOptions): ConversationActions {
   const ok: ConversationOutcome = { ok: true };
+  const split = (candidateIds: readonly string[]): { taken: string[]; refused: Array<{ candidateId: string; reason: string }> } => {
+    const by = new Map(o.proposedValues().map((pv) => [pv.candidateId, pv]));
+    const taken: string[] = [];
+    const refused: Array<{ candidateId: string; reason: string }> = [];
+    for (const candidateId of candidateIds) {
+      const pv = by.get(candidateId);
+      if (pv == null) refused.push({ candidateId, reason: 'unknown-candidate' });
+      else if (!isConfirmable(pv)) refused.push({ candidateId, reason: 'status' });
+      else taken.push(candidateId);
+    }
+    return { taken, refused };
+  };
+  const outcome = (refused: Array<{ candidateId: string; reason: string }>): ConversationOutcome => refused.length > 0 ? { ok: true, refused } : ok;
   return {
     confirm: async (candidateIds) => {
-      o.store.decide(candidateIds.map((candidateId) => ({ candidateId, action: 'confirm' as const })));
-      return ok;
+      const { taken, refused } = split(candidateIds);
+      o.store.decide(taken.map((candidateId) => ({ candidateId, action: 'confirm' as const })));
+      return outcome(refused);
     },
     correct: async (candidateId, correction) => {
-      o.store.decide([{ candidateId, action: 'correct', correction }]);
-      return ok;
+      const { taken, refused } = split([candidateId]);
+      if (taken.length > 0) o.store.decide([{ candidateId, action: 'correct', correction }]);
+      return outcome(refused);
     },
     dismiss: async (candidateIds, action) => {
       o.store.decide(candidateIds.map((candidateId) => ({ candidateId, action })));

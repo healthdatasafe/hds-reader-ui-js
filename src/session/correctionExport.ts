@@ -1,7 +1,7 @@
 import type { DraftView } from 'hds-lib';
 import { notationOf } from '../creighton/notation';
 import { isRecording, sha256Hex, type Recording } from './recording';
-import type { ValueDecision } from './decisions';
+import { isConfirmableStatus, type ValueDecision } from './decisions';
 
 /** What became of a box: every part kept as read, one corrected, all set aside, or not decided yet. */
 export type BoxOutcome = 'as-proposed' | 'corrected' | 'dropped' | 'undecided';
@@ -87,9 +87,12 @@ export async function correctionExport (source: Recording | RunForExport, decisi
   }
   if (chartIdHash == null) throw new Error('correctionExport: no chart hash (no document recorded or given)');
 
-  const by = new Map(decisions.map((d) => [d.candidateId, d]));
-  const values = (view?.values ?? []).filter((v) => v?.grid != null && Number.isInteger(v.grid.row) && Number.isInteger(v.grid.column) && !NOT_DRAWN.has(v.state));
+  const all = new Map(decisions.map((d) => [d.candidateId, d]));
+  const values =(view?.values ?? []).filter((v) => v?.grid != null && Number.isInteger(v.grid.row) && Number.isInteger(v.grid.column) && !NOT_DRAWN.has(v.state));
   const replaced = new Set(values.map((v) => v.replaces).filter((x): x is string => typeof x === 'string'));
+  // a `confirm` or `correct` of a value not confirmable (`ask`, `unmapped`, R8) decided nothing: the box stays undecided
+  const statusOf = new Map(values.map((v) => [v.candidateId, v.status]));
+  const by = new Map([...all].filter(([id, d]) => (d.action !== 'confirm' && d.action !== 'correct') || isConfirmableStatus(statusOf.get(id))));
   const boxes = new Map<string, { page: number; row: number; column: number; parts: Array<Record<string, any>> }>();
   for (const v of values) {
     if (replaced.has(v.candidateId)) continue;

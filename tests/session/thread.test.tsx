@@ -38,6 +38,16 @@ describe('statusAlertOf', () => {
     expect(statusAlertOf({ log, conversation: { proposedValues: [valueOf('confirmed'), valueOf('open', 'unmapped')] } as any }, ABOUT)?.hds.status).toBe('done');
   });
 
+  it('a "?" box (D110 `ask`) with a reading waits for her; one with none does not, nor a status not known', () => {
+    const log = [entry(1, { step: 'open' }), entry(5, { phase: 'done', step: 'answer', status: 'read' })];
+    const ask = (state: string, proposal: boolean): any => ({ state, item: { content: { status: 'ask', reason: 'marked-unsure', ...(proposal ? { proposal: { itemKey: 'body-vulva-mucus-inspect' } } : {}) } } });
+    const statusOf = (proposedValues: any[]) => statusAlertOf({ log, conversation: { proposedValues } as any }, ABOUT)?.hds.status;
+    expect(statusOf([valueOf('confirmed'), ask('open', true)])).toBe('awaiting-answers');
+    expect(statusOf([valueOf('confirmed'), ask('skipped', true)])).toBe('done');
+    expect(statusOf([valueOf('confirmed'), ask('open', false)])).toBe('done');
+    expect(statusOf([valueOf('confirmed'), valueOf('open', 'from-the-future')])).toBe('done');
+  });
+
   it('is timed at the start of its streak, and leaves out a progress the schema refuses', () => {
     const log = [
       entry(1, { step: 'open' }), entry(2, { phase: 'done', step: 'open', status: 'opened' as any }), entry(3, { step: 'submit' }),

@@ -4,6 +4,7 @@ import type { ChartAnchor, ChartDayRef, ChartRowRef, ChartSelection, Conversatio
 import { useReaderUiText } from '../config';
 import { usePictureFocus, type PictureBox } from './Workspace';
 import type { Tone } from './tones';
+import { isConfirmable } from '../session/decisions';
 
 /** What the tones read of a conversation: its proposed values (an HDS conversation, or a Reader session's as hds-lib shapes it). */
 export type ToneConversation = Pick<DocumentConversation, 'proposedValues'>;
@@ -22,15 +23,16 @@ function proposedOf (conv: ToneConversation): Map<string, ProposedValueView> {
 }
 
 /**
- * A box's state (hds-forms-js `ChartDayRef` of `chartDraftOf`): a problem to settle (its row not dated, or a part of it not
- * read still open), a value to check (an open value not read clearly), one read with confidence (open values, all clear),
- * done (nothing open). Null for a box with nothing read.
+ * A box's state (hds-forms-js `ChartDayRef` of `chartDraftOf`): a problem to settle (its row not dated, a part of it not
+ * read still open, or an open value not confirmable: an `ask`, a status not known), a value to check (an open value not
+ * read clearly), one read with confidence (open values, all clear), done (nothing open). Null for a box with nothing read.
  */
 export function toneOf (ref: ChartDayRef, dated: boolean, conversation: ToneConversation): Tone | null {
   if (ref.candidateIds.length + ref.notReadIds.length === 0) return null;
   const pvs = proposedOf(conversation);
   if (!dated || ref.notReadIds.some((id) => pvs.get(id)?.state === 'open')) return 'problem';
   const open = ref.candidateIds.map((id) => pvs.get(id)).filter((pv) => pv?.state === 'open');
+  if (open.some((pv) => !isConfirmable(pv))) return 'problem';
   if (open.some((pv) => (pv?.item.content as { status?: string } | undefined)?.status !== 'clear')) return 'check';
   return open.length > 0 ? 'sure' : 'done';
 }

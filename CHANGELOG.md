@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0] - 2026-12-07
+- Fixed: a value whose `status` is not confirmable could be confirmed or corrected by the operator. A row or day confirm (hds-forms-js before 0.87.0 draws a "?" box, D110 `ask`, as a value read) confirmed it, `withDecisions` showed it confirmed, `correctionExport` counted it `as-proposed`, and `toneOf` showed it as a value to check. Now, as hds-lib's `proposalRefusal`, only `clear` and `check` are confirmable: `sessionActions` refuses any other (`refused`, reason `status`; an unknown candidate `unknown-candidate`) and records nothing for it, `withDecisions` and `correctionExport` ignore a `confirm` or `correct` of one, `toneOf` shows the box **to settle**, and a run's journal leaves the refused values out. `skip` stays open to every value. Needed before hds-reader-engine v0.71.0 (plan 128 round 15).
+- Changed (API): `sessionActions` takes `proposedValues: () => ProposedValueView[]`, the run's values at the time of an action. `useReaderRun` passes them.
+- Changed: a `correct` of a part not read is refused too (it was recorded, and exported as `corrected`); an entry for such a box is an entry of her own, as hds-lib has it.
+- Changed: a read document stays `awaiting-answers` (`statusAlertOf`) while a "?" box with a reading is open (D110: it waits for her answer like a value to check); one with no reading does not hold it up, like a box not read.
+- Added: `isConfirmable`, `isConfirmableStatus`, `isUndecided`, `STATUS_ASK` (`hds-reader-ui/session`).
+
 ## [0.14.1] - 2026-12-04
 - Fixed: `RowDays` said "Row 1, day of box 1:" for a row's first box; it says "Row 1 day:" (and "Row 1 day: …" once answered), as before 0.10.1. Another box keeps "Row 1, day of box 8:". Seen by Mater Fecunda.
 

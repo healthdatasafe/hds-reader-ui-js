@@ -1,4 +1,31 @@
-import type { DocumentConversation, ProposedValueState, ValueCorrection } from 'hds-lib';
+import { cmcConversation } from 'hds-lib';
+import type { DocumentConversation, ProposedValueState, ProposedValueView, ValueCorrection } from 'hds-lib';
+
+/**
+ * Whether a value's `status` is one the operator may confirm or correct (hds-lib `CONFIRMABLE_STATUSES`: `clear`,
+ * `check`). Any other, known (`unmapped`, `ask`…) or not (R8), is shown, not confirmable. Its state is not looked at.
+ */
+export function isConfirmableStatus (status: unknown): boolean {
+  return typeof status === 'string' && cmcConversation.CONFIRMABLE_STATUSES.includes(status);
+}
+
+/** A proposed value of a confirmable status (`isConfirmableStatus`); false for none. */
+export function isConfirmable (pv: ProposedValueView | null | undefined): boolean {
+  return pv != null && isConfirmableStatus(pv.item.content?.status);
+}
+
+/** data-model 4.77.0 (D110): a box the document marks unsure (a "?"), asked of her, never proposed. */
+export const STATUS_ASK = 'ask';
+
+/**
+ * A value still hers to decide: open, and either confirmable or an `ask` with a reading to confirm (D110: it waits for her
+ * answer like a `check`; one with no reading does not hold up the work, like a box not read).
+ */
+export function isUndecided (pv: ProposedValueView): boolean {
+  if (pv.state !== 'open') return false;
+  const c = pv.item.content;
+  return isConfirmableStatus(c?.status) || (c?.status === STATUS_ASK && c.proposal != null);
+}
 
 /**
  * What the operator decided for a proposed value. The session API answers questions only: a value has no server verb, so
@@ -64,7 +91,8 @@ export const LOCAL_WRITTEN = 'local:';
 
 /**
  * The conversation with the decisions laid over its open values' states: confirmed, corrected (`writtenEventId`
- * `local:<candidateId>`, drawn through `writtenOf`), skipped, requested, duplicate. Values not open are left as they are.
+ * `local:<candidateId>`, drawn through `writtenOf`), skipped, requested, duplicate. Values not open are left as they are,
+ * and so is a value not confirmable (`isConfirmable`) a `confirm` or `correct` was recorded for: it stays open.
  */
 export function withDecisions<C extends DocumentConversation> (conv: C, decisions: readonly ValueDecision[]): C {
   if (decisions.length === 0) return conv;
@@ -74,6 +102,7 @@ export function withDecisions<C extends DocumentConversation> (conv: C, decision
     proposedValues: conv.proposedValues.map((pv) => {
       const d = by.get(pv.candidateId);
       if (d == null || pv.state !== 'open') return pv;
+      if ((d.action === 'confirm' || d.action === 'correct') && !isConfirmable(pv)) return pv;
       return { ...pv, state: STATE_OF[d.action], ...(d.action === 'correct' && d.correction != null ? { writtenEventId: LOCAL_WRITTEN + pv.candidateId } : {}) };
     })
   };

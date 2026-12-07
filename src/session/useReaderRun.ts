@@ -364,6 +364,9 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
 
   const about = o.about ?? state.documentId ?? 'reader-document';
   const { conversation, draft } = useChartDraft(state.view, about, { store });
+  // the proposed values at the time of an action, for `sessionActions` to refuse a value not confirmable
+  const proposed = useRef(conversation?.proposedValues ?? []);
+  proposed.current = conversation?.proposedValues ?? [];
 
   /** An act taken through `actions`, added to the journal once it went through. */
   const record = useCallback((entry: RunJournalEntry) => {
@@ -373,12 +376,15 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
   const actions = useMemo<ConversationActions | null>(() => {
     const c = o.client;
     if (c == null || state.sessionId == null || state.documentId == null) return null;
-    const base = sessionActions({ session: c.session, sessionId: state.sessionId, documentId: state.documentId, store });
+    const base = sessionActions({ session: c.session, sessionId: state.sessionId, documentId: state.documentId, store, proposedValues: () => proposed.current });
     const clock = (): number => (opts.current.now ?? (() => Date.now() / 1000))();
     const decided = async (action: ValueDecision['action'], candidateIds: string[], act: () => Promise<ConversationOutcome>): Promise<ConversationOutcome> => {
       const at = clock();
       const outcome = await act();
-      if (outcome.ok && candidateIds.length > 0) record({ at, kind: 'values', action, candidateIds: [...candidateIds] });
+      // a value refused (not confirmable) was not decided: not in the journal
+      const refused = new Set(outcome.ok ? (outcome.refused ?? []).map((r) => r.candidateId) : []);
+      const taken = candidateIds.filter((id) => !refused.has(id));
+      if (outcome.ok && taken.length > 0) record({ at, kind: 'values', action, candidateIds: taken });
       return outcome;
     };
     return {

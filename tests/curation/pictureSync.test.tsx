@@ -22,7 +22,7 @@ const pv = (candidateId: string, state: string, status?: string): any => ({ cand
 // row 1 (page 1, dated): day 1 read clearly, day 2 unclear, day 3 confirmed, day 4 nothing read, day 5 a part not read,
 // day 6 no box; row 2 (page 2, not dated yet): day 1
 const conversation: PictureSyncConversation = {
-  proposedValues: [pv('c1', 'open', 'clear'), pv('c2', 'open', 'unclear'), pv('c3', 'confirmed'), pv('c5', 'open', 'clear'), pv('n5', 'open'), pv('c21', 'open', 'clear')],
+  proposedValues: [pv('c1', 'open', 'clear'), pv('c2', 'open', 'check'),pv('c3', 'confirmed'), pv('c5', 'open', 'clear'), pv('n5', 'open'), pv('c21', 'open', 'clear')],
   questions: [{ code: 'which-row-date', answerable: true, answer: null, state: 'open', item: { id: 'q2', content: { context: { anchor: { page: 2, bbox: [0, 50, 100, 5] } } } } } as any]
 };
 const draft: ConversationChartDraft = {
@@ -54,6 +54,14 @@ describe('toneOf', () => {
     expect(toneOf(day('r1', 5), true, conversation)).toBe('problem');
     // a row not dated yet: every box read is a problem to settle
     expect(toneOf(day('r2', 1), false, conversation)).toBe('problem');
+  });
+
+  it('a value not confirmable still open (an `ask`, a status not known) is a problem, never a value to check', () => {
+    const conv = { proposedValues: [pv('a1', 'open', 'ask'), pv('x1', 'open', 'from-the-future'), pv('c1', 'open', 'clear'), pv('a2', 'skipped', 'ask')], questions: [] } as any;
+    expect(toneOf(ref(['a1'], [], 1, null), true, conv)).toBe('problem');
+    expect(toneOf(ref(['c1', 'x1'], [], 1, null), true, conv)).toBe('problem');
+    // answered (`Not sure`): nothing open
+    expect(toneOf(ref(['a2'], [], 1, null), true, conv)).toBe('done');
   });
 });
 

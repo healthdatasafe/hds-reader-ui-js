@@ -80,6 +80,12 @@ describe('useReaderRun', () => {
     expect(holder.run?.store.all()).toEqual([{ candidateId: 'g-1-3', action: 'skip' }]);
     expect(holder.run?.conversation?.proposedValues.find((p) => p.candidateId === 'g-1-3')?.state).toBe('skipped');
 
+    // a part not read is not confirmable: refused, not decided, not in the journal
+    await act(async () => { outcome = await holder.run!.actions!.confirm(['g-1-1', 'n-1-4'], 1); });
+    expect(outcome).toEqual({ ok: true, refused: [{ candidateId: 'n-1-4', reason: 'status' }] });
+    expect(holder.run?.store.get('n-1-4')).toBeUndefined();
+    expect(holder.run?.journal.filter((e) => e.kind === 'values').map((e) => (e as any).candidateIds)).toEqual([['g-1-3'], ['g-1-1']]);
+
     view.unmount();
     await flush();
     expect(calls[calls.length - 1]).toBe('DELETE /sessions/s-synth-1');

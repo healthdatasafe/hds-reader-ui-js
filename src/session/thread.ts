@@ -1,7 +1,7 @@
 import { cmcConversation } from 'hds-lib';
 import type { ConversationAlert, ConversationItem, DocumentConversation } from 'hds-lib';
 import { datedRowDays } from '../curation/rowDates';
-import { LOCAL_WRITTEN } from './decisions';
+import { isUndecided, LOCAL_WRITTEN } from './decisions';
 import type { RunJournalEntry, RunLogEntry } from './useReaderRun';
 
 /** What the thread reads of a run: its log, and its conversation (decisions laid over it) to know if a value waits. */
@@ -18,9 +18,9 @@ const codeOf = (c: unknown): string | null => (typeof c === 'string' && CODE.tes
 const sameStatus = (a: StatusOf | null, b: StatusOf | null): boolean =>
   a === b || (a != null && b != null && a.status === b.status && a.holdCode === b.holdCode && a.errorCode === b.errorCode);
 
-/** A value she can still decide: open, of a status her app may offer to confirm. */
+/** A value she can still decide (`isUndecided`): open and confirmable, or an `ask` with a reading to confirm. */
 function hasUndecided (conv: DocumentConversation | null | undefined): boolean {
-  return (conv?.proposedValues ?? []).some((pv) => pv.state === 'open' && cmcConversation.CONFIRMABLE_STATUSES.includes(pv.item.content.status));
+  return (conv?.proposedValues ?? []).some(isUndecided);
 }
 
 /** The task status one log entry says, `before` the one of the entry before it. */
