@@ -1,3 +1,4 @@
+import { StampSwatch, stampLabel, stampOf } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 
 /**
@@ -8,30 +9,52 @@ export type Tone = 'done' | 'sure' | 'check' | 'problem';
 export const TONE_RGB: Record<Tone | 'selected', string> = { done: '22 163 74', sure: '37 99 235', check: '234 179 8', problem: '234 88 12', selected: '220 38 38' };
 export const TONES = ['done', 'sure', 'check', 'problem', 'selected'] as const;
 
-/** The reasons a box can be shown with (`reasonOf`): `marked-unsure`, the chart marks it unsure (D110). */
-export const BOX_REASONS = ['marked-unsure'] as const;
+/**
+ * The reasons a box can be shown with (`reasonOf`): `marked-unsure`, the chart marks it unsure (D110); `stamp-differs`
+ * (0.17.0), its sticker and its writing differ (D97).
+ */
+export const BOX_REASONS = ['marked-unsure', 'stamp-differs'] as const;
 export type BoxReason = typeof BOX_REASONS[number];
 /** What a reason's mark shows in a cell, where a word does not fit. */
-const REASON_GLYPH: Record<BoxReason, string> = { 'marked-unsure': '?' };
+const REASON_GLYPH: Record<BoxReason, string> = { 'marked-unsure': '?', 'stamp-differs': '≠' };
+
+/** 0.17.0: a box's stamp (sticker), as hds-forms-js `stampOf` gives it. */
+export interface BoxStamp { method: string; stamp: string }
+
+/**
+ * 0.17.0: the stamp a day of a chart draft holds (hds-forms-js `chartDraftOf`'s day `events`: a correction drawn as
+ * corrected), or null.
+ */
+export function stampOfDay (events: ReadonlyArray<{ content?: unknown }> | null | undefined): BoxStamp | null {
+  for (const e of events ?? []) {
+    const s = stampOf({ content: e.content });
+    if (s != null) return s;
+  }
+  return null;
+}
 
 /**
  * The small mark in a day's cell of the digital chart. 0.16.0: with `reason` (`reasonOf`), the reason too: its glyph under
- * the mark ("?" for `marked-unsure`), its words for a screen reader and on hover.
+ * the mark ("?" for `marked-unsure`, "≠" for `stamp-differs`), its words for a screen reader and on hover. 0.17.0: with
+ * `stamp` (`stampOfDay`), the box's sticker as the method draws it (hds-forms-js `StampSwatch`), its name in words.
  */
-export function ToneMark ({ tone, reason = null }: { tone: Tone | 'selected'; reason?: BoxReason | null }) {
+export function ToneMark ({ tone, reason = null, stamp = null }: { tone: Tone | 'selected'; reason?: BoxReason | null; stamp?: BoxStamp | null }) {
   const t = useReaderUiText();
   const toneText = t(`workspace.tones.${tone}`);
-  const reasonText = reason != null ? t(`reason.${reason}`) : null;
+  const words = [toneText, reason != null ? t(`reason.${reason}`) : null, stamp != null ? stampLabel(stamp.method, stamp.stamp) : null].filter((x): x is string => x != null).join(' · ');
   const bar = (
     <span className='hds-reader-ui-tone em-tone mt-0.5 block h-1.5 w-full rounded-full' style={{ background: `rgb(${TONE_RGB[tone]})` }} data-tone={tone}>
-      <span className='sr-only'>{reasonText == null ? toneText : `${toneText} · ${reasonText}`}</span>
+      <span className='sr-only'>{words}</span>
     </span>
   );
-  if (reason == null) return bar;
+  if (reason == null && stamp == null) return bar;
   return (
-    <span className='block' title={`${toneText} · ${reasonText}`} data-reason={reason}>
+    <span className='block' title={words} {...(reason != null ? { 'data-reason': reason } : {})}>
       {bar}
-      <span aria-hidden='true' className='block text-center text-[10px] font-bold leading-none' style={{ color: `rgb(${TONE_RGB[tone]})` }}>{REASON_GLYPH[reason]}</span>
+      <span aria-hidden='true' className='flex items-center justify-center gap-0.5 text-[10px] font-bold leading-none' style={{ color: `rgb(${TONE_RGB[tone]})` }}>
+        {stamp != null && <StampSwatch method={stamp.method} stamp={stamp.stamp} size={10} named={false} />}
+        {reason != null && <span>{REASON_GLYPH[reason]}</span>}
+      </span>
     </span>
   );
 }

@@ -44,22 +44,35 @@ export function toAnswerIn (questionId: string, a: QuestionAnswer): ReaderAnswer
  * else. Anything else is refused (`refused`), recorded nowhere, and stays hers to decide: `status` (`unmapped`, a status
  * not known, R8), `ask-not-alone` (an ask in a batch with another box or value), `no-proposal` (an ask with no reading),
  * `unknown-candidate` (not in `proposedValues`).
+ *
+ * 0.17.0 (data-model 4.78.0, D97): a box's stamp is confirmed or corrected only when the call names it in `stampsShown`
+ * (the stamps the screen showed, each with its colour and its box's crop; a row's or a day's confirm of the codes never
+ * covers one), else refused `stamp-not-shown`; a box asked `stamp-differs` is confirmed whole, every open part named, else
+ * its asks are refused `not-whole-box`. As hds-lib 2.122.0 `acceptProposedValues`, in that order.
  */
 export function sessionActions (o: SessionActionsOptions): ConversationActions {
   const ok: ConversationOutcome = { ok: true };
-  const split = (candidateIds: readonly string[]): { taken: string[]; refused: Array<{ candidateId: string; reason: string }> } => {
+  const split = (candidateIds: readonly string[], action: 'confirm' | 'correct', stampsShown: readonly string[] | undefined): { taken: string[]; refused: Array<{ candidateId: string; reason: string }> } => {
     const proposedValues = o.proposedValues();
+    const conv = { proposedValues } as unknown as DocumentConversation;
     const by = new Map(proposedValues.map((pv) => [pv.candidateId, pv]));
-    // 0.16.0 (4.77.0): an `ask` is answered with the asks of its own box only; mixed with anything else the asks are refused
-    const asks = candidateIds.filter((id) => cmcConversation.isAsk(by.get(id)?.item.content));
-    const asksAlone = asks.length === 0 || cmcConversation.askCoverRefusal({ proposedValues } as unknown as DocumentConversation, candidateIds) !== 'ask-not-alone';
-    const taken: string[] = [];
     const refused: Array<{ candidateId: string; reason: string }> = [];
+    // 0.17.0 (4.78.0): a stamp only from an act that showed it
+    const unseen = new Set(cmcConversation.stampsNotShown(conv, candidateIds, stampsShown));
+    const ids = candidateIds.filter((id) => !unseen.has(id));
+    // 0.16.0 (4.77.0): an `ask` is answered with the asks of its own box only; 0.17.0 (4.78.0): a box asked
+    // `stamp-differs` confirmed whole
+    const asks = ids.filter((id) => cmcConversation.isAsk(by.get(id)?.item.content));
+    const alone = asks.length > 0 && cmcConversation.askCoverRefusal(conv, ids) === 'ask-not-alone';
+    const whole = alone || asks.length === 0 || action !== 'confirm' || cmcConversation.askCoverRefusal(conv, ids, { action: 'confirm' }) !== 'not-whole-box';
+    const taken: string[] = [];
     for (const candidateId of candidateIds) {
       const pv = by.get(candidateId);
-      if (pv == null) refused.push({ candidateId, reason: 'unknown-candidate' });
+      if (unseen.has(candidateId)) refused.push({ candidateId, reason: 'stamp-not-shown' });
+      else if (pv == null) refused.push({ candidateId, reason: 'unknown-candidate' });
       else if (asks.includes(candidateId)) {
-        if (!asksAlone) refused.push({ candidateId, reason: 'ask-not-alone' });
+        if (alone) refused.push({ candidateId, reason: 'ask-not-alone' });
+        else if (!whole) refused.push({ candidateId, reason: 'not-whole-box' });
         else if (!isAnswerableAsk(pv)) refused.push({ candidateId, reason: 'no-proposal' });
         else taken.push(candidateId);
       } else if (!isConfirmable(pv)) refused.push({ candidateId, reason: 'status' });
@@ -69,13 +82,13 @@ export function sessionActions (o: SessionActionsOptions): ConversationActions {
   };
   const outcome = (refused: Array<{ candidateId: string; reason: string }>): ConversationOutcome => refused.length > 0 ? { ok: true, refused } : ok;
   return {
-    confirm: async (candidateIds) => {
-      const { taken, refused } = split(candidateIds);
+    confirm: async (candidateIds, _shownAt, _note, stampsShown) => {
+      const { taken, refused } = split(candidateIds, 'confirm', stampsShown);
       o.store.decide(taken.map((candidateId) => ({ candidateId, action: 'confirm' as const })));
       return outcome(refused);
     },
-    correct: async (candidateId, correction) => {
-      const { taken, refused } = split([candidateId]);
+    correct: async (candidateId, correction, _shownAt, _note, stampsShown) => {
+      const { taken, refused } = split([candidateId], 'correct', stampsShown);
       if (taken.length > 0) o.store.decide([{ candidateId, action: 'correct', correction }]);
       return outcome(refused);
     },

@@ -4,7 +4,7 @@ import { settings } from 'hds-lib';
 import type { ChartDayRef, ChartSelection, ConversationChartDraft } from 'hds-forms-js/conversation';
 import { Workspace } from '../../src/curation/Workspace';
 import { Picture } from '../../src/curation/Picture';
-import { ToneMark } from '../../src/curation/tones';
+import { ToneMark, stampOfDay } from '../../src/curation/tones';
 import { PictureSync, pictureBoxesOf, reasonOf, toneOf, type PictureSyncConversation, type PictureSyncProps } from '../../src/curation/PictureSync';
 import { ReaderUiProvider } from '../../src/config';
 import { render, click, byLabel } from '../render';
@@ -89,6 +89,30 @@ describe('reasonOf', () => {
     const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<PictureSync url='data:image/png;base64,AAAA' draft={askDraft} conversation={conv} selected={{ cycleId: 'r1', day: 7 }} label='chart.png' onPick={() => {}} />} document={null} />);
     expect([...view.container.querySelectorAll('button[title]')].map((b) => b.getAttribute('title'))).toContain('Row 1, day 7 · Selected · Marked "?"');
     expect(view.container.querySelector('[data-reason="marked-unsure"]')?.textContent).toBe('Marked "?"');
+    view.unmount();
+  });
+
+  it('a box\'s stamp (`stampIds`, D97) is a value to check; `stamp-differs` makes the box to settle with its reason', () => {
+    const ask = (id: string, reason: string): any => ({ ...pv(id, 'open', 'ask'), item: { id: `i-${id}`, content: { status: 'ask', reason } } });
+    const conv = { proposedValues: [pv('c1', 'open', 'clear'), pv('s1', 'open', 'check'), pv('s2', 'confirmed', 'check'), ask('d1', 'stamp-differs'), ask('d2', 'stamp-differs')], questions: [] } as any;
+    const withStamp = (candidateIds: string[], stampIds: string[]): ChartDayRef => ({ ...ref(candidateIds, [], 1, null), stampIds } as any);
+    expect(toneOf(withStamp(['c1'], ['s1']), true, conv)).toBe('check');
+    expect(toneOf(withStamp([], ['s1']), true, conv)).toBe('check');
+    expect(toneOf(withStamp(['c1'], ['s2']), true, conv)).toBe('sure');
+    const differs = ref([], [], 1, null, ['d1', 'd2']);
+    expect(toneOf(differs, true, conv)).toBe('problem');
+    expect(reasonOf(differs, conv)).toBe('stamp-differs');
+  });
+
+  it('stampOfDay reads a day\'s stamp from the draft; ToneMark draws it with "≠" for `stamp-differs`', () => {
+    expect(stampOfDay([{ content: 0.35 }, { content: { method: 'creighton', stamp: 'green' } }])).toEqual({ method: 'creighton', stamp: 'green' });
+    expect(stampOfDay([{ content: 0.35 }])).toBeNull();
+    expect(stampOfDay(undefined)).toBeNull();
+    const view = render(<ToneMark tone='problem' reason='stamp-differs' stamp={{ method: 'creighton', stamp: 'green' }} />);
+    const mark = view.container.querySelector('[data-reason="stamp-differs"]')!;
+    expect(mark.getAttribute('title')).toMatch(/^To settle · Sticker and writing differ · \S/);
+    expect(mark.querySelector('[data-stamp-swatch="green"]')).not.toBeNull();
+    expect(mark.textContent).toContain('≠');
     view.unmount();
   });
 

@@ -3,7 +3,7 @@ import type { DocumentConversation, ProposedValueView } from 'hds-lib';
 import type { ChartAnchor, ChartDayRef, ChartRowRef, ChartSelection, ConversationChartDraft } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 import { usePictureFocus, type PictureBox } from './Workspace';
-import { BOX_REASONS, type BoxReason, type Tone } from './tones';
+import { BOX_REASONS, stampOfDay, type BoxReason, type BoxStamp, type Tone } from './tones';
 import { isConfirmable } from '../session/decisions';
 
 /** What the tones read of a conversation: its proposed values (an HDS conversation, or a Reader session's as hds-lib shapes it). */
@@ -25,16 +25,17 @@ function proposedOf (conv: ToneConversation): Map<string, ProposedValueView> {
 /**
  * A box's state (hds-forms-js `ChartDayRef` of `chartDraftOf`): a problem to settle (its row not dated, a part of it not
  * read or a "?" box asked still open, `askIds`, or an open value not confirmable, a status not known), a value to check (an
- * open value not read clearly), one read with confidence (open values, all clear), done (nothing open). Null for a box with
- * nothing read. Why a box is to settle: `reasonOf`.
+ * open value not read clearly; 0.17.0: a box's stamp, `stampIds`, is always one), one read with confidence (open values,
+ * all clear), done (nothing open). Null for a box with nothing read. Why a box is to settle: `reasonOf`.
  */
 export function toneOf (ref: ChartDayRef, dated: boolean, conversation: ToneConversation): Tone | null {
-  // a ref a host built itself may have no `askIds` (hds-forms-js before 0.87.0)
+  // a ref a host built itself may have no `askIds` (hds-forms-js before 0.87.0) or `stampIds` (before 0.88.0)
   const askIds = ref.askIds ?? [];
-  if (ref.candidateIds.length + ref.notReadIds.length + askIds.length === 0) return null;
+  const values = [...ref.candidateIds, ...(ref.stampIds ?? [])];
+  if (values.length + ref.notReadIds.length + askIds.length === 0) return null;
   const pvs = proposedOf(conversation);
   if (!dated || [...ref.notReadIds, ...askIds].some((id) => pvs.get(id)?.state === 'open')) return 'problem';
-  const open = ref.candidateIds.map((id) => pvs.get(id)).filter((pv) => pv?.state === 'open');
+  const open = values.map((id) => pvs.get(id)).filter((pv) => pv?.state === 'open');
   if (open.some((pv) => !isConfirmable(pv))) return 'problem';
   if (open.some((pv) => (pv?.item.content as { status?: string } | undefined)?.status !== 'clear')) return 'check';
   return open.length > 0 ? 'sure' : 'done';
@@ -42,7 +43,8 @@ export function toneOf (ref: ChartDayRef, dated: boolean, conversation: ToneConv
 
 /**
  * 0.16.0: why a box is to settle, when the contact said so: `marked-unsure` while a "?" box (D110 `ask`) of it is open
- * (the chart itself marks it unsure). Null otherwise, and for a reason this version does not know (R8).
+ * (the chart itself marks it unsure); 0.17.0: `stamp-differs` while it is asked because its sticker and its writing differ
+ * (D97). Null otherwise, and for a reason this version does not know (R8).
  */
 export function reasonOf (ref: ChartDayRef, conversation: ToneConversation): BoxReason | null {
   const pvs = proposedOf(conversation);
@@ -54,8 +56,11 @@ export function reasonOf (ref: ChartDayRef, conversation: ToneConversation): Box
   return null;
 }
 
-/** A box of the picture with the day of the chart it is, the page it is on, and why it is to settle (0.16.0, `reasonOf`). */
-export interface PictureSyncBox extends PictureBox { selection: ChartSelection; page: number; reason: BoxReason | null }
+/**
+ * A box of the picture with the day of the chart it is, the page it is on, why it is to settle (0.16.0, `reasonOf`) and its
+ * stamp (0.17.0, `stampOfDay`).
+ */
+export interface PictureSyncBox extends PictureBox { selection: ChartSelection; page: number; reason: BoxReason | null; stamp: BoxStamp | null }
 
 const keyOf = (s: ChartSelection): string => `${s.cycleId}:${s.day}`;
 const pageOf = (a: { page?: number } | null | undefined): number => a?.page ?? 1;
@@ -77,7 +82,8 @@ export function pictureBoxesOf (draft: ConversationChartDraft, conversation: Ton
       if (opts.page != null && page !== opts.page) continue;
       const selection = { cycleId, day };
       const reason = reasonOf(ref, conversation);
-      out.push({ key: keyOf(selection), bbox, tone: toneOf(ref, row?.startDate != null, conversation), label: opts.label(rowNumber, day), note: reason != null ? opts.note?.(reason) ?? null : null, reason, selection, page });
+      const stamp = stampOfDay(row?.days.find((d) => d.day === day)?.events);
+      out.push({ key: keyOf(selection), bbox, tone: toneOf(ref, row?.startDate != null, conversation), label: opts.label(rowNumber, day), note: reason != null ? opts.note?.(reason) ?? null : null, reason, stamp, selection, page });
     }
   }
   return out;

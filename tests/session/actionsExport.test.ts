@@ -81,6 +81,38 @@ describe('sessionActions', () => {
     expect(store.get('a-1-5')).toEqual({ candidateId: 'a-1-5', action: 'correct', correction: mucus('10C') });
   });
 
+  it('confirms or corrects a box\'s stamp only when named in `stampsShown`, and a box asked `stamp-differs` whole (D97)', async () => {
+    const view = structuredClone(lastDraft());
+    const g = view.values.find((v: any) => v.candidateId === 'g-1-1');
+    const stampProposal = (name: string) => ({ itemKey: 'fertility-cycles-chart-stamp', type: 'fertility/chart-stamp-v1', content: { method: 'creighton', stamp: name }, time: g.proposal.time });
+    const box7 = { grid: { row: 1, column: 7 }, anchor: { ...g.anchor, bbox: [70, 10, 5, 5] } };
+    view.values.push(
+      // box 1: its stamp, sure, beside its code
+      { ...structuredClone(g), candidateId: 'st-1-1', status: 'check', proposal: stampProposal('green') },
+      // box 7: sticker and writing differ, every part asked
+      { ...structuredClone(g), ...box7, candidateId: 'd-1-7m', status: 'ask', reason: 'stamp-differs', proposal: { ...mucus('10KL'), time: g.proposal.time + 6 * 86400 } },
+      { ...structuredClone(g), ...box7, candidateId: 'd-1-7s', status: 'ask', reason: 'stamp-differs', proposal: { ...stampProposal('red'), time: g.proposal.time + 6 * 86400 } }
+    );
+    const store = createDecisionStore();
+    const actions = sessionActions({ session: fakeSession(), sessionId: 's', documentId: 'd', store, proposedValues: proposedOf(view) });
+    // a day's confirm of the codes never covers the stamp
+    expect(await actions.confirm(['g-1-1', 'st-1-1'], 1)).toEqual({ ok: true, refused: [{ candidateId: 'st-1-1', reason: 'stamp-not-shown' }] });
+    // the row's sticker strip names it
+    expect(await actions.confirm(['st-1-1'], 1, undefined, ['st-1-1'])).toEqual({ ok: true });
+    // box 7: one part alone, or the stamp not shown, leaves the box asked
+    expect(await actions.confirm(['d-1-7m'], 1)).toEqual({ ok: true, refused: [{ candidateId: 'd-1-7m', reason: 'not-whole-box' }] });
+    expect(await actions.confirm(['d-1-7m', 'd-1-7s'], 1)).toEqual({ ok: true, refused: [{ candidateId: 'd-1-7m', reason: 'not-whole-box' }, { candidateId: 'd-1-7s', reason: 'stamp-not-shown' }] });
+    expect(store.all().map((d) => d.candidateId)).toEqual(['g-1-1', 'st-1-1']);
+    // "Change the sticker": one part, shown
+    expect(await actions.correct('d-1-7s', stampProposal('white'), 1)).toEqual({ ok: true, refused: [{ candidateId: 'd-1-7s', reason: 'stamp-not-shown' }] });
+    expect(await actions.correct('d-1-7s', stampProposal('white'), 1, undefined, ['d-1-7s'])).toEqual({ ok: true });
+    // "Yes, as read" on the whole box, the sticker shown
+    const fresh = createDecisionStore();
+    const card = sessionActions({ session: fakeSession(), sessionId: 's', documentId: 'd', store: fresh, proposedValues: proposedOf(view) });
+    expect(await card.confirm(['d-1-7m', 'd-1-7s'], 1, undefined, ['d-1-7s'])).toEqual({ ok: true });
+    expect(fresh.all().map((d) => [d.candidateId, d.action])).toEqual([['d-1-7m', 'confirm'], ['d-1-7s', 'confirm']]);
+  });
+
   it('lays a confirm or correct over a "?" box with a reading, never over a value with nothing to confirm', () => {
     const conv = readerSession.toDocumentConversation(draftWithAsk(), 'd-synth-chart-1', { at: 1 });
     const over = withDecisions(conv, [{ candidateId: 'a-1-5', action: 'confirm' }, { candidateId: 'a-1-6', action: 'confirm' }, { candidateId: 'n-1-4', action: 'correct', correction: mucus('6C') }, { candidateId: 'g-1-1', action: 'confirm' }]);

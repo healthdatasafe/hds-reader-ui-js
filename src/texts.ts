@@ -30,6 +30,7 @@ export const READER_UI_TEXTS = {
   'workspace.tones.selected': { en: 'Selected', fr: 'Sélectionnée', 'pt-BR': 'Selecionado' },
   // why a box is to settle (`reasonOf`, `ReasonBadge`), as hds-forms-js words it (D110)
   'reason.marked-unsure': { en: 'Marked "?"', fr: 'Marqué « ? »', 'pt-BR': 'Marcado "?"' },
+  'reason.stamp-differs': { en: 'Sticker and writing differ', fr: 'Timbre et écriture diffèrent', 'pt-BR': 'O selo e a escrita não coincidem' },
   // the picture's toolbar (Easy Monitor: `monitor.viewer.*`, renamed brand-neutral)
   'workspace.viewer.tools': { en: 'Photo tools', fr: 'Outils de la photo', 'pt-BR': 'Ferramentas da foto' },
   'workspace.viewer.zoomIn': { en: 'Zoom in', fr: 'Agrandir', 'pt-BR': 'Aproximar' },

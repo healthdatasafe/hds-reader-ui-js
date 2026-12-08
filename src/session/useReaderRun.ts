@@ -389,8 +389,8 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     };
     return {
       ...base,
-      confirm: async (ids, shownAt, note) => await decided('confirm', ids, async () => await base.confirm(ids, shownAt, note)),
-      correct: async (id, correction, shownAt, note) => await decided('correct', [id], async () => await base.correct(id, correction, shownAt, note)),
+      confirm: async (ids, shownAt, note, stampsShown) => await decided('confirm', ids, async () => await base.confirm(ids, shownAt, note, stampsShown)),
+      correct: async (id, correction, shownAt, note, stampsShown) => await decided('correct', [id], async () => await base.correct(id, correction, shownAt, note, stampsShown)),
       dismiss: async (ids, action, shownAt, note) => await decided(action, ids, async () => await base.dismiss(ids, action, shownAt, note)),
       answer: async (questionId, a) => {
         const at = clock();

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0] - 2026-12-08
+- Added (plan 128 D97, data-model 4.78.0): a box's stamp (sticker). `sessionActions` confirms or corrects a stamp only when the call names it in `stampsShown` (hds-forms-js 0.88.0's row sticker strip, day line and cards pass it), else refuses it `stamp-not-shown`: a row's or a day's confirm of the codes never covers one. A box asked `stamp-differs` is confirmed whole, every open part named, else its asks are refused `not-whole-box`; a `correct` covers one part. As hds-lib 2.122.0's `acceptProposedValues`, in the same order. Corrections of a stamp come from hds-forms-js's `StampGridPicker`.
+- Added: `stamp-differs` in `BOX_REASONS` (`reasonOf`, `ReasonBadge`; "≠" under `ToneMark`), text `reason.stamp-differs` (en, fr, pt-BR, as hds-forms-js words it).
+- Added: `ToneMark` takes `stamp` and draws the box's sticker as the method does (hds-forms-js `StampSwatch`), its name in words; `stampOfDay(events)` gives it from a chart draft's day (a corrected stamp drawn corrected); `PictureSyncBox.stamp`; `BoxStamp`.
+- Changed: `toneOf` reads `stampIds`: a box's open stamp is a value to check.
+- Changed: peer dependencies `hds-lib` ≥ 2.122.0, `hds-forms-js` ≥ 0.88.0, `hds-feminine-cycle-ui` ≥ 0.23.0.
+
 ## [0.16.1] - 2026-12-08
 - Fixed: `correctionExport` wrote `?` as the `read` and `kept` code of any box with a stamp part: the box's code carried the stamp's name in brackets (`10KL X2 (Green)`), which is not a code. The code is now built without the stamp, and the stamp is exported apart by its id (`readStamp`, `keptStamp`, `?` for one not of the id form). Seen by HDS3 on the trainer's exports.
 

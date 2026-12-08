@@ -175,9 +175,11 @@ const [selected, setSelected] = useState<ChartSelection | null>(null);
 The tones (`toneOf(ref, dated, conversation)`, also exported) are the chart's: **to settle** when the row has no day yet
 or a part of the box not read is still open, or a "?" box is asked (`askIds`, hds-forms-js 0.87.0), or an open value is
 not confirmable (a `status` this version does not know), **to check** when an open value was not read clearly (`status` `check`), **read with confidence** when every open value was, **done** when nothing is open; no tone for a box with
-nothing read. Why a box is to settle, when the chart says it: `reasonOf(ref, conversation)` gives `marked-unsure` while
-a "?" box of it is open (D110); the picture says it after the box's tone and beside the name of the box in hand
-(`ReasonBadge`), and a host's grid shows it with `<ToneMark tone={…} reason={…} />` (a "?" under the mark).
+nothing read. A box's stamp (`stampIds`, D97) is a value to check. Why a box is to settle, when the chart says it:
+`reasonOf(ref, conversation)` gives `marked-unsure` while a "?" box of it is open (D110), `stamp-differs` while its
+sticker and its writing differ (D97); the picture says it after the box's tone and beside the name of the box in hand
+(`ReasonBadge`), and a host's grid shows it with `<ToneMark tone={…} reason={…} stamp={…} />` ("?" or "≠" under the
+mark, the sticker drawn beside it; `stampOfDay(day.events)` gives the stamp from the draft).
 `pictureBoxesOf(draft, conversation, { label, page, note })` gives the boxes (with `reason`) without drawing them, and
 `usePictureSync(props)` is the component as a hook.
 
@@ -261,7 +263,8 @@ const corrections = await correctionExport(client.recording!, run.store.all());
   As hds-lib's `acceptProposedValues`, only a value of `status` `clear` or `check` is confirmed or corrected, and a "?"
   box (`ask`) with a reading when the call names that one box's asks and nothing else (0.16.0, hds-forms-js `AskCard`);
   anything else comes back in the outcome's `refused` (`status`, `ask-not-alone`, `no-proposal`), is not decided and
-  stays to decide. `sessionActions` takes the run's `proposedValues` for this (0.15.0; `useReaderRun` passes them).
+  stays to decide. A box's stamp (0.17.0, D97) is taken only when named in the call's `stampsShown` (`stamp-not-shown`),
+  and a box asked `stamp-differs` is confirmed whole (`not-whole-box`). `sessionActions` takes the run's `proposedValues` for this (0.15.0; `useReaderRun` passes them).
 - **Run**: `useReaderRun` opens a session, sends the document (its bytes kept in memory for `needs-document`), reads it,
   and deletes the session on `leave()` and on unmount. `busy` (another read runs) is a state of its own; `retry()`.
 - **Quota** (needs an engine that sends it, 0.62.0): `useRunQuota(client, run)` is what the Reader can be asked now, from
