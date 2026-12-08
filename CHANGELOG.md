@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.16.1] - 2026-12-08
+- Fixed: `correctionExport` wrote `?` as the `read` and `kept` code of any box with a stamp part: the box's code carried the stamp's name in brackets (`10KL X2 (Green)`), which is not a code. The code is now built without the stamp, and the stamp is exported apart by its id (`readStamp`, `keptStamp`, `?` for one not of the id form). Seen by HDS3 on the trainer's exports.
+
 ## [0.16.0] - 2026-12-07
 - Added: a "?" box (D110, data-model 4.77.0, status `ask`, reason `marked-unsure`) is answered and shown. `sessionActions` takes a `confirm` or `correct` of it, as hds-lib's `acceptProposedValues`, only when it names the asks of that one box and nothing else (hds-forms-js `AskCard`: "Yes, as read", "Correct it"); mixed with anything else they are refused `ask-not-alone`, one with no reading `no-proposal`. `withDecisions` and `correctionExport` count such an answer like any other.
 - Added: `reasonOf(ref, conversation)`, why a box is to settle: `marked-unsure` while a "?" box of it is open. The picture says it after the box's tone and beside the name of the box in hand (`ReasonBadge`, new); `ToneMark` takes `reason` and shows a "?" under its mark, its words for a screen reader and on hover. New text `reason.marked-unsure` (en, fr, pt-BR, as hds-forms-js words it). `PictureBox.note`, `PictureFocus.reason`, `PictureSyncBox.reason`; `pictureBoxesOf` option `note`.

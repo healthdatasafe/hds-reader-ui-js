@@ -172,6 +172,21 @@ describe('the correction export', () => {
     for (const b of out.boxes) expect(Object.keys(b).sort()).toEqual(expect.arrayContaining(['column', 'kept', 'outcome', 'page', 'read', 'row']));
   });
 
+  it('gives a box with a stamp part its code without the stamp, and the stamp apart by its id', async () => {
+    const view = structuredClone(lastDraft());
+    const g = view.values.find((v: any) => v.candidateId === 'g-1-1');
+    const stamp = (id: string, name: unknown): any => ({ ...structuredClone(g), candidateId: id, proposal: { itemKey: 'fertility-cycles-chart-stamp', type: 'fertility/chart-stamp-v1', content: { method: 'creighton', stamp: name }, time: g.proposal.time } });
+    // box 1: 10KL X2 with a green stamp; box 2: a stamp alone, not of the id form
+    view.values.push(stamp('s-1-1', 'green'), { ...stamp('s-1-2', 'Green <b>'), grid: { row: 1, column: 2 } });
+    const out = await correctionExport({ view, document: { bytes: BYTES } }, [
+      { candidateId: 'g-1-1', action: 'confirm' },
+      { candidateId: 's-1-1', action: 'correct', correction: { itemKey: 'fertility-cycles-chart-stamp', type: 'fertility/chart-stamp-v1', content: { method: 'creighton', stamp: 'white-baby' } } }
+    ]);
+    expect(out.boxes[0]).toEqual({ page: 1, row: 1, column: 1, read: '10KL X2', kept: '10KL X2', readStamp: 'green', keptStamp: 'white-baby', outcome: 'corrected' });
+    expect(out.boxes[1]).toEqual({ page: 1, row: 1, column: 2, read: 'M', kept: null, readStamp: '?', outcome: 'undecided' });
+    expect(JSON.stringify(out)).not.toMatch(/Green|<b>|\(/);
+  });
+
   it('needs the chart: no hash, no export', async () => {
     await expect(correctionExport({ view: lastDraft() }, [])).rejects.toThrow(/no chart hash/);
   });

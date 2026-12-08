@@ -1,4 +1,5 @@
 import type { DraftView } from 'hds-lib';
+import { CHART_STAMP_ITEM } from 'hds-feminine-cycle-ui';
 import { notationOf } from '../creighton/notation';
 import { isRecording, sha256Hex, type Recording } from './recording';
 import { isConfirmableStatus, STATUS_ASK, type ValueDecision } from './decisions';
@@ -11,10 +12,14 @@ export interface CorrectionBox {
   page: number;
   row: number;
   column: number;
-  /** The code read (`L 10KL x2 P`); null when the box was not read. */
+  /** The code read (`L 10KL x2 P`), its stamp apart (`readStamp`); null when nothing but a stamp, or nothing, was read. */
   read: string | null;
-  /** The code kept; null when dropped or not decided. */
+  /** The code kept, its stamp apart (`keptStamp`); null when dropped or not decided, or only a stamp was kept. */
   kept: string | null;
+  /** 0.16.1: the stamp read on the box, by its id (`green`, `red`, `white-baby`…), when there is one. */
+  readStamp?: string;
+  /** 0.16.1: the stamp kept, by its id, when there is one (and the box decided). */
+  keptStamp?: string;
   outcome: BoxOutcome;
   /** The decision's reason code, when given. */
   why?: string;
@@ -45,12 +50,27 @@ const isCode = (s: string): boolean => { const t = s.split(' '); return t.length
 /** A reason code: lower-case words joined by `-`. */
 const WHY = /^[a-z][a-z0-9]*(-[a-z0-9]+){0,5}$/;
 
-const codeOf = (events: Array<{ streamIds: string[]; content: unknown }>): string | null => {
-  if (events.length === 0) return null;
+/** A stamp's id (the method's `stampChoices`): lower-case words joined by `-`; anything else is not exported. */
+const STAMP = /^[a-z][a-z0-9]*(-[a-z0-9]+){0,4}$/;
+
+type PartEvent = { streamIds: string[]; content: unknown };
+const isStamp = (e: PartEvent): boolean => e.streamIds.includes(CHART_STAMP_ITEM);
+
+/** A box's code without its stamp (the stamp is said apart, `stampOf`): `notationOf` would add it as `(Green)`. */
+const codeOf = (events: PartEvent[]): string | null => {
+  const parts = events.filter((e) => !isStamp(e));
+  if (parts.length === 0) return null;
   let code: string;
-  try { code = notationOf(events); } catch { return '?'; }
+  try { code = notationOf(parts); } catch { return '?'; }
   if (code === '') return null;
   return isCode(code) ? code : '?';
+};
+
+/** A box's stamp by its id, or `?` for one that is not of the id form; undefined for none. */
+const stampOf = (events: PartEvent[]): string | undefined => {
+  const stamp = (events.find(isStamp)?.content as { stamp?: unknown } | null | undefined)?.stamp;
+  if (stamp == null) return undefined;
+  return typeof stamp === 'string' && STAMP.test(stamp) ? stamp : '?';
 };
 
 /** The last draft of a recording: the last answer whose results are a draft. */
@@ -66,8 +86,8 @@ const NOT_DRAWN = new Set(['replaced']);
 
 /**
  * A chart's corrections from a recording or a run and the operator's decisions: per box its page, row and column, the code
- * read, the code kept, the outcome and the reason code. Only codes: a value that would not print as one is `?`; no date, no
- * printed text, no note, no picture.
+ * read, the code kept, the outcome and the reason code; a stamp apart, by its id (`readStamp`, `keptStamp`, 0.16.1). Only
+ * codes: a value that would not print as one is `?`; no date, no printed text, no note, no picture.
  */
 export async function correctionExport (source: Recording | RunForExport, decisions: readonly ValueDecision[]): Promise<CorrectionExport> {
   let view: DraftView | null;
@@ -107,7 +127,9 @@ export async function correctionExport (source: Recording | RunForExport, decisi
   const event = (p: { itemKey?: unknown; content?: unknown } | undefined) =>
     typeof p?.itemKey === 'string' ? [{ streamIds: [p.itemKey], content: p.content }] : [];
   const out: CorrectionBox[] = [...boxes.values()].sort((a, b) => a.page - b.page || a.row - b.row || a.column - b.column).map((box) => {
-    const read = codeOf(box.parts.flatMap((v) => event(v.proposal)));
+    const readEvents = box.parts.flatMap((v) => event(v.proposal));
+    const read = codeOf(readEvents);
+    const readStamp = stampOf(readEvents);
     const decided = box.parts.map((v) => by.get(v.candidateId)).filter((d): d is ValueDecision => d != null);
     const kept = box.parts.flatMap((v) => {
       const d = by.get(v.candidateId);
@@ -119,7 +141,18 @@ export async function correctionExport (source: Recording | RunForExport, decisi
       ? 'undecided'
       : decided.some((d) => d.action === 'correct') ? 'corrected' : decided.every((d) => d.action !== 'confirm') ? 'dropped' : 'as-proposed';
     const why = decided.map((d) => d.why).find((w): w is string => typeof w === 'string' && WHY.test(w));
-    return { page: box.page, row: box.row, column: box.column, read, kept: outcome === 'undecided' ? null : codeOf(kept), outcome, ...(why != null ? { why } : {}) };
+    const keptStamp = outcome === 'undecided' ? undefined : stampOf(kept);
+    return {
+      page: box.page,
+      row: box.row,
+      column: box.column,
+      read,
+      kept: outcome === 'undecided' ? null : codeOf(kept),
+      ...(readStamp != null ? { readStamp } : {}),
+      ...(keptStamp != null ? { keptStamp } : {}),
+      outcome,
+      ...(why != null ? { why } : {})
+    };
   });
   return { format: 'hds-reader-corrections/1', chartIdHash, engineVersion, kbVersion, boxes: out };
 }

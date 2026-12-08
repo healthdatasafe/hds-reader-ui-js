@@ -270,7 +270,8 @@ const corrections = await correctionExport(client.recording!, run.store.all());
   would wait sends nothing and is `idle` again. `unknown` (an older engine, no answer, a replay) offers everything: the
   server decides. No number is shown.
 - **Corrections**: `correctionExport` gives per box its page, row, column, the code read, the code kept, the outcome and
-  a reason code, with the chart's SHA-256 and the engine and KB versions. Codes only: no picture, no date, no free text.
+  a reason code, with the chart's SHA-256 and the engine and KB versions; a box's stamp apart, by its id (`readStamp`,
+  `keptStamp`). Codes only: no picture, no date, no free text.
 - **The app key** is held by the host; a browser app pasting one is an exception to hds-lib's "keys on a backend" (a
   dedicated low-cap demo key).
 
