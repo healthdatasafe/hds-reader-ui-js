@@ -48,7 +48,8 @@ export function toAnswerIn (questionId: string, a: QuestionAnswer): ReaderAnswer
  * 0.17.0 (data-model 4.78.0, D97): a box's stamp is confirmed or corrected only when the call names it in `stampsShown`
  * (the stamps the screen showed, each with its colour and its box's crop; a row's or a day's confirm of the codes never
  * covers one), else refused `stamp-not-shown`; a box asked `stamp-differs` is confirmed whole, every open part named, else
- * its asks are refused `not-whole-box`. As hds-lib 2.122.0 `acceptProposedValues`, in that order.
+ * its asks are refused `not-whole-box`. As hds-lib 2.122.0 `acceptProposedValues`, in that order. 0.18.0 (data-model 4.79.0,
+ * D116): a yellow or yellow + baby stamp as any other, as hds-lib 2.123.0.
  */
 export function sessionActions (o: SessionActionsOptions): ConversationActions {
   const ok: ConversationOutcome = { ok: true };

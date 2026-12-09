@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.18.0] - 2026-12-09
+- Changed (plan 128 D116, data-model 4.79.0): a yellow or yellow + baby sticker is shown and confirmed as any other. Nothing in this lib refused or hid one; `sessionActions` takes it as any stamp (`stampsShown`, `stamp-differs` whole), `ToneMark` draws it with its name, as hds-lib 2.123.0 and hds-forms-js 0.89.0 now do. Tests for both.
+- Changed: peer dependencies `hds-lib` ≥ 2.123.0, `hds-forms-js` ≥ 0.89.0; dev pins hds-lib 2.123.0, hds-forms-js 0.89.0.
+
 ## [0.17.0] - 2026-12-08
 - Added (plan 128 D97, data-model 4.78.0): a box's stamp (sticker). `sessionActions` confirms or corrects a stamp only when the call names it in `stampsShown` (hds-forms-js 0.88.0's row sticker strip, day line and cards pass it), else refuses it `stamp-not-shown`: a row's or a day's confirm of the codes never covers one. A box asked `stamp-differs` is confirmed whole, every open part named, else its asks are refused `not-whole-box`; a `correct` covers one part. As hds-lib 2.122.0's `acceptProposedValues`, in the same order. Corrections of a stamp come from hds-forms-js's `StampGridPicker`.
 - Added: `stamp-differs` in `BOX_REASONS` (`reasonOf`, `ReasonBadge`; "≠" under `ToneMark`), text `reason.stamp-differs` (en, fr, pt-BR, as hds-forms-js words it).

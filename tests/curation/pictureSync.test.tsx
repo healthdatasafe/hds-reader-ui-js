@@ -116,6 +116,17 @@ describe('reasonOf', () => {
     view.unmount();
   });
 
+  it('ToneMark draws a yellow or yellow + baby sticker as any other (D116)', () => {
+    for (const stamp of ['yellow', 'yellow-baby']) {
+      expect(stampOfDay([{ content: { method: 'creighton', stamp } }])).toEqual({ method: 'creighton', stamp });
+      const view = render(<ToneMark tone='problem' reason='stamp-differs' stamp={{ method: 'creighton', stamp }} />);
+      const mark = view.container.querySelector('[data-reason="stamp-differs"]')!;
+      expect(mark.getAttribute('title')).toMatch(/^To settle · Sticker and writing differ · \S/);
+      expect(mark.querySelector(`[data-stamp-swatch="${stamp}"]`)).not.toBeNull();
+      view.unmount();
+    }
+  });
+
   it('ToneMark says the reason in a cell: "?" under the mark, its words for a screen reader and on hover', () => {
     const view = render(<><ToneMark tone='problem' reason='marked-unsure' /><ToneMark tone='check' /></>);
     const marked = view.container.querySelector('[data-reason="marked-unsure"]')!;
