@@ -113,6 +113,28 @@ describe('sessionActions', () => {
     expect(fresh.all().map((d) => [d.candidateId, d.action])).toEqual([['d-1-7m', 'confirm'], ['d-1-7s', 'confirm']]);
   });
 
+  it('confirms or corrects a yellow or yellow + baby stamp as any other (D116)', async () => {
+    const view = structuredClone(lastDraft());
+    const g = view.values.find((v: any) => v.candidateId === 'g-1-1');
+    const stampProposal = (name: string) => ({ itemKey: 'fertility-cycles-chart-stamp', type: 'fertility/chart-stamp-v1', content: { method: 'creighton', stamp: name }, time: g.proposal.time });
+    const box7 = { grid: { row: 1, column: 7 }, anchor: { ...g.anchor, bbox: [70, 10, 5, 5] } };
+    view.values.push(
+      { ...structuredClone(g), candidateId: 'st-1-1', status: 'check', proposal: stampProposal('yellow') },
+      { ...structuredClone(g), ...box7, candidateId: 'd-1-7m', status: 'ask', reason: 'stamp-differs', proposal: { ...mucus('10KL'), time: g.proposal.time + 6 * 86400 } },
+      { ...structuredClone(g), ...box7, candidateId: 'd-1-7s', status: 'ask', reason: 'stamp-differs', proposal: { ...stampProposal('yellow-baby'), time: g.proposal.time + 6 * 86400 } }
+    );
+    const store = createDecisionStore();
+    const actions = sessionActions({ session: fakeSession(), sessionId: 's', documentId: 'd', store, proposedValues: proposedOf(view) });
+    // not shown: refused as any stamp; shown: taken
+    expect(await actions.confirm(['st-1-1'], 1)).toEqual({ ok: true, refused: [{ candidateId: 'st-1-1', reason: 'stamp-not-shown' }] });
+    expect(await actions.confirm(['st-1-1'], 1, undefined, ['st-1-1'])).toEqual({ ok: true });
+    // a box asked `stamp-differs` with a yellow + baby sticker: confirmed whole, the sticker shown
+    expect(await actions.confirm(['d-1-7m', 'd-1-7s'], 1, undefined, ['d-1-7s'])).toEqual({ ok: true });
+    // corrected to a yellow one, shown
+    expect(await actions.correct('st-1-1', stampProposal('yellow-baby'), 1, undefined, ['st-1-1'])).toEqual({ ok: true });
+    expect(store.all().map((d) => [d.candidateId, d.action])).toEqual([['d-1-7m', 'confirm'], ['d-1-7s', 'confirm'], ['st-1-1', 'correct']]);
+  });
+
   it('lays a confirm or correct over a "?" box with a reading, never over a value with nothing to confirm', () => {
     const conv = readerSession.toDocumentConversation(draftWithAsk(), 'd-synth-chart-1', { at: 1 });
     const over = withDecisions(conv, [{ candidateId: 'a-1-5', action: 'confirm' }, { candidateId: 'a-1-6', action: 'confirm' }, { candidateId: 'n-1-4', action: 'correct', correction: mucus('6C') }, { candidateId: 'g-1-1', action: 'confirm' }]);

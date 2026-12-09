@@ -1,6 +1,6 @@
 {
   "name": "hds-reader-ui",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "HDS Reader UI — chart-control tools (workspace, picture, row days) and the Creighton chart model, for apps that check what the HDS Reader read",
   "type": "module",
   "main": "js/index.js",
@@ -78,8 +78,8 @@
   ],
   "peerDependencies": {
     "hds-feminine-cycle-ui": "github:healthdatasafe/hds-feminine-cycle-ui#semver:>=0.23.0",
-    "hds-forms-js": "github:healthdatasafe/hds-forms-js#semver:>=0.88.0",
-    "hds-lib": "github:healthdatasafe/hds-lib-js#semver:>=2.122.0",
+    "hds-forms-js": "github:healthdatasafe/hds-forms-js#semver:>=0.89.0",
+    "hds-lib": "github:healthdatasafe/hds-lib-js#semver:>=2.123.0",
     "react": ">=19",
     "react-dom": ">=19"
   },
@@ -94,8 +94,8 @@
     "globals": "^15.14.0",
     "happy-dom": "^21.0.4",
     "hds-feminine-cycle-ui": "github:healthdatasafe/hds-feminine-cycle-ui#0.23.0",
-    "hds-forms-js": "github:healthdatasafe/hds-forms-js#0.88.0",
-    "hds-lib": "github:healthdatasafe/hds-lib-js#2.122.0",
+    "hds-forms-js": "github:healthdatasafe/hds-forms-js#0.89.0",
+    "hds-lib": "github:healthdatasafe/hds-lib-js#2.123.0",
     "neostandard": "^0.14.1",
     "pdfjs-dist": "6.4.299",
     "react": "^19.0.0",
