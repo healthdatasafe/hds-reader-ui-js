@@ -18,6 +18,33 @@ describe('scoreChart: HDS3\'s parity vectors', () => {
   });
 });
 
+describe('scoreChart: the intercourse mark, apart (set v3, HDS3\'s round 19 rule)', () => {
+  const cell = (column: number, proposal: Record<string, unknown>, status = 'clear'): DraftCell => ({ grid: { row: 1, column }, status, proposal: proposal as any });
+  it('scores each truth mark read, held, not read or absent, and an I read where the truth has none as WRONG; the four parts as before', () => {
+    const truth = { cells: [
+      { row: 0, column: 1, code: '2', intercourse: true },
+      { row: 0, column: 2, code: '2', intercourse: true },
+      { row: 0, column: 3, code: '2', intercourse: true },
+      { row: 0, column: 4, code: '2', intercourse: true },
+      { row: 0, column: 5, code: '2' }
+    ] as TruthCell[] };
+    const draft = { cells: [cell(1, { code: '2', intercourse: 'I' }), cell(2, { code: '2' }), { grid: { row: 1, column: 3 }, status: 'not-read' }, cell(5, { code: '2', intercourse: 'I' })] };
+    const score = scoreChart(draft, truth);
+    expect(score.boxes).toEqual(['exact', 'exact', 'not-read', 'absent', 'exact']);
+    expect(score.intercourse?.tally).toEqual({ exact: 1, held: 1, 'not-read': 1, absent: 1, WRONG: 1 });
+  });
+  it('adds nothing to a chart with no mark', () => {
+    expect('intercourse' in scoreChart({ cells: [cell(1, { code: '2' })] }, { cells: [{ row: 0, column: 1, code: '2' }] })).toBe(false);
+  });
+  it('reads the engine\'s intercourse part on a box, never into its code', () => {
+    const view: any = { values: [
+      { candidateId: 'a', grid: { row: 1, column: 1 }, status: 'clear', proposal: { itemKey: 'body-vulva-bleeding', content: 0.2 } },
+      { candidateId: 'b', grid: { row: 1, column: 1 }, status: 'check', proposal: { itemKey: 'fertility-sexual-activity', content: 'unspecified' } }
+    ] };
+    expect(draftCellsOf(view)).toEqual([{ grid: { row: 1, column: 1 }, status: 'check', proposal: { bleeding: ['VL'], intercourse: 'I' } }]);
+  });
+});
+
 describe('partsOfNotation', () => {
   it('splits a code as written', () => {
     expect(partsOfNotation('L 6C X1')).toEqual({ bleeding: ['L'], code: '6C', frequency: 'X1' });

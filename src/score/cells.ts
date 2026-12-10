@@ -3,6 +3,10 @@ import { bleedingOf } from '../creighton/draft';
 import { notationOf } from '../creighton/notation';
 import type { DraftCell, ScoreParts, TruthCell } from './rule';
 
+/** The engine's intercourse part (plan 128 D118): scored apart, never in the code's notation */
+const INTERCOURSE_ITEM = 'fertility-sexual-activity';
+const isIntercourse = (p: DraftPart): boolean => p.proposal?.itemKey === INTERCOURSE_ITEM;
+
 /**
  * A session's draft and a truth chart as the boxes `scoreChart` takes.
  *
@@ -78,10 +82,11 @@ export function cellOfBox (box: DraftBox): DraftCell {
   const grid = { row: box.row, column: box.column };
   const read = box.parts.filter((p) => !notRead(p));
   if (read.length === 0) return { grid, status: 'not-read' };
+  const marked = read.some(isIntercourse);
   return {
     grid,
     status: read.some((p) => p.status !== 'clear') ? 'check' : 'clear',
-    proposal: partsOfNotation(notationOfValues(read.flatMap((p) => eventOf(p.proposal)))),
+    proposal: { ...partsOfNotation(notationOfValues(read.filter((p) => !isIntercourse(p)).flatMap((p) => eventOf(p.proposal)))), ...(marked ? { intercourse: 'I' as const } : {}) },
     ...(read.length < box.parts.length ? { partlyRead: true } : {})
   };
 }
