@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useReaderUi, useReaderUiText } from '../config';
+import { useReaderUiText } from '../config';
 import { usePictureShown, type PictureFocus } from './Workspace';
 import { ReasonBadge, TONE_RGB } from './tones';
 import { useDragPan } from './dragPan';
@@ -25,9 +25,8 @@ export function Picture ({ fallback, url = null, alt = '' }: PictureProps) {
 }
 
 const SCALES = [1, 1.5, 2, 3, 4];
-function savedIntensity (key: string): number {
-  try { const v = Number(localStorage.getItem(key)); return Number.isFinite(v) && v >= 0 && v <= 100 && localStorage.getItem(key) != null ? v : 35; } catch { return 35; }
-}
+/** How strongly the selected box is covered, fixed (perki 2026-12-10: no slider; the states are shown in the digital chart) */
+const INTENSITY = 35;
 
 /**
  * The picture at a chosen zoom, the box in hand framed and brought into view; a click on a box selects it (its digital day
@@ -35,14 +34,9 @@ function savedIntensity (key: string): number {
  */
 function MarkedPicture ({ focus }: { focus: PictureFocus }) {
   const t = useReaderUiText();
-  const { storageKeys } = useReaderUi();
   const [zoom, setZoom] = useState(2);
   const scale = SCALES[zoom];
-  // how strongly the selected box is covered (on the picture only the selected box is marked; the states are shown in the
-  // digital chart), kept on this device
-  const [intensity, setIntensity] = useState(() => savedIntensity(storageKeys.intensity));
-  useEffect(() => { try { localStorage.setItem(storageKeys.intensity, String(intensity)); } catch { /* a convenience only */ } }, [intensity, storageKeys.intensity]);
-  const fill = (rgb: string, k = 1) => `rgb(${rgb} / ${Math.min(1, (intensity / 100) * k)})`;
+  const fill = (rgb: string, k = 1) => `rgb(${rgb} / ${Math.min(1, (INTENSITY / 100) * k)})`;
   const frame = useRef<HTMLDivElement | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
   useDragPan(scroller);
@@ -54,10 +48,6 @@ function MarkedPicture ({ focus }: { focus: PictureFocus }) {
     <div className='flex min-h-0 flex-1 flex-col'>
       <div className='mb-2 flex flex-wrap items-center gap-2' role='toolbar' aria-label={t('workspace.viewer.tools')}>
         <span className='grow text-sm font-medium'>{focus.label}{focus.reason != null && <ReasonBadge reason={focus.reason} className='ml-2' />}</span>
-        <label className='flex items-center gap-1 text-xs text-reader-text-muted'>
-          {t('workspace.intensity')}
-          <input type='range' min={0} max={100} step={5} value={intensity} onChange={(e) => setIntensity(Number(e.target.value))} className='w-20' />
-        </label>
         <button type='button' className='rounded-md border border-reader-outline px-2 py-0.5 text-sm' onClick={() => setZoom(Math.max(0, zoom - 1))} disabled={zoom === 0} aria-label={t('workspace.viewer.zoomOut')}>−</button>
         <span className='text-xs text-reader-text-muted' aria-live='polite'>{Math.round(scale * 100)} %</span>
         <button type='button' className='rounded-md border border-reader-outline px-2 py-0.5 text-sm' onClick={() => setZoom(Math.min(SCALES.length - 1, zoom + 1))} disabled={zoom === SCALES.length - 1} aria-label={t('workspace.viewer.zoomIn')}>+</button>

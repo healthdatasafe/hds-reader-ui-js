@@ -140,10 +140,11 @@ describe('the picture zone', () => {
     expect((byLabel(view.container, 'Day 1 · Done') as HTMLElement).style.left).toBe('30%');
     view.unmount();
   });
-  it('keeps the overlay intensity under its key', () => {
+  it('has no intensity slider: the overlay keeps its fixed intensity (perki 2026-12-10)', () => {
     screen(false);
     const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<Task onPick={() => {}} />} document={null} />);
-    expect(localStorage.getItem('curation-overlay-intensity')).toBe('35');
+    expect(view.container.querySelector('input[type="range"]')).toBeNull();
+    expect(view.container.textContent).not.toContain('Intensity');
     view.unmount();
   });
 });

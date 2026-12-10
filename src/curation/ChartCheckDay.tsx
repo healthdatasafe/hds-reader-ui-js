@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { ProposedValueView } from 'hds-lib';
 import type { ChartCycle, ChartDay } from 'hds-feminine-cycle-ui';
-import { AskCard, boxMismatchText, conversationText as tx, dayText, StampSwatch, stampLabel, stampOf, ValueCorrectionEditor, type ChartDayRef, type ChartRowRef, type ConversationActions } from 'hds-forms-js/conversation';
+import { AskCard, boxMismatchText, conversationText as tx, dayText, type ChartDayRef, type ChartRowRef, type ConversationActions } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 import { ReasonBadge, type BoxReason } from './tones';
 import { DayEditor, StateLine, type ChartCheckEnter, type ChartCheckReplace } from './ChartCheckEditor';
-import { ACT, CARD, GHOST, NAV, SMALL, cx, lineText, refusalText, valuesOf, type ChartCheckAct, type ChartCheckItems } from './chartCheckParts';
+import { CARD, GHOST, NAV, cx, refusalText, valuesOf, type ChartCheckAct, type ChartCheckItems } from './chartCheckParts';
 
 export interface DayDetailProps {
   cycle: ChartCycle<any>;
@@ -34,8 +34,8 @@ export interface DayDetailProps {
 
 /**
  * The selected day: its day (changed only on a row's first day), whether she already has it (the same, or her version
- * beside), and always HDS's Creighton entry filled with what was read; a "?" box on HDS's `AskCard`, the box's sticker on
- * its own line (confirmed with `stampsShown`). Navigation: previous, next, next to treat.
+ * beside), and always HDS's Creighton entry filled with what was read, the box's sticker among its choices (confirmed with
+ * `stampsShown`); a "?" box on HDS's `AskCard`. Navigation: previous, next, next to treat.
  */
 export function DayDetail ({ cycle, day, dayRef, reason, pvs, lang, contactName, can, actions, busy, refused, shownAt, items, onEnter, onReplace, onEditRowDay, herNotation, act, onPrevious, onNext, onNextToTreat, onClose }: DayDetailProps) {
   const t = useReaderUiText();
@@ -53,14 +53,12 @@ export function DayDetail ({ cycle, day, dayRef, reason, pvs, lang, contactName,
   const askAt = shownAt(askPvs.map((pv) => pv.candidateId));
   // "Enter this day" on a "?" box with no reading: the day's own entry, typed values sent as entries pointing at the box
   const [entering, setEntering] = useState<string[] | null>(null);
-  const editIds = entering != null ? [...entering, ...ids] : ids;
+  // the box's sticker, still open: answered in the entry, among the method's stickers (confirmed only with it in `stampsShown`)
+  const openStampPvs = (dayRef?.stampIds ?? []).map((id) => pvs.get(id)).filter((pv): pv is ProposedValueView => pv != null && pv.state === 'open' && pv.item.content.proposal != null);
+  const openStamps = openStampPvs.map((pv) => pv.candidateId);
+  const editIds = [...(entering ?? []), ...ids, ...openStamps];
   const editAt = shownAt(editIds);
-  // the box's sticker: confirmed or changed only with it in `stampsShown`
-  const stampPvs = (dayRef?.stampIds ?? []).map((id) => pvs.get(id)).filter((pv): pv is ProposedValueView => pv != null);
-  const openStamps = stampPvs.filter((pv) => pv.state === 'open').map((pv) => pv.candidateId);
-  const stampAt = shownAt(openStamps);
-  const [stampCorrecting, setStampCorrecting] = useState<string | null>(null);
-  const settled = open.length === 0 && notReadIds.length === 0 && entering == null;
+  const settled = open.length === 0 && openStamps.length === 0 && notReadIds.length === 0 && entering == null;
   const rowNumber = (cycle.ref as ChartRowRef | undefined)?.row ?? cycle.row ?? 0;
   const herText = hers.length > 0 ? herNotation?.(hers) ?? '' : '';
   return (
@@ -97,46 +95,11 @@ export function DayDetail ({ cycle, day, dayRef, reason, pvs, lang, contactName,
           />
         </div>
       )}
-      {/* the box's sticker: its swatch on its own line, never in the codes' confirm */}
-      {stampPvs.length > 0 && (
-        <div className='space-y-2' data-chart-day-stamps=''>
-          {stampPvs.map((pv) => {
-            const s = stampOf(pv.item.content.proposal);
-            const id = pv.candidateId;
-            const answerable = actions != null && openStamps.includes(id);
-            return (
-              <div key={id} data-chart-stamp={id}>
-                <p className='flex flex-wrap items-center gap-2 text-sm'>
-                  <span>{tx('stamp.line', { stamp: s != null ? stampLabel(s.method, s.stamp) : lineText(pv.item.content) })}</span>
-                  {s != null && <StampSwatch method={s.method} stamp={s.stamp} named={false} size={24} />}
-                </p>
-                {pv.state === 'confirmed' && <p className={SMALL}>{tx('state.confirmed')}</p>}
-                {pv.state === 'corrected' && <p className={SMALL}>{tx('state.corrected')}</p>}
-                {answerable && stampCorrecting === id && pv.item.content.proposal != null && (
-                  <ValueCorrectionEditor
-                    proposal={pv.item.content.proposal}
-                    busy={busy}
-                    onSubmit={(correction) => { act([id], () => actions!.correct(id, correction, stampAt, undefined, [id])); }}
-                    onCancel={() => setStampCorrecting(null)}
-                  />
-                )}
-                {answerable && stampCorrecting !== id && (
-                  <div className='flex flex-wrap gap-1'>
-                    <button type='button' className={ACT} disabled={!can || !dated} data-stamp-confirm={id} onClick={() => { act([id], () => actions!.confirm([id], stampAt, undefined, [id])); }}>{tx('stamp.confirm')}</button>
-                    <button type='button' className={NAV} disabled={!can || !dated} data-stamp-change={id} onClick={() => setStampCorrecting(id)}>{tx('ask.changeStamp')}</button>
-                    <button type='button' className={NAV} disabled={!can} data-stamp-skip={id} onClick={() => { act([id], () => actions!.dismiss([id], 'skip', stampAt)); }}>{tx('stamp.skip')}</button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {(askPvs.length === 0 || ids.length > 0 || entering != null) && (actions != null
+      {(askPvs.length === 0 || ids.length > 0 || openStamps.length > 0 || entering != null) && (actions != null
         ? (
           <DayEditor
-            key={`${ids.join(',')}|${settled ? 'settled' : 'open'}|${entering?.join(',') ?? ''}`}
-            read={open} notReadIds={entering != null ? [...entering, ...notReadIds] : notReadIds} date={day.date ?? null} hers={hers.length > 0} same={day.relation === 'same' || (settled && hers.length > 0)} herText={herText}
+            key={`${ids.join(',')}|${openStamps.join(',')}|${settled ? 'settled' : 'open'}|${entering?.join(',') ?? ''}`}
+            read={open} stamps={openStampPvs} notReadIds={entering != null ? [...entering, ...notReadIds] : notReadIds} date={day.date ?? null} hers={hers.length > 0} same={day.relation === 'same' || (settled && hers.length > 0)} herText={herText}
             initial={settled ? (hers.length > 0 ? valuesOf(hers, items) : valuesOf(read.map((pv) => ({ ...pv.item.content.proposal, streamIds: [] })), items)) : undefined} settled={settled}
             onEnter={onEnter} onReplace={onReplace} can={can && dated} busy={busy} act={act} at={editAt} actions={actions} skipIds={editIds} items={items}
           />

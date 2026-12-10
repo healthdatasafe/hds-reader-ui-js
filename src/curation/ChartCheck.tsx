@@ -6,7 +6,7 @@ import { chartDraftOf, confirmsValues, conversationText as tx, dayText, shownAtO
 import { useReaderUiText } from '../config';
 import { InZone, usePictureFocus, type PictureBox } from './Workspace';
 import { reasonOf } from './PictureSync';
-import { ToneLegend, ToneMark, type Tone } from './tones';
+import { TONE_RGB, ToneLegend, ToneMark, type Tone } from './tones';
 import { DayDetail } from './ChartCheckDay';
 import type { ChartCheckEnter, ChartCheckReplace } from './ChartCheckEditor';
 import { CARD, GHOST, OUTLINE, PRIMARY, cx, frequencyMissing, localToday, type ChartCheckItems } from './chartCheckParts';
@@ -251,10 +251,13 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
     const r = refOf(d);
     const tone = toneHere(c, d);
     const refusedHere = r != null && [...r.candidateIds, ...r.notReadIds].some((id) => refusedSet.has(id));
-    if (tone == null && !refusedHere) return null;
+    // a sticker validated (confirmed or changed) is flagged on its day, green, while the day's codes may still be open
+    const stampDone = tone !== 'done' && (r?.stampIds ?? []).some((id) => ['confirmed', 'corrected'].includes(pvs.get(id)?.state ?? ''));
+    if (tone == null && !refusedHere && !stampDone) return null;
     return (
       <>
         {tone != null && <ToneMark tone={tone} reason={r == null ? null : reasonOf(r, conversation)} />}
+        {stampDone && <span className='mt-0.5 block h-1.5 w-full rounded-full' style={{ background: `rgb(${TONE_RGB.done})` }} data-stamp-done='' title={t('workspace.stampDone')}><span className='sr-only'>{t('workspace.stampDone')}</span></span>}
         {refusedHere && <span className='block text-xs font-bold text-reader-error-text' data-chart-refused=''><span aria-hidden='true'>!</span><span className='sr-only'>{tx('chart.refusedMark')}</span></span>}
       </>
     );

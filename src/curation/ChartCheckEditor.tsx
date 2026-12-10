@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { ProposedValueView } from 'hds-lib';
 import { HDSFormField, MethodNotationPicker } from 'hds-forms-js';
-import { RECORDED_PEAK_ITEM } from 'hds-feminine-cycle-ui';
-import { conversationText as tx, type ConversationActions, type ConversationOutcome } from 'hds-forms-js/conversation';
+import { CHART_STAMP_ITEM, RECORDED_PEAK_ITEM, registry, stampChoices } from 'hds-feminine-cycle-ui';
+import { conversationText as tx, StampSwatch, stampOf, type ConversationActions, type ConversationOutcome } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 import { useChartNotation } from '../creighton/useChartNotation';
 import { ACT, NAV, SMALL, present, sameValue, type ChartCheckAct, type ChartCheckItems, type DayState } from './chartCheckParts';
@@ -27,6 +27,8 @@ export function StateLine ({ state, herText }: { state: DayState; herText: strin
 
 export interface DayEditorProps {
   read: ProposedValueView[];
+  /** The box's sticker as read, still open: answered here among the method's stickers, sent with `stampsShown` */
+  stamps?: ProposedValueView[];
   notReadIds?: string[];
   date?: string | null;
   hers: boolean;
@@ -52,10 +54,17 @@ export interface DayEditorProps {
  * unless changed; hers otherwise or changed, "Save and replace hers" (`onReplace`). "Clear": no data that day. A change
  * can be undone back to what was read.
  */
-export function DayEditor ({ read, notReadIds = [], date = null, hers, same, herText, initial, settled = false, onEnter, onReplace, can, busy, act, at, actions, skipIds, items }: DayEditorProps) {
+export function DayEditor ({ read, stamps = [], notReadIds = [], date = null, hers, same, herText, initial, settled = false, onEnter, onReplace, can, busy, act, at, actions, skipIds, items }: DayEditorProps) {
   const t = useReaderUiText();
   const notation = useChartNotation();
-  const seed = useMemo(() => initial ?? Object.fromEntries(read.map((pv) => [pv.item.content.proposal.itemKey, pv.item.content.proposal.content ?? true])) as Record<string, unknown>, [read, initial]);
+  const seed = useMemo((): Record<string, unknown> => {
+    const base = initial ?? Object.fromEntries(read.map((pv) => [pv.item.content.proposal.itemKey, pv.item.content.proposal.content ?? true])) as Record<string, unknown>;
+    const stamp = stamps[0]?.item.content.proposal?.content;
+    return stamp != null ? { ...base, [CHART_STAMP_ITEM]: stamp } : base;
+  }, [read, initial, stamps]);
+  // the sticker's choices: the method's own, as on her chart (perki 2026-12-10: in the entry, like the codes)
+  const stampMethod = stampOf(stamps[0]?.item.content.proposal)?.method ?? null;
+  const choices = useMemo(() => { const rep = stampMethod != null ? registry.get(stampMethod) : null; return rep == null ? [] : stampChoices(rep); }, [stampMethod]);
   const [values, setValues] = useState<Record<string, unknown>>(seed);
   const [valid, setValid] = useState(true);
   const [pickerKey, setPickerKey] = useState(0);
@@ -64,7 +73,8 @@ export function DayEditor ({ read, notReadIds = [], date = null, hers, same, her
   const added = Object.keys(values).filter((k) => present(values[k]) && !(k in seed));
   const canAdd = notReadIds.length > 0 && onEnter != null && date != null;
   const typeOf = (k: string): string => { try { return items.forKey(k)?.eventTypes?.[0] ?? ''; } catch { return ''; } };
-  const allIds = [...read.map((pv) => pv.candidateId), ...notReadIds];
+  const stampIds = stamps.map((pv) => pv.candidateId);
+  const allIds = [...read.map((pv) => pv.candidateId), ...stampIds, ...notReadIds];
 
   // sent as read or as changed (her record holds nothing that day)
   const send = async (): Promise<ConversationOutcome> => {
@@ -86,6 +96,14 @@ export function DayEditor ({ read, notReadIds = [], date = null, hers, same, her
     if (keep.length > 0) take(await actions.confirm(keep, at), keep);
     for (const f of fixes) take(await actions.correct(f.id, f.correction as any, at), [f.id]);
     if (drop.length > 0) take(await actions.dismiss(drop, 'skip', at), drop);
+    // the sticker: kept, changed or none, always with itself shown (`stampsShown`)
+    for (const pv of stamps) {
+      const id = pv.candidateId;
+      const v = values[CHART_STAMP_ITEM];
+      if (!present(v)) take(await actions.dismiss([id], 'skip', at), [id]);
+      else if (sameValue(v, seed[CHART_STAMP_ITEM])) take(await actions.confirm([id], at, undefined, [id]), [id]);
+      else take(await actions.correct(id, { itemKey: CHART_STAMP_ITEM, type: pv.item.content.proposal.type, content: v } as any, at, undefined, [id]), [id]);
+    }
     if (added.length > 0 && onEnter != null && date != null) {
       const time = Date.parse(`${date}T12:00:00Z`) / 1000;
       const entries = added.map((k) => ({ candidateId: notReadIds[0], value: { itemKey: k, type: typeOf(k), content: values[k] === true ? null : values[k] }, time }));
@@ -105,7 +123,7 @@ export function DayEditor ({ read, notReadIds = [], date = null, hers, same, her
   const filled = Object.values(values).some(present);
   let main: { label: string; run: () => Promise<ConversationOutcome>; ok: boolean };
   if (settled && !hers) main = { label: t('workspace.save'), run: send, ok: false }; // sent already, hers to save: nothing more here
-  else if (!hers) main = { label: t(changed || read.length === 0 ? 'workspace.save' : 'workspace.validate'), run: send, ok: read.length > 0 || added.length > 0 };
+  else if (!hers) main = { label: t(changed || read.length === 0 ? 'workspace.save' : 'workspace.validate'), run: send, ok: read.length > 0 || stamps.length > 0 || added.length > 0 };
   // her value is replaced only by something: what was read and differs from hers, or what was typed; never by an empty
   // form (that would take hers out: "Clear" is for the reading, not her records)
   else if ((read.length > 0 && !same) || changed) main = { label: t('workspace.saveReplace'), run: replace, ok: filled && onReplace != null };
@@ -123,6 +141,22 @@ export function DayEditor ({ read, notReadIds = [], date = null, hers, same, her
       {notation.status !== 'ready'
         ? (notation.status === 'none' ? <p className={SMALL}>{tx('failed')}</p> : null)
         : <MethodNotationPicker key={pickerKey} notation={notation} values={values} onChange={(patch, st) => { setValues((v) => { const next = { ...v }; for (const [kk, x] of Object.entries(patch)) { if (x === undefined) delete next[kk]; else next[kk] = x; } return next; }); setValid(st.valid || st.empty); }} dayContext={{ isPeak: values[RECORDED_PEAK_ITEM] === true }} />}
+      {stamps.length > 0 && stampMethod != null && (
+        <fieldset className='space-y-1' data-day-stamp=''>
+          <legend className='text-sm font-medium'>{t('workspace.stamp')}</legend>
+          <div className='flex flex-wrap gap-1'>
+            {[null, ...choices.map((c) => c.id)].map((id) => {
+              const on = id == null ? !present(values[CHART_STAMP_ITEM]) : stampOf({ content: values[CHART_STAMP_ITEM] } as any)?.stamp === id;
+              return (
+                <label key={id ?? 'none'} className={`flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-xs ${on ? 'border-reader-accent ring-1 ring-reader-accent' : 'border-reader-outline'}`}>
+                  <input type='radio' className='sr-only' name={`stamp-${stampIds.join('-')}`} checked={on} disabled={busy} onChange={() => setValues((x) => { const next = { ...x }; if (id == null) delete next[CHART_STAMP_ITEM]; else next[CHART_STAMP_ITEM] = { method: stampMethod, stamp: id }; return next; })} />
+                  {id == null ? t('workspace.noStamp') : <StampSwatch method={stampMethod} stamp={id} size={22} />}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
       {peakItem != null && <HDSFormField key={`peak-${pickerKey}`} itemData={peakItem.data} itemKey={RECORDED_PEAK_ITEM} value={values[RECORDED_PEAK_ITEM] === true} onChange={(v: unknown) => setValues((x) => ({ ...x, [RECORDED_PEAK_ITEM]: v === true }))} />}
     </div>
   );

@@ -119,16 +119,58 @@ describe('ChartCheck', () => {
     click(view.container.querySelector('[data-chart-day] [data-next-to-treat]'));
     click(view.container.querySelector('[data-chart-day] [data-next-to-treat]'));
     expect(view.container.querySelector('[data-chart-day]')?.getAttribute('data-chart-day')).toMatch(/:3$/);
-    // the sticker, on its own line
-    const stampLine = view.container.querySelector('[data-chart-stamp="s-3"]');
-    expect(stampLine?.textContent).toContain('Sticker: Green');
-    await press(stampLine!.querySelector('[data-stamp-confirm]'));
-    expect(actions.confirm).toHaveBeenCalledTimes(1);
-    const [ids, shownAt, note, stampsShown] = actions.confirm.mock.calls[0];
-    expect(ids).toEqual(['s-3']);
+    // the sticker, in the entry among the method's stickers (no line of its own), the one read chosen
+    expect(view.container.querySelector('[data-chart-stamp]')).toBeNull();
+    const stampField = view.container.querySelector('[data-day-stamp]');
+    expect(stampField?.querySelector('legend')?.textContent).toBe('Sticker');
+    const checked = stampField!.querySelector('input:checked')!.closest('label')!;
+    expect(checked.querySelector('[data-stamp-swatch="green"]')).not.toBeNull();
+    // "Validate": the codes as read, the sticker with itself shown
+    await press(view.container.querySelector('[data-chart-day] [data-day-main]'));
+    const calls = actions.confirm.mock.calls;
+    expect(calls.map((c) => c[0])).toEqual([['g-3'], ['s-3']]);
+    expect(calls[0][3]).toBeUndefined();
+    const [, shownAt, note, stampsShown] = calls[1];
     expect(typeof shownAt).toBe('number');
     expect(note).toBeUndefined();
     expect(stampsShown).toEqual(['s-3']);
+    view.unmount();
+  });
+
+  it('a sticker changed in the entry is sent as a correction, with itself shown; "No sticker" sets it aside', async () => {
+    const actions = fakeActions();
+    const view = render(<ChartCheck conversation={conversationOf(datedView())} actions={actions} items={items} today='2026-02-01' />);
+    click(view.container.querySelector('[data-next-to-treat]'));
+    click(view.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+    click(view.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+    const other = [...view.container.querySelectorAll('[data-day-stamp] label')].find((l) => l.querySelector('[data-stamp-swatch="red"]'))!;
+    click(other.querySelector('input'));
+    await press(view.container.querySelector('[data-chart-day] [data-day-main]'));
+    expect(actions.correct).toHaveBeenCalledTimes(1);
+    const [id, correction, , , stampsShown] = actions.correct.mock.calls[0];
+    expect(id).toBe('s-3');
+    expect(correction).toEqual({ itemKey: 'fertility-cycles-chart-stamp', type: 'fertility-chart-stamp/method', content: { method: 'creighton', stamp: 'red' } });
+    expect(stampsShown).toEqual(['s-3']);
+    view.unmount();
+    const again = fakeActions();
+    const view2 = render(<ChartCheck conversation={conversationOf(datedView())} actions={again} items={items} today='2026-02-01' />);
+    click(view2.container.querySelector('[data-next-to-treat]'));
+    click(view2.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+    click(view2.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+    const none = [...view2.container.querySelectorAll('[data-day-stamp] label')].find((l) => l.textContent === 'No sticker')!;
+    click(none.querySelector('input'));
+    await press(view2.container.querySelector('[data-chart-day] [data-day-main]'));
+    expect(again.dismiss.mock.calls.map((c) => c[0])).toEqual([['s-3']]);
+    view2.unmount();
+  });
+
+  it('flags a validated sticker on its day, green, while the day\'s codes are still open', () => {
+    const v = datedView() as any;
+    v.values = v.values.map((x: any) => (x.candidateId === 's-3' ? { ...x, state: 'confirmed' } : x));
+    const view = render(<ChartCheck conversation={conversationOf(v)} actions={fakeActions()} items={items} today='2026-02-01' />);
+    const cells = [...view.container.querySelectorAll('.hdsfc-cell')];
+    expect(cells[2].querySelector('[data-stamp-done]')?.textContent).toBe('Sticker validated');
+    expect(cells[0].querySelector('[data-stamp-done]')).toBeNull();
     view.unmount();
   });
 
