@@ -9,7 +9,7 @@ import { answeredDayOf, datedRowDays } from './rowDates';
  * The first day of each row of the chart, one line a row ("Row 1 day: {date}", a pencil to change it). An answered day can
  * be changed while `canChange` says so; an open one is typed, prefilled with the suggested day. It holds no rule of its
  * own: what is suggested, refused or hinted comes from the host. Answers as HDS's own `QuestionCard` does (`confirm` with
- * the day at noon UTC, `skip`). A row's day is its question's answer; when the question carries none (a Reader session's
+ * the day at noon UTC, `skip`). A row skipped is done: "unknown", its pencil to give its day later. A row's day is its question's answer; when the question carries none (a Reader session's
  * conversation), the day its dated values give (`conversation`).
  *
  * With `conversation`, the rows' states come from hds-lib's `cmcConversation.gridRows` (0.4.0): a row whose day the reader
@@ -107,7 +107,9 @@ export function RowDays ({ rows, conversation, canChange, suggest, hint = () => 
         const openLabel = box != null ? t('reader.rowDayBox', { n, box }) : t('reader.rowDay', { n });
         const doneLabel = box != null ? t('reader.rowDayBoxDone', { n, box }) : t('reader.rowDay', { n });
         const day = answeredDayOf(q) ?? dated[q.item.id] ?? null;
-        const open = q.state !== 'answered' || editing === q.item.id || grid.get(q.item.id)?.state === 'day-not-kept';
+        // a row skipped ("Skip", set aside) is done: "unknown", with its pencil to give its day later (Easy-Monitor, 0.19.0)
+        const done = q.state === 'answered' || q.state === 'skipped';
+        const open = !done || editing === q.item.id || grid.get(q.item.id)?.state === 'day-not-kept';
         const suggested = suggest(q) ?? null;
         const value = typed[q.item.id] ?? (editing === q.item.id ? suggested ?? day : suggested) ?? '';
         const saveLabel = suggested != null && value === suggested ? t('reader.rowDayConfirm') : t('reader.rowDaySave');

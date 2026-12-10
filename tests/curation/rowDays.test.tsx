@@ -24,6 +24,24 @@ describe('the row days', () => {
     expect(view.container.querySelector('input')).toBeNull();
     view.unmount();
   });
+  it('show a skipped row as done: "unknown", no Skip, and its pencil to give its day later', () => {
+    const onAnswer = vi.fn();
+    const skipped: any = { ...q(2, 'open'), state: 'skipped' };
+    const view = render(<RowDays {...base} rows={[skipped]} suggest={() => null} onAnswer={onAnswer} />);
+    expect(view.container.textContent).toContain('Row 2 day: unknown');
+    expect(view.container.querySelector('input')).toBeNull();
+    expect(buttonText(view.container, 'Skip')).toBeNull();
+    click(byLabel(view.container, "Change row 2's day"));
+    const input = view.container.querySelector('input[type="date"]') as HTMLInputElement;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '2024-09-12');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(buttonText(view.container, 'Skip')).toBeNull();
+    click(buttonText(view.container, 'OK'));
+    expect(onAnswer).toHaveBeenLastCalledWith(skipped, { action: 'confirm', time: at('2024-09-12'), timePrecision: 'day' });
+    view.unmount();
+  });
   it('answer as HDS\'s QuestionCard does: the suggested day at noon UTC, or a skip', () => {
     const onAnswer = vi.fn();
     const rows = [q(2, 'open')];
