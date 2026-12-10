@@ -93,12 +93,14 @@ describe('what is written', () => {
       ['1-1-body-vulva-bleeding', '2024-06-01', 0.75],
       ['1-2-body-vulva-mucus-inspect', '2024-06-02', { vectors: { v: 1 }, source: { key: 'creighton', sourceData: '6C', annotations: { frequency: 'X2' } } }],
       ['1-2-body-vulva-bleeding', '2024-06-02', 0.2],
+      ['1-2-fertility-sexual-activity', '2024-06-02', 'unspecified'],
       ['1-4-body-vulva-mucus-inspect', '2024-06-04', { vectors: { v: 1 }, source: { key: 'creighton', sourceData: '10KL', annotations: { frequency: 'AD' } } }],
       ['1-4-fertility-cycles-peak-day', '2024-06-04', null]
     ]);
-    expect(keptAside).toBe(1);
+    // the intercourse mark is written (sexual activity, protection not stated; plan 128 D118), nothing kept aside
+    expect(keptAside).toBe(0);
     // the box of the paper's grid it was typed from, as HDS writes it for a read chart (hdsSourceGrid)
-    expect(values.map((x) => x.grid)).toEqual([{ row: 1, column: 1 }, { row: 1, column: 2 }, { row: 1, column: 2 }, { row: 1, column: 4 }, { row: 1, column: 4 }]);
+    expect(values.map((x) => x.grid)).toEqual([{ row: 1, column: 1 }, { row: 1, column: 2 }, { row: 1, column: 2 }, { row: 1, column: 2 }, { row: 1, column: 4 }, { row: 1, column: 4 }]);
   });
   it('writes every bleeding letter to the item the HDS notation names', async () => {
     const { values } = await toValues([row(['H', 'M', 'L 6C X1', 'VL 6C X1', 'B 6C X1'])], model, today);

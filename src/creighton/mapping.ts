@@ -2,6 +2,10 @@ import { RECORDED_PEAK_ITEM } from 'hds-feminine-cycle-ui';
 import type { ItemModel, LoadValue } from '../types';
 import { bleedingOf, dateOf, readRow, rowProblem, type Cell, type Codes, type NotationRecord, type Printed, type Row } from './draft';
 import { METHOD, OTHER_STAMP, STAMP_ITEM } from './stamps';
+
+/** The intercourse mark's item and option: the chart's "I" (or "R") says intercourse, never the protection (data-model 4.58.0) */
+export const INTERCOURSE_ITEM = 'fertility-sexual-activity';
+export const INTERCOURSE_UNSPECIFIED = 'unspecified';
 import { mucusItem } from './rows';
 
 /** What the HDS model gives: streams, types and vectors come from it, never from here. */
@@ -35,12 +39,13 @@ export function textForm (printed: Printed, mucus: unknown): NotationRecord {
 
 /**
  * A day as HDS's entry forms hold it, item by item: the notation picker's own record, else the typed text's (`mucus`: its
- * content); the Peak (HDS's checkbox item) and the stamp beside it. Intercourse has no HDS item (G-1), nor has a stamp the
- * method does not list: seen, counted, not written.
+ * content); the Peak (HDS's checkbox item), the intercourse mark ("I": sexual activity, protection not stated, as the chart
+ * never says it; plan 128 D118) and the stamp beside it. A stamp the method does not list is seen, counted, not written.
  */
 export function formOf (cell: Cell, mucus?: unknown): NotationRecord {
   const out: NotationRecord = cell.record != null ? { ...cell.record } : textForm(cell.printed, mucus);
   if (cell.printed.peak) out[RECORDED_PEAK_ITEM] = true;
+  if (cell.printed.intercourse && out[INTERCOURSE_ITEM] == null) out[INTERCOURSE_ITEM] = INTERCOURSE_UNSPECIFIED;
   if (cell.stamp !== '' && cell.stamp !== OTHER_STAMP) out[STAMP_ITEM] = { method: METHOD, stamp: cell.stamp };
   return out;
 }
@@ -62,7 +67,6 @@ export async function toValues (rows: Row[], model: Model, today: string): Promi
         mucus = { ...content, source: { ...content.source, ...sourceOf(printed, model.codes) } };
       }
       for (const { key, ...event } of model.write(formOf(cell, mucus))) values.push({ key: `${row.row}-${day}-${key}`, date: dateOf(row.startDate, day), grid: { row: row.row, column: day }, ...event });
-      if (printed.intercourse) keptAside++;
       if (stamp === OTHER_STAMP) keptAside++;
     }
   }

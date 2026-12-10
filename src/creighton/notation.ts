@@ -3,6 +3,7 @@ import { localizeText } from 'hds-lib';
 import { NOTATION_ITEMS, bleedingOf, type Cell, type NotationRecord } from './draft';
 import { creighton, mucusItem } from './rows';
 import { METHOD } from './stamps';
+import { INTERCOURSE_ITEM } from './mapping';
 
 const has = (e: any, stream: string) => e.streamIds?.includes(stream) === true;
 const live = (events: any[]) => events.filter((e) => e.trashed !== true);
@@ -39,7 +40,7 @@ export function cellOf (events: any[]): Cell {
   return {
     row: 0,
     day: 0,
-    printed: { raw: notationOf(day.filter((e) => !has(e, CHART_STAMP_ITEM))), bleeding: letter == null || bleedingOf(letter) == null ? [] : [letter], peak: day.some((e) => has(e, RECORDED_PEAK_ITEM)), intercourse: false, other: [] },
+    printed: { raw: notationOf(day.filter((e) => !has(e, CHART_STAMP_ITEM))), bleeding: letter == null || bleedingOf(letter) == null ? [] : [letter], peak: day.some((e) => has(e, RECORDED_PEAK_ITEM)), intercourse: day.some((e) => has(e, INTERCOURSE_ITEM)), other: [] },
     status: 'clear',
     reasons: [],
     stamp: day.find((e) => has(e, CHART_STAMP_ITEM))?.content?.stamp ?? '',
