@@ -23,7 +23,14 @@ export function progressOfEnvelope (env: { status?: string; progress?: unknown }
 
 const sameProgress = (a: ReadingProgress | null, b: ReadingProgress | null): boolean => a === b || (a != null && b != null && a.step === b.step && a.done === b.done && a.total === b.total);
 
-export type RunStep = 'open' | 'submit' | 'read' | 'answer' | 'draft';
+export type RunStep = 'open' | 'submit' | 'read' | 'answer' | 'draft' | 'identify' | 'identity';
+
+/**
+ * What the Reader printed as the person on the document (0.19.0, profile `identityMode: 'return'`): `printed` with the
+ * `name` and `birthDate` read (a born-digital PDF), `box-only` (a picture: the identity block's place, no text, D74 Q5),
+ * `none-found`, `already-returned`; `match` / `mismatch` / `not-found` in `match` mode. Shown once, never kept.
+ */
+export interface RunIdentity { outcome: string; name?: string; birthDate?: string }
 
 /**
  * `working`: a step runs (hds-lib polls it); `done`: the step is over (`status` says where the document is); `busy`: the
@@ -65,6 +72,13 @@ export interface ReaderRunState {
    * The decisions themselves stay in `store`, without a time.
    */
   journal: RunJournalEntry[];
+  /** The identity the Reader read, once `identify` asked it (0.19.0); null before, and without an identity mode. */
+  identity: RunIdentity | null;
+  /**
+   * The profile asked for an identity mode that the key may not use (the engine refused the opening, 403): the run opened
+   * without one (0.19.0).
+   */
+  identityUnavailable: boolean;
 }
 
 /**
@@ -110,6 +124,10 @@ export interface ReaderRun extends ReaderRunState {
   retry: () => Promise<ConversationOutcome>;
   /** Deletes the session. Also done on unmount. */
   leave: () => Promise<void>;
+  /** With an identity mode, once the document is `identity-pending`: what the Reader read as the person (0.19.0). */
+  identify: () => Promise<ConversationOutcome>;
+  /** Then: `mine` gives the values it withheld; `not-mine` ends the document (0.19.0). */
+  settleIdentity: (decision: 'mine' | 'not-mine') => Promise<ConversationOutcome>;
 }
 
 export interface ReaderRunOptions {
@@ -131,7 +149,7 @@ export interface ReaderRunOptions {
   now?: () => number;
 }
 
-const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, notRecorded: false, quota: null, log: [], journal: [] };
+const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, notRecorded: false, quota: null, log: [], journal: [], identity: null, identityUnavailable: false };
 
 /** The entry a state gives, at `at`. */
 function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
@@ -279,7 +297,18 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     patch((s) => ({ ...IDLE, quota: s.quota }));
     let saidAtOpen: ReaderQuotaState | null = null;
     const opened = await runStep('open', async () => {
-      const env = await c.session.open(opts.current.profile ?? DEFAULT_PROFILE);
+      const profile = opts.current.profile ?? DEFAULT_PROFILE;
+      let env: ReaderEnvelope<any>;
+      try {
+        env = await c.session.open(profile);
+      } catch (e) {
+        // a key without the identity scope: opened again without an identity mode, and said so
+        const status = (e as { innerObject?: { status?: unknown } })?.innerObject?.status;
+        if (profile.identityMode == null || profile.identityMode === 'none' || status !== 403) throw e;
+        const { identityMode: _mode, ...plain } = profile;
+        env = await c.session.open(plain);
+        patch({ identityUnavailable: true });
+      }
       saidAtOpen = quotaAfter(null, env, c.mode);
       const id = env.results?.session ?? env.session;
       // opened after unmount: deleted at once
@@ -336,6 +365,28 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     if (c == null || session == null || documentId == null) return { ok: false, reason: 'no-session' };
     return await runStep('draft', async () => await c.session.draft(session, documentId), false);
   }, [runStep]);
+
+  const identify = useCallback(async (): Promise<ConversationOutcome> => {
+    const c = client.current;
+    const session = sid.current;
+    const documentId = did.current;
+    if (c == null || session == null || documentId == null) return { ok: false, reason: 'no-session' };
+    return await runStep('identify', async () => {
+      const env = await c.session.identify(session, documentId);
+      const r: any = env.results ?? {};
+      patch({ identity: { outcome: String(r.outcome ?? 'none-found'), ...(typeof r.name === 'string' ? { name: r.name } : {}), ...(typeof r.birthDate === 'string' ? { birthDate: r.birthDate } : {}) } });
+      // the identity's answer is no draft: the document stays where it was
+      return { ...env, status: 'identity-pending' as ReaderSessionStatus, results: undefined };
+    }, false);
+  }, [runStep, patch]);
+
+  const settleIdentity = useCallback(async (decision: 'mine' | 'not-mine'): Promise<ConversationOutcome> => {
+    const c = client.current;
+    const session = sid.current;
+    const documentId = did.current;
+    if (c == null || session == null || documentId == null) return { ok: false, reason: 'no-session' };
+    return await runStep('identity', async () => await c.session.settleIdentity(session, documentId, decision, polled));
+  }, [runStep, polled]);
 
   const retry = useCallback(async (): Promise<ConversationOutcome> => await (last.current?.() ?? Promise.resolve({ ok: false as const, reason: 'nothing-to-retry' })), []);
 
@@ -401,5 +452,5 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     };
   }, [o.client, state.sessionId, state.documentId, store, answer, record]);
 
-  return { ...state, conversation, draft, actions, store, start, answer, refresh, retry, leave };
+  return { ...state, conversation, draft, actions, store, start, answer, refresh, retry, leave, identify, settleIdentity };
 }

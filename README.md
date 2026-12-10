@@ -8,7 +8,7 @@ workspace (picture, tasks, digital chart), the picture zone, the row-day lines, 
 | Import | What |
 |---|---|
 | `hds-reader-ui` | the chart-control tools (same as `/curation`) and the library's settings |
-| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `PictureSync` with `usePictureSync`, `pictureBoxesOf` and `toneOf`, `RowDays`, `ProposedRowDays` with `BoxCrop`, `proposedRowDays`, `rowBoxOf` and `cropView`, `ReadingSteps` with `stepsFromConversationAlerts` and `stepsFromSessionRun`, `readerPhaseOf` with `readerHoldOf`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day pre-fills (`deducedRowDay`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
+| `hds-reader-ui/curation` | `Workspace`, `InZone`, `useInWorkspace`, `useZoneWidth`, `usePictureFocus`, `usePictureShown`, `Picture`, `PhotoViewer`, `ChartCheck`, `PictureSync` with `usePictureSync`, `pictureBoxesOf` and `toneOf`, `RowDays`, `ProposedRowDays` with `BoxCrop`, `proposedRowDays`, `rowBoxOf` and `cropView`, `ReadingSteps` with `stepsFromConversationAlerts` and `stepsFromSessionRun`, `readerPhaseOf` with `readerHoldOf`, `TONE_RGB`, `TONES`, `ToneMark`, `ToneLegend`, `useDragPan`, row-day pre-fills (`deducedRowDay`, `draftSpan`, `rowEnd`, `rowAboveDated`, `rowKey`, `rowOf`, `answeredDayOf`, `datedRowDays`), `ReaderUiProvider` |
 | `hds-reader-ui/creighton` | the typed Creighton chart: `readCell`, `readRow`, `rowProblem`, `validDate`, `dateOf`, `restoreChart`, `startChart`, `codesOf`, `prepareChart`, `toValues`, `formOf`, `chartOf`, `summarize`, `notationOf`, `cellOf`, `useChartNotation`, `ChartDraft` (alias `TypedChart`), `ItemModel`, `LoadValue` |
 | `hds-reader-ui/session` | the Reader's session API, live or replayed: `createReaderClient`, `recordingFetch`, `replayFetch`, `createRecording`, `sessionActions`, `createDecisionStore`, `useChartDraft`, `useReaderRun`, `useRunQuota`, `correctionExport`, `ReaderThread` (a run as her chat with the Reader would show it, with "See everything"; `run.notRecorded` says a replay has no such answer) with `statusAlertOf`, `noticeAlertsOf`, `threadAnswersOf`, `withSessionAnswers` (see "Session") |
 | `hds-reader-ui/score` | a chart read scored box by box against a truth chart: `scoreChart`, with `draftCellsOf`, `boxesOf` and `truthCellsOf` (pure) |
@@ -186,6 +186,33 @@ mark, the sticker drawn beside it; `stampOfDay(day.events)` gives the stamp from
 `usePictureFocus` (which `PictureSync` uses) sets the picture zone again whenever what it shows changes: its `id`,
 picture, label, anchor, selected box, or a box's place, label or tone. A label that follows the language therefore needs
 no new `id`.
+
+## Checking a chart day by day
+
+`ChartCheck` is the day-by-day check (from Easy-Monitor): the digital chart in the document zone, the day in hand in the
+work zone, the picture driven with `usePictureFocus`. `PhotoViewer` (zoom, quarter turn, reset, drag-pan) is `Picture`'s
+default while no box is in hand.
+
+```tsx
+import { getHDSModel } from 'hds-lib';
+import { ChartCheck, Picture, Workspace } from 'hds-reader-ui/curation';
+
+<Workspace head={head} picture={<Picture url={photoUrl} alt={name} />} document={null}
+  work={<ChartCheck conversation={conversation} actions={actions} items={getHDSModel().itemsDefs} pictureUrl={photoUrl}
+    recorded={herEvents} dayOf={dayOfHers} onOpenInitial={openRowDays} onEnter={sendEntries} onReplace={replaceHers} />} />
+```
+
+| Prop | |
+|---|---|
+| `conversation`, `actions` | the document's conversation and where every decision goes (hds-forms-js `ConversationActions`; a sticker is confirmed or corrected with `stampsShown`; `actions.handOver` turns confirms into sends, D70); null actions: read-only |
+| `items` | the HDS model's items (`getHDSModel().itemsDefs`): an entry's type, the Peak's field, the item of her records |
+| `recorded`, `dayOf`, `today`, `herNotation` | her records over the chart, their day, today in her zone, her record in the method's words |
+| `pictureUrl`, `rowFocus`, `onSelectDay` | the picture the anchors point into; the row question the host has in hand; told when a day is selected |
+| `locked`, `onOpenInitial` | no correction until every row is dated (default: any row without a day); the host opens its row days |
+| `onEnter`, `onReplace`, `onEditRowDay` | typed entries for boxes not read (D77); her day replaced by a correction she applies; the pencil on a row's first day. Left out, not offered |
+| `lang`, `contactName`, `streamOf`, `chartClassName` | locale, the Reader's name in refusals, an item's stream, classes added to the chart |
+
+The chart needs hds-feminine-cycle-ui's stylesheet (`hds-feminine-cycle-ui/cycle-chart.css`).
 
 ## Row days
 

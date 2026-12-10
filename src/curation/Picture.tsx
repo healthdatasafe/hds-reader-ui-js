@@ -3,11 +3,24 @@ import { useReaderUi, useReaderUiText } from '../config';
 import { usePictureShown, type PictureFocus } from './Workspace';
 import { ReasonBadge, TONE_RGB } from './tones';
 import { useDragPan } from './dragPan';
+import { PhotoViewer } from './PhotoViewer';
 
-/** The picture zone: the one picture of the task at hand, framed on its box, every box clickable; else the host's photo. */
-export function Picture ({ fallback }: { fallback: ReactNode }) {
+export interface PictureProps {
+  /** What the zone shows while no box is in hand; left out, a `PhotoViewer` of `url` (null: nothing) */
+  fallback?: ReactNode;
+  /** The whole photo for the default fallback */
+  url?: string | null;
+  /** Its name, for a screen reader */
+  alt?: string;
+}
+
+/**
+ * The picture zone: the one picture of the task at hand, framed on its box, every box clickable; else the host's
+ * `fallback`, or by default the whole photo (`url`) in a `PhotoViewer` (zoom, turn, drag-pan).
+ */
+export function Picture ({ fallback, url = null, alt = '' }: PictureProps) {
   const focus = usePictureShown();
-  if (focus == null) return <>{fallback}</>;
+  if (focus == null) return <>{fallback !== undefined ? fallback : url != null ? <PhotoViewer src={url} alt={alt} fill /> : null}</>;
   return <MarkedPicture key={focus.url} focus={focus} />;
 }
 

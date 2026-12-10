@@ -160,3 +160,42 @@ describe('useReaderRun', () => {
     expect(session.close).toHaveBeenCalledWith('late');
   });
 });
+
+describe('useReaderRun identity (0.19.0)', () => {
+  const env = (status: string, results: unknown = { documentId: 'd', values: [], questions: [], notices: [] }) => ({ session: 's', status, results, cost: [] });
+  const live = (session: any) => ({ session, mode: 'live' as const, recording: null, engineVersion: async () => null });
+  const base = () => ({
+    open: vi.fn(async () => env('opened', { session: 's' })),
+    submit: vi.fn(async () => env('prepared', { documents: [{ documentId: 'd' }] })),
+    read: vi.fn(async () => env('identity-pending')),
+    identify: vi.fn(async () => env('identity-pending', { documentId: 'd', outcome: 'printed', name: 'MADE-UP Name', birthDate: '1980-01-02' })),
+    settleIdentity: vi.fn(async () => env('awaiting-answers', { documentId: 'd', values: [{ candidateId: 'v1' }], questions: [], notices: [] })),
+    close: vi.fn(async () => env('closed', { records: 0 }))
+  });
+
+  it('says what the Reader read as the person, then gives the values once settled mine', async () => {
+    const session = base();
+    const { holder, view } = mount({ client: live(session), document: DOC, profile: { subject: 't', identityMode: 'return' } });
+    await act(async () => { await holder.run!.start(); });
+    expect(session.open).toHaveBeenCalledWith({ subject: 't', identityMode: 'return' });
+    expect(holder.run).toMatchObject({ phase: 'done', status: 'identity-pending', identity: null, identityUnavailable: false });
+    await act(async () => { await holder.run!.identify(); });
+    expect(holder.run).toMatchObject({ status: 'identity-pending', identity: { outcome: 'printed', name: 'MADE-UP Name', birthDate: '1980-01-02' } });
+    await act(async () => { await holder.run!.settleIdentity('mine'); });
+    expect(session.settleIdentity).toHaveBeenCalledWith('s', 'd', 'mine', expect.anything());
+    expect(holder.run).toMatchObject({ status: 'awaiting-answers', phase: 'done' });
+    expect(holder.run!.view?.values).toHaveLength(1);
+    view.unmount();
+  });
+
+  it('opens without an identity mode, and says so, when the key may not use it (403)', async () => {
+    const session = base();
+    session.open.mockImplementationOnce(async () => { throw Object.assign(new Error('scope'), { innerObject: { status: 403, reason: 'scope-refused' } }); });
+    session.read.mockImplementationOnce(async () => env('awaiting-answers'));
+    const { holder, view } = mount({ client: live(session), document: DOC, profile: { subject: 't', identityMode: 'return' } });
+    await act(async () => { await holder.run!.start(); });
+    expect(session.open.mock.calls[1][0]).toEqual({ subject: 't' });
+    expect(holder.run).toMatchObject({ phase: 'done', status: 'awaiting-answers', identityUnavailable: true, error: null });
+    view.unmount();
+  });
+});
