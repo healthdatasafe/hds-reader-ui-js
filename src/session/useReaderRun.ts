@@ -115,8 +115,11 @@ export interface ReaderRun extends ReaderRunState {
   /** `ChartReview`'s actions: answers to the session, value decisions to `store`. Null before the document is listed. */
   actions: ConversationActions | null;
   store: DecisionStore;
-  /** Opens a session, sends the document, reads it. */
-  start: () => Promise<void>;
+  /**
+   * Opens a session, sends the document, reads it. `fresh` (engine 0.86.0, hds-lib 2.126.0): read with the provider again,
+   * never from the engine's stored read of a trainer document (a read to measure, D99).
+   */
+  start: (opts?: { fresh?: boolean }) => Promise<void>;
   answer: (answers: ReaderAnswerIn[]) => Promise<ConversationOutcome>;
   /** The draft again (`GET`), no step. */
   refresh: () => Promise<ConversationOutcome>;
@@ -284,7 +287,7 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     }
   }, [apply, patch, polled]);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (startOpts?: { fresh?: boolean }) => {
     const c = client.current;
     const doc = opts.current.document;
     if (c == null || doc == null) {
@@ -347,7 +350,8 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
       return;
     }
     const documentId = did.current;
-    await runStep('read', async () => await c.session.read(session, documentId, polled));
+    const fresh = startOpts?.fresh === true ? { fresh: true } : {};
+    await runStep('read', async () => await c.session.read(session, documentId, { ...polled, ...fresh }));
   }, [patch, runStep, polled]);
 
   const answer = useCallback(async (answers: ReaderAnswerIn[]): Promise<ConversationOutcome> => {

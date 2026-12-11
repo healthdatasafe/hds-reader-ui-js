@@ -188,6 +188,16 @@ describe('useReaderRun identity (0.19.0)', () => {
     view.unmount();
   });
 
+  it('asks a fresh read only when told (engine 0.86.0 read cache), never by default', async () => {
+    const session = base();
+    const { holder, view } = mount({ client: live(session), document: DOC, profile: { subject: 't' } });
+    await act(async () => { await holder.run!.start(); });
+    expect(session.read.mock.calls[0][2]).not.toHaveProperty('fresh');
+    await act(async () => { await holder.run!.start({ fresh: true }); });
+    expect(session.read.mock.calls[1][2]).toMatchObject({ fresh: true });
+    view.unmount();
+  });
+
   it('opens without an identity mode, and says so, when the key may not use it (403)', async () => {
     const session = base();
     session.open.mockImplementationOnce(async () => { throw Object.assign(new Error('scope'), { innerObject: { status: 403, reason: 'scope-refused' } }); });

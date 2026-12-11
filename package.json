@@ -95,7 +95,7 @@
     "happy-dom": "^21.0.4",
     "hds-feminine-cycle-ui": "github:healthdatasafe/hds-feminine-cycle-ui#0.25.0",
     "hds-forms-js": "github:healthdatasafe/hds-forms-js#0.92.0",
-    "hds-lib": "github:healthdatasafe/hds-lib-js#2.125.0",
+    "hds-lib": "github:healthdatasafe/hds-lib-js#2.126.0",
     "neostandard": "^0.14.1",
     "pdfjs-dist": "6.4.299",
     "react": "^19.0.0",
