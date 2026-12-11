@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.19.1] - 2026-12-11
+## [0.20.0] - 2026-12-11
 - Changed (from Easy-Monitor, Loïc's PR #9; perki 2026-12-10, "remove once processed"): `ChartCheck`'s row card closes once its send is done, refusals included; a value refused for good (not changed meanwhile, not a failed call) settles its day on its own and is never resent with its row. New export `rowSendDays(cycle, pvs, settle)` (`hds-reader-ui/curation`), the days of a row that can go at once.
 
 ## [0.19.0] - 2026-12-11
