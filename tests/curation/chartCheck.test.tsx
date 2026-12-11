@@ -164,6 +164,27 @@ describe('ChartCheck', () => {
     view2.unmount();
   });
 
+  it('shows a box\'s I in the entry, confirmed with the day only as shown, set aside when unticked', async () => {
+    const withI = () => { const v = datedView() as any; v.values.push(value('i-1', 1, { itemKey: 'fertility-sexual-activity', type: 'reproductive-sexuality/detailed', content: 'unspecified' }, 'check')); return v; };
+    const actions = fakeActions();
+    const view = render(<ChartCheck conversation={conversationOf(withI())} actions={actions} items={items} today='2026-02-01' />);
+    click(view.container.querySelector('[data-next-to-treat]'));
+    const field = view.container.querySelector('[data-chart-day] [data-day-intercourse]');
+    expect(field?.textContent).toContain('Intercourse (I) on this day');
+    expect((field!.querySelector('input[type="checkbox"]') as HTMLInputElement).checked).toBe(true);
+    await press(view.container.querySelector('[data-chart-day] [data-day-main]'));
+    expect(actions.confirm.mock.calls[0][0]).toEqual(['g-1', 'i-1']);
+    view.unmount();
+    const again = fakeActions();
+    const view2 = render(<ChartCheck conversation={conversationOf(withI())} actions={again} items={items} today='2026-02-01' />);
+    click(view2.container.querySelector('[data-next-to-treat]'));
+    click(view2.container.querySelector('[data-chart-day] [data-day-intercourse] input[type="checkbox"]'));
+    await press(view2.container.querySelector('[data-chart-day] [data-day-main]'));
+    expect(again.confirm.mock.calls[0][0]).toEqual(['g-1']);
+    expect(again.dismiss.mock.calls.map((c) => c[0])).toEqual([['i-1']]);
+    view2.unmount();
+  });
+
   it('flags a validated sticker on its day, green, while the day\'s codes are still open', () => {
     const v = datedView() as any;
     v.values = v.values.map((x: any) => (x.candidateId === 's-3' ? { ...x, state: 'confirmed' } : x));

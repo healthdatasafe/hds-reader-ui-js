@@ -48,6 +48,7 @@ export const READER_UI_TEXTS = {
   'workspace.save': { en: 'Save', fr: 'Enregistrer', 'pt-BR': 'Salvar' },
   'workspace.validate': { en: 'Validate', fr: 'Valider', 'pt-BR': 'Validar' },
   'workspace.saveReplace': { en: 'Save and replace hers', fr: "Enregistrer et remplacer l'existant", 'pt-BR': 'Salvar e substituir o existente' },
+  'workspace.intercourse': { en: 'Intercourse (I) on this day', fr: 'Rapport (I) ce jour-là', 'pt-BR': 'Relação (I) neste dia' },
   'workspace.stamp': { en: 'Sticker', fr: 'Timbre', 'pt-BR': 'Selo' },
   'workspace.noStamp': { en: 'No sticker', fr: 'Pas de timbre', 'pt-BR': 'Sem selo' },
   'workspace.stampDone': { en: 'Sticker validated', fr: 'Timbre validé', 'pt-BR': 'Selo validado' },

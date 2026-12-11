@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { ProposedValueView } from 'hds-lib';
 import { HDSFormField, MethodNotationPicker } from 'hds-forms-js';
 import { CHART_STAMP_ITEM, RECORDED_PEAK_ITEM, registry, stampChoices } from 'hds-feminine-cycle-ui';
-import { conversationText as tx, StampSwatch, stampOf, type ConversationActions, type ConversationOutcome } from 'hds-forms-js/conversation';
+import { conversationText as tx, INTERCOURSE_ITEM_KEY, isIntercourseValue, StampSwatch, stampOf, type ConversationActions, type ConversationOutcome } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 import { useChartNotation } from '../creighton/useChartNotation';
 import { ACT, NAV, SMALL, present, sameValue, type ChartCheckAct, type ChartCheckItems, type DayState } from './chartCheckParts';
@@ -69,6 +69,10 @@ export function DayEditor ({ read, stamps = [], notReadIds = [], date = null, he
   const [valid, setValid] = useState(true);
   const [pickerKey, setPickerKey] = useState(0);
   const peakItem = useMemo(() => { try { return items.forKey(RECORDED_PEAK_ITEM) ?? null; } catch { return null; } }, [items]);
+  // the box's I (intercourse, plan 128 D118): shown here, never confirmed unseen; its protection may be said (HDS's own field)
+  const iItem = useMemo(() => { try { return items.forKey(INTERCOURSE_ITEM_KEY) ?? null; } catch { return null; } }, [items]);
+  const iRead = read.some((pv) => isIntercourseValue(pv.item.content));
+  const iOn = present(values[INTERCOURSE_ITEM_KEY]);
   const changed = Object.keys({ ...seed, ...values }).some((k) => present(seed[k]) !== present(values[k]) || (present(seed[k]) && !sameValue(seed[k], values[k])));
   const added = Object.keys(values).filter((k) => present(values[k]) && !(k in seed));
   const canAdd = notReadIds.length > 0 && onEnter != null && date != null;
@@ -156,6 +160,15 @@ export function DayEditor ({ read, stamps = [], notReadIds = [], date = null, he
             })}
           </div>
         </fieldset>
+      )}
+      {(iRead || iOn) && (
+        <div className='space-y-1' data-day-intercourse=''>
+          <label className='flex items-center gap-2 text-sm'>
+            <input type='checkbox' checked={iOn} disabled={busy} onChange={(e) => setValues((x) => { const next = { ...x }; if (e.target.checked) next[INTERCOURSE_ITEM_KEY] = seed[INTERCOURSE_ITEM_KEY] ?? 'unspecified'; else delete next[INTERCOURSE_ITEM_KEY]; return next; })} />
+            {t('workspace.intercourse')}
+          </label>
+          {iOn && iItem != null && <HDSFormField key={`i-${pickerKey}`} itemData={iItem.data} itemKey={INTERCOURSE_ITEM_KEY} value={values[INTERCOURSE_ITEM_KEY]} onChange={(v: unknown) => setValues((x) => ({ ...x, [INTERCOURSE_ITEM_KEY]: v == null || v === '' ? 'unspecified' : v }))} />}
+        </div>
       )}
       {peakItem != null && <HDSFormField key={`peak-${pickerKey}`} itemData={peakItem.data} itemKey={RECORDED_PEAK_ITEM} value={values[RECORDED_PEAK_ITEM] === true} onChange={(v: unknown) => setValues((x) => ({ ...x, [RECORDED_PEAK_ITEM]: v === true }))} />}
     </div>
