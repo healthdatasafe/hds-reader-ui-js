@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.19.0] - 2026-12-11
 - Added (name detection, perki 2026-12-09, for hds-reader-trainer): with a profile `identityMode: 'return'` (or `'match'`), a read can end `identity-pending`; `useReaderRun` gives `identify()` (what the Reader printed as the person, in `identity`: `printed` with `name` and `birthDate` on a born-digital PDF, `box-only` on a picture, D74 Q5, `none-found`, …) and `settleIdentity('mine' | 'not-mine')` (`mine` gives the values the Reader withheld). New steps `identify` and `identity`, type `RunIdentity`. A key without the identity scope: the opening is refused (403), the run opens again without an identity mode and says `identityUnavailable`. Needs a Reader with the trainer keys' `identity:return` scope (engine v0.75.0 deploy, HDS3).
 - Added (from Easy-Monitor, perki 2026-12-09): `PhotoViewer` (`hds-reader-ui/curation`), a photo to read: zoom −/+ on fixed steps (`PHOTO_SCALES`), a quarter turn, back to the original, the zoom in %, drag-pan; `fill` / `compact` sizing; `src`, or the host's own `image`. On screen only: the photo is never changed.
 - Changed: `Picture`'s `fallback` is optional. Left out, the zone shows a `PhotoViewer` of the new `url` (`alt`) while no box is in hand; a given `fallback` (null included) is shown as before.
