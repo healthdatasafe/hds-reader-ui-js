@@ -17,6 +17,25 @@ export type { ChartCheckEntry, ChartCheckEnter, ChartCheckReplace } from './Char
 const METHOD = 'creighton';
 type Selected = { cycleId: string; day: number };
 const CONFIRMABLE = new Set(['clear', 'check']);
+// refusals that mean the data changed meanwhile: the value is shown again, not settled
+const MEANWHILE = new Set(['changed-since-shown', 'answered', 'replaced', 'unknown-candidate']);
+
+/**
+ * The days of a row that can go at once: read in full, not recorded, every value open, confirmable and dated, never a box
+ * with a part asked on its own card. A day sent is no longer open; a day whose send was refused for good (`settle`) is
+ * left to settle on its own (perki 2026-12-10, "remove once processed": once a row's send is done, its button goes,
+ * refusals included; from Easy-Monitor, Loïc's PR #9).
+ */
+export function rowSendDays (c: ChartCycle<any>, pvs: ReadonlyMap<string, ProposedValueView>, settle: ReadonlySet<string>): Array<ChartDay<any>> {
+  return c.days.filter((d) => {
+    const r = (d.draft?.ref as ChartDayRef | undefined) ?? null;
+    if (r == null || d.draft?.state !== 'draft' || d.events.length > 0 || d.relation != null || r.notReadIds.length > 0 || (r.askIds ?? []).length > 0 || r.candidateIds.length === 0) return false;
+    return r.candidateIds.every((id) => {
+      const pv = pvs.get(id);
+      return pv != null && pv.state === 'open' && !settle.has(id) && CONFIRMABLE.has(pv.item.content.status) && typeof pv.item.content.proposal?.time === 'number';
+    });
+  });
+}
 
 export interface ChartCheckProps {
   /** The document's conversation (an HDS one, or a Reader session's `run.conversation`) */
@@ -151,6 +170,9 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
     return seen.current.get(key)!;
   };
   const refusedIds = Object.keys(refused).filter((id) => pvs.get(id)?.state === 'open');
+  const refusedSet = new Set(refusedIds);
+  // refused for good (not the data changed meanwhile, not a failed call): its day is settled on its own, never resent with its row
+  const settle = new Set(refusedIds.filter((id) => !MEANWHILE.has(refused[id]) && refused[id] !== 'failed'));
   const goNext = (): void => {
     const next = model != null ? nextToCheck(model, selected, checkOpts) : null;
     select(next != null ? { cycleId: next.cycle.id, day: next.day.day } : null);
@@ -192,14 +214,7 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   const rowSends = (model?.cycles ?? []).flatMap((c) => {
     const ref = (c.ref as ChartRowRef | undefined) ?? null;
     if (c.row == null || ref == null || c.startDate == null || actions == null) return [];
-    const eligible = c.days.filter((d) => {
-      const r = refOf(d);
-      if (r == null || d.draft?.state !== 'draft' || d.events.length > 0 || d.relation != null || r.notReadIds.length > 0 || (r.askIds ?? []).length > 0 || r.candidateIds.length === 0) return false;
-      return r.candidateIds.every((id) => {
-        const pv = pvs.get(id);
-        return pv != null && pv.state === 'open' && CONFIRMABLE.has(pv.item.content.status) && typeof pv.item.content.proposal?.time === 'number';
-      });
-    });
+    const eligible = rowSendDays(c, pvs, settle);
     return eligible.length === 0 ? [] : [{ cycle: c, ref, name: rowName(ref), ids: eligible.flatMap((d) => refOf(d)!.candidateIds), n: eligible.length }];
   });
   const rowSend = rowSends.find((r) => r.cycle.id === rowOpen) ?? null;
@@ -207,7 +222,6 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   // a box's state, the same on the picture and in the chart: a problem to settle (not read, refused, recorded otherwise by
   // her, row not dated, a "?" open), a value to check (HDS's `check`, a frequency missing, a sticker), one read with
   // confidence (`clear`), done (nothing open: sent, confirmed, corrected, set aside)
-  const refusedSet = new Set(refusedIds);
   const codesTone = (c: ChartCycle<any>, d: ChartDay<any>): Tone | null => {
     const r = refOf(d);
     if (r != null && asksOf(r).length > 0) return 'problem';
@@ -303,7 +317,7 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
               <div key={r.cycle.id} className={cx(CARD, 'space-y-2')} data-chart-row-check={r.cycle.id}>
                 <p className='text-sm'>{handOver != null ? tx('handOver.rowCheck', { n: r.n, row: r.name, name: who }) : tx('chart.rowCheck', { n: r.n, row: r.name })}</p>
                 <div className='flex flex-wrap gap-2'>
-                  <button type='button' className={PRIMARY} disabled={!can} onClick={async () => { if (await run(r.ids, () => actions.confirm(r.ids, shownAt(r.ids)))) setRowOpen(null); }}>
+                  <button type='button' className={PRIMARY} disabled={!can} onClick={async () => { await run(r.ids, () => actions.confirm(r.ids, shownAt(r.ids))); setRowOpen(null); }}>
                     {handOver != null ? (r.n === 1 ? tx('handOver.rowYesOne', { row: r.name, name: who }) : tx('handOver.rowYes', { n: r.n, row: r.name, name: who })) : (r.n === 1 ? tx('chart.rowYesOne', { row: r.name }) : tx('chart.rowYes', { n: r.n, row: r.name }))}
                   </button>
                   <button type='button' className={GHOST} disabled={busy} onClick={() => setRowOpen(null)}>{tx('cancel')}</button>

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-11
+- Changed (from Easy-Monitor, Loïc's PR #9; perki 2026-12-10, "remove once processed"): `ChartCheck`'s row card closes once its send is done, refusals included; a value refused for good (not changed meanwhile, not a failed call) settles its day on its own and is never resent with its row. New export `rowSendDays(cycle, pvs, settle)` (`hds-reader-ui/curation`), the days of a row that can go at once.
+
 ## [0.19.0] - 2026-12-11
 - Added (name detection, perki 2026-12-09, for hds-reader-trainer): with a profile `identityMode: 'return'` (or `'match'`), a read can end `identity-pending`; `useReaderRun` gives `identify()` (what the Reader printed as the person, in `identity`: `printed` with `name` and `birthDate` on a born-digital PDF, `box-only` on a picture, D74 Q5, `none-found`, …) and `settleIdentity('mine' | 'not-mine')` (`mine` gives the values the Reader withheld). New steps `identify` and `identity`, type `RunIdentity`. A key without the identity scope: the opening is refused (403), the run opens again without an identity mode and says `identityUnavailable`. Needs a Reader with the trainer keys' `identity:return` scope (engine v0.75.0 deploy, HDS3).
 - Added (from Easy-Monitor, perki 2026-12-09): `PhotoViewer` (`hds-reader-ui/curation`), a photo to read: zoom −/+ on fixed steps (`PHOTO_SCALES`), a quarter turn, back to the original, the zoom in %, drag-pan; `fill` / `compact` sizing; `src`, or the host's own `image`. On screen only: the photo is never changed.

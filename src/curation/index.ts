@@ -7,7 +7,7 @@ export { Workspace, InZone, LAYOUTS, useInWorkspace, useZoneWidth, usePictureFoc
 export type { Zone, Layout, PictureBox, PictureFocus } from './Workspace';
 export { Picture, type PictureProps } from './Picture';
 export { PhotoViewer, PHOTO_SCALES, type PhotoViewerProps } from './PhotoViewer';
-export { ChartCheck, ROW_BOXES, dayInWords } from './ChartCheck';
+export { ChartCheck, ROW_BOXES, dayInWords, rowSendDays } from './ChartCheck';
 export type { ChartCheckProps, ChartCheckItems, ChartCheckEntry, ChartCheckEnter, ChartCheckReplace } from './ChartCheck';
 export { PictureSync, usePictureSync, pictureBoxesOf, toneOf, reasonOf } from './PictureSync';
 export type { PictureSyncProps, PictureSyncBox, PictureSyncConversation, ToneConversation } from './PictureSync';
