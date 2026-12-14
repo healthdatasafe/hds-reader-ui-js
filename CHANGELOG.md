@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.21.0] - 2026-12-14
 - CI (B-2026-12-11-34, security scan SS-2026-12-11-4): the actions are pinned to their commit SHA (`actions/checkout` v7.0.1, `actions/setup-node` v7.2.0), the workflow's token is read-only (`contents: read`), the checkout keeps no credentials.
 - Dev dependency: `engine.io-client` 6.6.9 (was 6.6.8), so its `ws` is the shared 8.23.1 (was a nested 8.21.3, GHSA-37g9-w4hg-h9qr: memory exhaustion through unbounded pong replies). Lockfile only, under hds-lib's socket.io client.
 - Dev pin hds-lib 2.130.0 (was 2.126.0; B-2026-12-02-17): `rowDayRefusal` no longer refuses a row running on past the next row's first days, so a host's `RowDays` `refuse` and `ProposedRowDays` `refused` follow; peer range unchanged (≥ 2.123.0).
