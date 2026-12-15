@@ -294,6 +294,8 @@ const corrections = await correctionExport(client.recording!, run.store.all());
   and a box asked `stamp-differs` is confirmed whole (`not-whole-box`). `sessionActions` takes the run's `proposedValues` for this (0.15.0; `useReaderRun` passes them).
 - **Run**: `useReaderRun` opens a session, sends the document (its bytes kept in memory for `needs-document`), reads it,
   and deletes the session on `leave()` and on unmount. `busy` (another read runs) is a state of its own; `retry()`.
+  `resume({ sessionId, documentId })` (0.24.0) takes up a session a reloaded page left open (`sessionOfRecording` finds it
+  in the run's recording): its draft again, no step run; a session the Reader no longer holds ends in `error`, and `start` reads anew.
 - **Quota** (needs an engine that sends it, 0.62.0): `useRunQuota(client, run)` is what the Reader can be asked now, from
   the sessions server's `GET /state` and the run's latest answer (`run.quota`); show hds-forms-js `ReaderQuotaNotice` in
   place of the control its `allows` refuses. With `reads: 'chart' | 'picture' | 'pdf'`, a live run whose opening says it

@@ -3,7 +3,7 @@ import { act } from 'react';
 import { readerSession } from 'hds-lib';
 import { progressOfEnvelope, useReaderRun, type ReaderRun, type ReaderRunOptions } from '../../src/session/useReaderRun';
 import type { ReaderClient } from '../../src/session/client';
-import type { Recording } from '../../src/session/recording';
+import { sessionOfRecording, type Recording } from '../../src/session/recording';
 import { replayFetch } from '../../src/session/replay';
 import { render } from '../render';
 import { DOC, ENDPOINT, fixture, noon } from './helpers';
@@ -207,5 +207,50 @@ describe('useReaderRun identity (0.19.0)', () => {
     expect(session.open.mock.calls[1][0]).toEqual({ subject: 't' });
     expect(holder.run).toMatchObject({ phase: 'done', status: 'awaiting-answers', identityUnavailable: true, error: null });
     view.unmount();
+  });
+});
+
+describe('useReaderRun resume (0.24.0)', () => {
+  it('finds the session and the document a recording read, none once it deleted the session', () => {
+    const rec = fixture('chart-row-date');
+    expect(sessionOfRecording(rec)).toBeNull();
+    rec.entries = rec.entries.filter((e) => e.method !== 'DELETE');
+    expect(sessionOfRecording(rec)).toEqual({ sessionId: 's-synth-1', documentId: 'd-synth-chart-1' });
+    expect(sessionOfRecording({ ...rec, entries: rec.entries.slice(0, 1) })).toBeNull();
+  });
+
+  it('takes the session up again: its draft polled while it reads, then answers go on in it', async () => {
+    const rec = fixture('chart-row-date');
+    // the page went during the read: what is left to serve is the draft's polls, the answer and its draft
+    rec.entries = rec.entries.filter((e) => e.seq >= 4 && e.seq <= 7);
+    const { client, calls } = spiedClient(rec);
+    const { holder, view } = mount({ client, document: DOC });
+    let out: unknown;
+    await act(async () => { out = await holder.run!.resume({ sessionId: 's-synth-1', documentId: 'd-synth-chart-1' }); });
+    expect(out).toEqual({ ok: true });
+    expect(calls).toEqual(['GET /sessions/s-synth-1/documents/d-synth-chart-1', 'GET /sessions/s-synth-1/documents/d-synth-chart-1']);
+    expect(holder.run).toMatchObject({ phase: 'done', step: 'draft', status: 'awaiting-answers', sessionId: 's-synth-1', documentId: 'd-synth-chart-1', cost: [] });
+    expect(holder.run?.conversation?.questions[0].code).toBe('which-row-date');
+    await act(async () => { out = await holder.run!.actions!.answer('q-row-1', { action: 'confirm', time: noon('2026-01-05'), timePrecision: 'day' }, 1); });
+    expect(out).toEqual({ ok: true });
+    expect(holder.run?.status).toBe('read');
+    view.unmount();
+  });
+
+  it('says the Reader no longer holds the session, keeps none, and deletes none', async () => {
+    const calls: string[] = [];
+    const f = (async (input: any, init?: any) => {
+      calls.push(`${init?.method ?? 'GET'} ${String(input).replace(ENDPOINT, '')}`);
+      return new Response(JSON.stringify({ error: { id: 'unknown-session' } }), { status: 404, headers: { 'content-type': 'application/json' } });
+    }) as typeof fetch;
+    const client: ReaderClient = { session: readerSession.sessionClient({ baseUrl: ENDPOINT, key: 'k', fetch: f, pollMs: 0 }), mode: 'live', recording: null, engineVersion: async () => null };
+    const { holder, view } = mount({ client, document: DOC });
+    let out: unknown;
+    await act(async () => { out = await holder.run!.resume({ sessionId: 'gone', documentId: 'd' }); });
+    expect(out).toEqual({ ok: false, reason: 'unknown-session' });
+    expect(holder.run).toMatchObject({ phase: 'error', sessionId: null, documentId: null, error: { reason: 'unknown-session', status: 404 } });
+    view.unmount();
+    await flush();
+    expect(calls).toEqual(['GET /sessions/gone/documents/d']);
   });
 });

@@ -4,6 +4,7 @@ import type { DraftView, ReaderAnswerIn, ReaderCostRecord, ReaderEnvelope, Reade
 import type { ConversationActions, ConversationChartDraft, ConversationOutcome, QuestionAnswer } from 'hds-forms-js/conversation';
 import type { ReaderClient } from './client';
 import { createDecisionStore, type DecisionStore, type ValueDecision } from './decisions';
+import { documentIdOf } from './recording';
 import { reasonOf, sessionActions, toAnswerIn } from './sessionActions';
 import { useChartDraft } from './useChartDraft';
 
@@ -131,6 +132,12 @@ export interface ReaderRun extends ReaderRunState {
   identify: () => Promise<ConversationOutcome>;
   /** Then: `mine` gives the values it withheld; `not-mine` ends the document (0.19.0). */
   settleIdentity: (decision: 'mine' | 'not-mine') => Promise<ConversationOutcome>;
+  /**
+   * Takes up a session opened before, on this page or an earlier one (a reload: `sessionOfRecording` finds it in the run's
+   * recording): its draft again, polled while it reads, no step run, no cost (0.24.0). The Reader no longer holding it (it
+   * restarted, `unknown-session`) or any refusal: `error`, with no session, so a new read is `start`.
+   */
+  resume: (at: { sessionId: string; documentId: string }) => Promise<ConversationOutcome>;
 }
 
 export interface ReaderRunOptions {
@@ -194,14 +201,6 @@ const isView = (r: any): r is DraftView => r != null && Array.isArray(r.values) 
 /** The quota an answer says, over the one before (a lower version is dropped); a replay's, and none said, change nothing. */
 const quotaAfter = (before: ReaderQuotaState | null, env: { quota?: unknown } | null | undefined, mode: ReaderClient['mode'] | undefined): ReaderQuotaState | null =>
   mode !== 'live' || env?.quota == null ? before : readerQuota.newer(before, readerQuota.fromEnvelope(env));
-
-/** The document a submission lists (readable first), or a resumed draft's. */
-function documentIdOf (results: any): string | null {
-  if (typeof results?.documentId === 'string') return results.documentId;
-  const docs: any[] = Array.isArray(results?.documents) ? results.documents : [];
-  const d = docs.find((x) => x?.readable !== false) ?? docs[0];
-  return typeof d?.documentId === 'string' ? d.documentId : null;
-}
 
 const sleep = async (ms: number): Promise<void> => { await new Promise((resolve) => setTimeout(resolve, ms)); };
 
@@ -392,6 +391,39 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     return await runStep('identity', async () => await c.session.settleIdentity(session, documentId, decision, polled));
   }, [runStep, polled]);
 
+  const resume = useCallback(async (at: { sessionId: string; documentId: string }): Promise<ConversationOutcome> => {
+    const c = client.current;
+    if (c == null) {
+      patch({ phase: 'error', error: { reason: 'no-client' } });
+      return { ok: false, reason: 'no-client' };
+    }
+    const doc = opts.current.document;
+    bytes.current = doc == null ? null : { bytes: doc.bytes, mediaType: doc.mediaType };
+    sid.current = at.sessionId;
+    did.current = at.documentId;
+    patch((s) => ({ ...IDLE, quota: s.quota, sessionId: at.sessionId, documentId: at.documentId }));
+    const out = await runStep('draft', async () => {
+      let env: ReaderEnvelope<any> = await c.session.draft(at.sessionId, at.documentId);
+      // a read still going when the page went: its draft polled as hds-lib polls a step
+      const pollMs = opts.current.preparePollMs ?? (c.mode === 'replay' ? 0 : 5000);
+      const t0 = Date.now();
+      while (env.status === 'reading' && alive.current) {
+        if (Date.now() - t0 > PREPARE_TIMEOUT_MS) throw Object.assign(new Error('still reading'), { innerObject: { reason: 'still-reading' } });
+        polled.onPoll(env);
+        await sleep(pollMs);
+        env = await c.session.draft(at.sessionId, at.documentId);
+      }
+      return env;
+    }, false);
+    if (!out.ok && out.reason !== 'left' && sid.current === at.sessionId) {
+      sid.current = null;
+      did.current = null;
+      last.current = null;
+      patch({ sessionId: null, documentId: null });
+    }
+    return out;
+  }, [patch, runStep, polled]);
+
   const retry = useCallback(async (): Promise<ConversationOutcome> => await (last.current?.() ?? Promise.resolve({ ok: false as const, reason: 'nothing-to-retry' })), []);
 
   const leave = useCallback(async () => {
@@ -456,5 +488,5 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
     };
   }, [o.client, state.sessionId, state.documentId, store, answer, record]);
 
-  return { ...state, conversation, draft, actions, store, start, answer, refresh, retry, leave, identify, settleIdentity };
+  return { ...state, conversation, draft, actions, store, start, answer, refresh, retry, leave, identify, settleIdentity, resume };
 }

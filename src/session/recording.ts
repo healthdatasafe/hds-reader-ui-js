@@ -44,6 +44,33 @@ export function createRecording (meta: Partial<Omit<Recording, 'format' | 'entri
   return { format: RECORDING_FORMAT, engineVersion: null, kbVersion: null, ...meta, entries: [] };
 }
 
+/** The document a submission lists (readable first), or a draft's. */
+export function documentIdOf (results: any): string | null {
+  if (typeof results?.documentId === 'string') return results.documentId;
+  const docs: any[] = Array.isArray(results?.documents) ? results.documents : [];
+  const d = docs.find((x) => x?.readable !== false) ?? docs[0];
+  return typeof d?.documentId === 'string' ? d.documentId : null;
+}
+
+/**
+ * The session a recording was taken in and the document it read, as its answers name them (0.24.0), so a run can be
+ * taken up again (`useReaderRun`'s `resume`); null when it opened none, listed no document, or deleted the session last.
+ */
+export function sessionOfRecording (recording: Recording): { sessionId: string; documentId: string } | null {
+  let sessionId: string | null = null;
+  let documentId: string | null = null;
+  for (const e of [...recording.entries].sort((a, b) => a.seq - b.seq)) {
+    if (e.status < 200 || e.status >= 300) continue;
+    if (e.method === 'DELETE' && /^\/sessions\/[^/]+$/.test(pathPattern(e.path))) { sessionId = null; documentId = null; continue; }
+    const j = e.responseJson as { session?: unknown; results?: { session?: unknown } } | null;
+    if (j == null || typeof j !== 'object') continue;
+    const s = typeof j.results?.session === 'string' ? j.results.session : typeof j.session === 'string' ? j.session : null;
+    if (s != null && s !== sessionId) { sessionId = s; documentId = null; }
+    documentId = documentIdOf(j.results) ?? documentId;
+  }
+  return sessionId != null && documentId != null ? { sessionId, documentId } : null;
+}
+
 /** Whether a value is a recording this library reads. */
 export function isRecording (x: unknown): x is Recording {
   const r = x as Recording | null;

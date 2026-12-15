@@ -5,7 +5,7 @@
  */
 export { createReaderClient } from './client';
 export type { ReaderClient, ReaderClientOptions } from './client';
-export { RECORDING_FORMAT, createRecording, isRecording, recordingFetch, pathPattern, sha256Hex } from './recording';
+export { RECORDING_FORMAT, createRecording, isRecording, recordingFetch, pathPattern, sessionOfRecording, sha256Hex } from './recording';
 export type { Recording, RecordingEntry, RecordedDocument } from './recording';
 export { replayFetch, ReplayMismatchError } from './replay';
 export type { ReplayFetch } from './replay';
