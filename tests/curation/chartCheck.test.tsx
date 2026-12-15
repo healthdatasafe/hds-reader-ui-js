@@ -195,6 +195,33 @@ describe('ChartCheck', () => {
     view.unmount();
   });
 
+  it('a day handed over is done on the chart and the picture, its sticker still open flagged apart (B-2026-12-14-42)', () => {
+    // her row sent at once: the codes answered `skip` (handed over) and drawn as sent, the stickers never part of it (D97)
+    const v = datedView() as any;
+    v.values = v.values.map((x: any) => (x.candidateId.startsWith('g-') ? { ...x, state: 'skipped' } : x));
+    const actions = { ...fakeActions(), handOver: { name: 'Ana', sent: new Set(['g-1', 'g-2', 'g-3']) } };
+    const view = render(
+      <Workspace
+        head={null}
+        picture={<Picture url='data:image/png;base64,AAAA' alt='whole photo' />}
+        work={<ChartCheck conversation={conversationOf(v)} actions={actions} items={items} today='2026-02-01' pictureUrl='data:image/png;base64,AAAA' />}
+        document={null}
+      />
+    );
+    expect(tones(view.container).slice(0, 3)).toEqual(['done', 'done', 'done']);
+    const cells = [...view.container.querySelectorAll('.hdsfc-cell')];
+    expect(cells[2].querySelector('[data-stamp-open]')?.textContent).toBe('Sticker to check');
+    expect(cells[0].querySelector('[data-stamp-open]')).toBeNull();
+    const boxes = [...view.container.querySelectorAll('section button[style]')].map((b) => b.getAttribute('aria-label') ?? '').filter((l) => l.includes('Day '));
+    expect(boxes.every((l) => l.includes('Done') && !l.includes('To check'))).toBe(true);
+    expect(boxes[2]).toContain('Sticker to check');
+    // nothing left to send at once on the row, and its sticker is still reached by "Next to treat"
+    expect(view.container.querySelector('[data-chart-row-sends]')).toBeNull();
+    click(view.container.querySelector('[data-next-to-treat]'));
+    expect(view.container.querySelector('[data-chart-day]')?.getAttribute('data-chart-day')).toMatch(/:3$/);
+    view.unmount();
+  });
+
   it('"Validate" confirms the day\'s codes as read, never its sticker, then moves on', async () => {
     const actions = fakeActions();
     const view = render(<ChartCheck conversation={conversationOf(datedView())} actions={actions} items={items} today='2026-02-01' />);

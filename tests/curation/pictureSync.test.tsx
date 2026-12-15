@@ -5,7 +5,7 @@ import type { ChartDayRef, ChartSelection, ConversationChartDraft } from 'hds-fo
 import { Workspace } from '../../src/curation/Workspace';
 import { Picture } from '../../src/curation/Picture';
 import { ToneMark, stampOfDay } from '../../src/curation/tones';
-import { PictureSync, pictureBoxesOf, reasonOf, toneOf, type PictureSyncConversation, type PictureSyncProps } from '../../src/curation/PictureSync';
+import { PictureSync, pictureBoxesOf, reasonOf, stampOpenOf, toneOf, type PictureSyncConversation, type PictureSyncProps } from '../../src/curation/PictureSync';
 import { ReaderUiProvider } from '../../src/config';
 import { render, click, byLabel } from '../render';
 
@@ -66,6 +66,19 @@ describe('toneOf', () => {
     expect(toneOf(ref(['a3'], [], 1, null), true, conv)).toBe('done');
     // a ref a host built without `askIds`
     expect(toneOf({ candidateIds: ['c1'], notReadIds: [], anchor: null, attachmentId: null } as any, true, conv)).toBe('sure');
+  });
+
+  it('a box whose codes are settled (handed over) stays done while its sticker is open, the sticker flagged apart (B-2026-12-14-42)', () => {
+    const conv = { proposedValues: [pv('h1', 'skipped', 'clear'), pv('c1', 'open', 'clear'), pv('s1', 'open', 'check'), pv('s2', 'confirmed', 'check')], questions: [] } as any;
+    const withStamp = (candidateIds: string[], stampIds: string[]): ChartDayRef => ({ ...ref(candidateIds, [], 1, [10, 10, 5, 5]), stampIds });
+    expect(toneOf(withStamp(['h1'], ['s1']), true, conv)).toBe('done');
+    expect(stampOpenOf(withStamp(['h1'], ['s1']), 'done', conv)).toBe(true);
+    expect(stampOpenOf(withStamp(['h1'], ['s2']), 'done', conv)).toBe(false);
+    // codes still open, or no codes at all: the sticker keeps the box one to check
+    expect(toneOf(withStamp(['c1'], ['s1']), true, conv)).toBe('check');
+    expect(toneOf(withStamp([], ['s1']), true, conv)).toBe('check');
+    const handed: ConversationChartDraft = { rows: [{ id: 'r1', startDate: '2026-01-01', ref: { row: 1, questionId: 'q1', anchor: null }, days: [] }], days: new Map([['r1', new Map([[3, withStamp(['h1'], ['s1'])]])]]) } as any;
+    expect(pictureBoxesOf(handed, conv, { label, stampOpenNote: 'Sticker to check' }).map((b) => [b.tone, b.stampOpen, b.note])).toEqual([['done', true, 'Sticker to check']]);
   });
 });
 

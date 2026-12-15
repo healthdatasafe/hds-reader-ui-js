@@ -234,17 +234,25 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
     if (open.some((pv) => pv.item.content.status !== 'clear' || frequencyMissing(pv.item.content))) return 'check';
     return open.length > 0 ? 'sure' : 'done';
   };
-  // a sticker still to check makes the box one to check, unless something worse is open
+  // a sticker still to check makes the box one to check, unless something worse is open; a box whose codes are all settled
+  // (sent, handed over, confirmed, the same as hers) stays done, its sticker flagged apart (B-2026-12-14-42: a row handed
+  // over sends its codes, never its stickers, D97)
   const toneHere = (c: ChartCycle<any>, d: ChartDay<any>): Tone | null => {
     const tone = codesTone(c, d);
-    return stampsOf(refOf(d)).length > 0 && (tone == null || tone === 'sure' || tone === 'done') ? 'check' : tone;
+    const r = refOf(d);
+    if (stampsOf(r).length === 0 || (tone === 'done' && (r?.candidateIds.length ?? 0) > 0)) return tone;
+    return tone == null || tone === 'sure' || tone === 'done' ? 'check' : tone;
   };
+  const stampOpenHere = (d: ChartDay<any>, tone: Tone | null): boolean => tone === 'done' && stampsOf(refOf(d)).length > 0;
   const boxes: PictureBox[] = (model?.cycles ?? []).flatMap((c) => c.days.flatMap((d) => {
     const r = refOf(d);
     const bbox = r?.anchor?.bbox;
     if (r == null || bbox == null) return [];
     const reason = reasonOf(r, conversation);
-    return [{ key: `${c.id}:${d.day}`, bbox, tone: toneHere(c, d), note: reason != null ? t(`reason.${reason}`) : null, label: [c.title, tx('chart.day', { n: d.day }), d.date != null ? dayText(d.date, lang) : null].filter(Boolean).join(' · ') }];
+    const tone = toneHere(c, d);
+    const stampOpen = stampOpenHere(d, tone);
+    const note = reason != null ? t(`reason.${reason}`) : stampOpen ? t('workspace.stampOpen') : null;
+    return [{ key: `${c.id}:${d.day}`, bbox, tone, note, ...(stampOpen ? { stampOpen } : {}), label: [c.title, tx('chart.day', { n: d.day }), d.date != null ? dayText(d.date, lang) : null].filter(Boolean).join(' · ') }];
   }));
   const dayRef = day != null ? refOf(day) : null;
   const dayReason = dayRef != null ? reasonOf(dayRef, conversation) : null;
@@ -267,11 +275,14 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
     const refusedHere = r != null && [...r.candidateIds, ...r.notReadIds].some((id) => refusedSet.has(id));
     // a sticker validated (confirmed or changed) is flagged on its day, green, while the day's codes may still be open
     const stampDone = tone !== 'done' && (r?.stampIds ?? []).some((id) => ['confirmed', 'corrected'].includes(pvs.get(id)?.state ?? ''));
+    // its codes settled, its sticker still to check: flagged yellow on its own line (B-2026-12-14-42)
+    const stampOpen = stampOpenHere(d, tone);
     if (tone == null && !refusedHere && !stampDone) return null;
     return (
       <>
         {tone != null && <ToneMark tone={tone} reason={r == null ? null : reasonOf(r, conversation)} />}
         {stampDone && <span className='mt-0.5 block h-1.5 w-full rounded-full' style={{ background: `rgb(${TONE_RGB.done})` }} data-stamp-done='' title={t('workspace.stampDone')}><span className='sr-only'>{t('workspace.stampDone')}</span></span>}
+        {stampOpen && <span className='mt-0.5 block h-1.5 w-full rounded-full' style={{ background: `rgb(${TONE_RGB.check})` }} data-stamp-open='' title={t('workspace.stampOpen')}><span className='sr-only'>{t('workspace.stampOpen')}</span></span>}
         {refusedHere && <span className='block text-xs font-bold text-reader-error-text' data-chart-refused=''><span aria-hidden='true'>!</span><span className='sr-only'>{tx('chart.refusedMark')}</span></span>}
       </>
     );
