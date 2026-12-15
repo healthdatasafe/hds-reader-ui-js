@@ -140,6 +140,16 @@ describe('the picture zone', () => {
     expect((byLabel(view.container, 'Day 1 · Done') as HTMLElement).style.left).toBe('30%');
     view.unmount();
   });
+  it('is set again when only a box\'s note changes under the same id and tone', () => {
+    screen(false);
+    const at = (note: string | null): PictureFocus => ({ id: 'same', url: 'data:image/png;base64,AAAA', anchor: null, label: 'chart', boxes: [{ key: 'a', bbox: [10, 10, 5, 5], label: 'Day 1', tone: 'done', note }] });
+    function Fixed ({ focus: f }: { focus: PictureFocus }) { usePictureFocus(f); return null; }
+    const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<Fixed focus={at(null)} />} document={null} />);
+    expect(byLabel(view.container, 'Day 1 · Done')).not.toBeNull();
+    view.rerender(<Workspace head={null} picture={<Picture fallback={null} />} work={<Fixed focus={at('Sticker to check')} />} document={null} />);
+    expect(byLabel(view.container, 'Day 1 · Done · Sticker to check')).not.toBeNull();
+    view.unmount();
+  });
   it('has no intensity slider: the overlay keeps its fixed intensity (perki 2026-12-10)', () => {
     screen(false);
     const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<Task onPick={() => {}} />} document={null} />);
