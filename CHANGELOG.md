@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.22.0] - 2026-12-15
 - Fixed (B-2026-12-14-42, MF's walk): after a row was handed over (its codes sent at once, answered `skip` with basis `handed-over`), the picture and the digital chart kept its boxes "To check", because each day's sticker stays open (a row's send never covers a sticker, D97) and an open sticker turned any done box into one to check. A box whose codes are all settled (sent, handed over, confirmed, the same as hers) is now toned done as soon as the hand-over lands, and its open sticker is flagged apart: a yellow line "Sticker to check" on its day in `ChartCheck` (`data-stamp-open`), the note "Sticker to check" on its picture box and `PictureBox.stampOpen`. The day is still reached by "Next to treat". A box with codes still open, or with a sticker and no codes, keeps its tone as before. `toneOf` / `pictureBoxesOf` follow the same rule (new `stampOpenOf`, `pictureBoxesOf`'s `stampOpenNote`); text `workspace.stampOpen` (en, fr, pt-BR).
 
 ## [0.21.0] - 2026-12-14
