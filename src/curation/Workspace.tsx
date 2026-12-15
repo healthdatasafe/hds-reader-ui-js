@@ -88,18 +88,18 @@ export const useZoneWidth = (zone: Zone): number => useContext(WorkspaceContext)
 const SEP = '\u0000';
 const FIELD = '\u0001';
 /**
- * What a focus shows, as one string: its id, picture, label, anchor, selected box and each box's key, place, label and
- * tone. Two focuses with the same signature draw the same picture zone.
+ * What a focus shows, as one string: its id, picture, label, anchor, selected box and each box's key, place, label,
+ * tone, note and open sticker. Two focuses with the same signature draw the same picture zone.
  */
 function signatureOf (f: PictureFocus): string {
   const at = (b?: readonly number[]) => b?.join(',') ?? '';
   return [f.id, f.url, f.label, f.anchor == null ? '' : `${f.anchor.page}${FIELD}${at(f.anchor.bbox)}`, f.selectedKey ?? '',
-    ...(f.boxes ?? []).map((b) => [b.key, at(b.bbox), b.label, b.tone ?? '', b.stampOpen === true ? 's' : ''].join(FIELD))].join(SEP);
+    ...(f.boxes ?? []).map((b) => [b.key, at(b.bbox), b.label, b.tone ?? '', b.note ?? '', b.stampOpen === true ? 's' : ''].join(FIELD))].join(SEP);
 }
 
 /**
  * Points the picture zone at a place on the document (a marked box); null: back to the whole photo. Cleared on unmount.
- * Set again whenever what it shows changes (its id, picture, label, anchor, selection, or a box's place, label or tone):
+ * Set again whenever what it shows changes (its id, picture, label, anchor, selection, or a box's place, label, tone or note):
  * a label that follows the language needs no new id. `onPick` is the one of when it was last set.
  */
 export function usePictureFocus (focus: PictureFocus | null): void {
