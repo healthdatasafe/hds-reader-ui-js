@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.23.0] - 2026-12-15
+
+- Dev pins hds-forms-js 0.94.0 (was 0.92.0; `chartDraftOf` gives each row its `box`, B-2026-12-14-27) and hds-feminine-cycle-ui 0.26.0 (was 0.25.0; a day two chart rows share shows the other row's box under the cell, never as differs). `ChartCheck` inherits it through `chartDraftOf`; peer ranges unchanged.
 - Fixed: the picture zone's redraw check (`usePictureFocus`) now counts a box's `note`, so a note that changes with no change of tone redraws the picture instead of leaving it stale. Latent until now (every note change also changed the tone); found while fixing B-2026-12-14-42.
 
 ## [0.22.0] - 2026-12-15
