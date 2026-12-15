@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.24.0] - 2026-12-15
+- Added (hds-reader-trainer, plan 153): `useReaderRun`'s `resume({ sessionId, documentId })` takes up a session opened before (a page reloaded while its review was not finished): its draft again (`GET`, polled while it still reads), no step run, no cost. A session the Reader no longer holds (it restarted: `unknown-session`) or any refusal ends in `error` with no session, so the way on is `start`. New export `sessionOfRecording(recording)` (`hds-reader-ui/session`): the session and the document a recording read, as its answers name them; null once it deleted the session.
+
 ## [0.23.0] - 2026-12-15
 
 - Dev pins hds-forms-js 0.94.0 (was 0.92.0; `chartDraftOf` gives each row its `box`, B-2026-12-14-27) and hds-feminine-cycle-ui 0.26.0 (was 0.25.0; a day two chart rows share shows the other row's box under the cell, never as differs). `ChartCheck` inherits it through `chartDraftOf`; peer ranges unchanged.
