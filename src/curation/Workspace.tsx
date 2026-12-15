@@ -59,6 +59,8 @@ export interface PictureBox {
   tone?: Tone | null;
   /** 0.16.0: why it is to settle, in words (`reason.*`), said after its tone */
   note?: string | null;
+  /** Its codes settled (`done`) while its sticker is still to check (B-2026-12-14-42) */
+  stampOpen?: boolean;
 }
 /**
  * What the picture zone shows for the task at hand: one picture (`url`), framed on `anchor` when it has a box; its boxes
@@ -92,7 +94,7 @@ const FIELD = '\u0001';
 function signatureOf (f: PictureFocus): string {
   const at = (b?: readonly number[]) => b?.join(',') ?? '';
   return [f.id, f.url, f.label, f.anchor == null ? '' : `${f.anchor.page}${FIELD}${at(f.anchor.bbox)}`, f.selectedKey ?? '',
-    ...(f.boxes ?? []).map((b) => [b.key, at(b.bbox), b.label, b.tone ?? ''].join(FIELD))].join(SEP);
+    ...(f.boxes ?? []).map((b) => [b.key, at(b.bbox), b.label, b.tone ?? '', b.stampOpen === true ? 's' : ''].join(FIELD))].join(SEP);
 }
 
 /**

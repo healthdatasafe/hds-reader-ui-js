@@ -37,8 +37,17 @@ export function toneOf (ref: ChartDayRef, dated: boolean, conversation: ToneConv
   if (!dated || [...ref.notReadIds, ...askIds].some((id) => pvs.get(id)?.state === 'open')) return 'problem';
   const open = values.map((id) => pvs.get(id)).filter((pv) => pv?.state === 'open');
   if (open.some((pv) => !isConfirmable(pv))) return 'problem';
+  // its codes all settled (sent, handed over, confirmed), only its sticker open: done, the sticker flagged apart
+  // (`stampOpenOf`, B-2026-12-14-42)
+  if (ref.candidateIds.length > 0 && ref.candidateIds.every((id) => pvs.get(id)?.state !== 'open')) return 'done';
   if (open.some((pv) => (pv?.item.content as { status?: string } | undefined)?.status !== 'clear')) return 'check';
   return open.length > 0 ? 'sure' : 'done';
+}
+
+/** A box toned `done` (`toneOf`) whose sticker is still to check: its codes settled, its stamp open (B-2026-12-14-42). */
+export function stampOpenOf (ref: ChartDayRef, tone: Tone | null, conversation: ToneConversation): boolean {
+  const pvs = proposedOf(conversation);
+  return tone === 'done' && (ref.stampIds ?? []).some((id) => pvs.get(id)?.state === 'open');
 }
 
 /**
@@ -70,7 +79,7 @@ const pageOf = (a: { page?: number } | null | undefined): number => a?.page ?? 1
  * reason (`reasonOf`; `note`, its words, from `opts.note`). `page`: only the anchors on that page; null or left out, every
  * page's.
  */
-export function pictureBoxesOf (draft: ConversationChartDraft, conversation: ToneConversation, opts: { label: (row: number, day: number) => string; page?: number | null; note?: (reason: BoxReason) => string }): PictureSyncBox[] {
+export function pictureBoxesOf (draft: ConversationChartDraft, conversation: ToneConversation, opts: { label: (row: number, day: number) => string; page?: number | null; note?: (reason: BoxReason) => string; stampOpenNote?: string }): PictureSyncBox[] {
   const out: PictureSyncBox[] = [];
   for (const [cycleId, byDay] of draft.days) {
     const row = draft.rows.find((r) => r.id === cycleId);
@@ -83,7 +92,10 @@ export function pictureBoxesOf (draft: ConversationChartDraft, conversation: Ton
       const selection = { cycleId, day };
       const reason = reasonOf(ref, conversation);
       const stamp = stampOfDay(row?.days.find((d) => d.day === day)?.events);
-      out.push({ key: keyOf(selection), bbox, tone: toneOf(ref, row?.startDate != null, conversation), label: opts.label(rowNumber, day), note: reason != null ? opts.note?.(reason) ?? null : null, reason, stamp, selection, page });
+      const tone = toneOf(ref, row?.startDate != null, conversation);
+      const stampOpen = stampOpenOf(ref, tone, conversation);
+      const note = reason != null ? opts.note?.(reason) ?? null : stampOpen ? opts.stampOpenNote ?? null : null;
+      out.push({ key: keyOf(selection), bbox, tone, label: opts.label(rowNumber, day), note, ...(stampOpen ? { stampOpen } : {}), reason, stamp, selection, page });
     }
   }
   return out;
@@ -118,7 +130,8 @@ export function usePictureSync ({ url, draft, conversation, selected, focusedRow
   const t = useReaderUiText();
   const labelOf = useCallback((row: number, day: number) => boxLabel?.(row, day) ?? t('workspace.box', { row, day }), [boxLabel, t]);
   const noteOf = useCallback((reason: BoxReason) => t(`reason.${reason}`), [t]);
-  const boxes = useMemo(() => (draft == null || conversation == null ? [] : pictureBoxesOf(draft, conversation, { label: labelOf, page, note: noteOf })), [draft, conversation, labelOf, page, noteOf]);
+  const stampOpenNote = t('workspace.stampOpen');
+  const boxes = useMemo(() => (draft == null || conversation == null ? [] : pictureBoxesOf(draft, conversation, { label: labelOf, page, note: noteOf, stampOpenNote })), [draft, conversation, labelOf, page, noteOf, stampOpenNote]);
   const selectedKey = selected == null ? null : keyOf(selected);
   const box = boxes.find((b) => b.key === selectedKey) ?? null;
   const rowAnchor = focusedRow == null || box != null ? null : rowAnchorOf(draft, conversation, focusedRow);

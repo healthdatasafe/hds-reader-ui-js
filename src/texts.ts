@@ -52,6 +52,7 @@ export const READER_UI_TEXTS = {
   'workspace.stamp': { en: 'Sticker', fr: 'Timbre', 'pt-BR': 'Selo' },
   'workspace.noStamp': { en: 'No sticker', fr: 'Pas de timbre', 'pt-BR': 'Sem selo' },
   'workspace.stampDone': { en: 'Sticker validated', fr: 'Timbre validé', 'pt-BR': 'Selo validado' },
+  'workspace.stampOpen': { en: 'Sticker to check', fr: 'Timbre à vérifier', 'pt-BR': 'Selo a conferir' },
   'workspace.clearDay': { en: 'Clear', fr: 'Effacer', 'pt-BR': 'Apagar' },
   'workspace.undoCorrection': { en: 'Undo the correction', fr: 'Annuler la correction', 'pt-BR': 'Desfazer a correção' },
   'workspace.hersDiffers': { en: 'Her records: {{value}}', fr: 'Son dossier : {{value}}', 'pt-BR': 'Registros dela: {{value}}' },
