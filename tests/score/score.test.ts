@@ -78,6 +78,12 @@ describe('a session\'s draft and a truth chart as boxes', () => {
     expect(draftCellsOf(null)).toEqual([]);
   });
 
+  it('leaves out a box outside the photo (0.28.0, data-model 4.93.0): no box, so a truth box there scores absent', () => {
+    const outside = viewOf([value('b', 1, 1, { itemKey: 'body-vulva-bleeding', content: 0.35 }), { candidateId: 'v', grid: { row: 1, column: 2 }, anchor: { page: 1 }, printed: { label: '2' }, status: 'unmapped', reason: 'not-visible', state: 'open' }]);
+    expect(boxesOf(outside).map((b) => b.column)).toEqual([1]);
+    expect(scoreChart({ cells: draftCellsOf(outside) }, { cells: [{ row: 0, column: 2, code: '2' }] }).boxes).toEqual(['absent']);
+  });
+
   it('scores a draft against a truth chart, its empty boxes left out', () => {
     const cells = truthCellsOf({ rows: [{ row: 1, days: [
       { cycleDay: 1, raw: 'L 6C X1' }, { cycleDay: 2, raw: '10KL X2 P' }, { cycleDay: 3, raw: '2 X2', mustAsk: ['overwritten'] },

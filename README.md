@@ -183,6 +183,11 @@ mark, the sticker drawn beside it; `stampOfDay(day.events)` gives the stamp from
 `pictureBoxesOf(draft, conversation, { label, page, note })` gives the boxes (with `reason`) without drawing them, and
 `usePictureSync(props)` is the component as a hook.
 
+A box outside the photo (data-model 4.93.0, reason `not-visible`, hds-forms-js `ChartDayRef.notVisibleIds`) is no value:
+no tone, the reason `not-visible` ("Not visible on the photo"), drawn hatched with a dashed border (`PictureBox.notVisible`)
+and only when its anchor has a `bbox` (the part the photo shows); a box wholly outside it is not drawn. `notVisibleOf(ref,
+conversation)` says whether a day is one, while it is open.
+
 `usePictureFocus` (which `PictureSync` uses) sets the picture zone again whenever what it shows changes: its `id`,
 picture, label, anchor, selected box, or a box's place, label or tone. A label that follows the language therefore needs
 no new `id`.

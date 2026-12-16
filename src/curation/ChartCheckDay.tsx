@@ -5,7 +5,7 @@ import { AskCard, boxMismatchText, conversationText as tx, dayText, type ChartDa
 import { useReaderUiText } from '../config';
 import { ReasonBadge, type BoxReason } from './tones';
 import { DayEditor, StateLine, type ChartCheckEnter, type ChartCheckReplace } from './ChartCheckEditor';
-import { CARD, GHOST, NAV, cx, refusalText, valuesOf, type ChartCheckAct, type ChartCheckItems } from './chartCheckParts';
+import { CARD, GHOST, NAV, PRIMARY, cx, refusalText, valuesOf, type ChartCheckAct, type ChartCheckItems } from './chartCheckParts';
 
 export interface DayDetailProps {
   cycle: ChartCycle<any>;
@@ -45,7 +45,10 @@ export function DayDetail ({ cycle, day, dayRef, reason, pvs, lang, contactName,
   const notReadIds = notReadPvs.filter((pv) => pv.state === 'open').map((pv) => pv.candidateId);
   const dated = cycle.startDate != null && day.date != null;
   const title = [cycle.title, tx('chart.day', { n: day.day })].filter(Boolean).join(' · ');
-  const texts = [...new Set([...read.map((pv) => pv.candidateId), ...notReadIds, ...(dayRef?.stampIds ?? [])].filter((id) => refused[id] != null && pvs.get(id)?.state === 'open').map((id) => refusalText(refused[id], contactName)))];
+  // 0.28.0 (data-model 4.93.0): the box outside the photo, open: never confirmed, `skip` only; the day may be entered
+  const notVisibleIds = (dayRef?.notVisibleIds ?? []).filter((id) => pvs.get(id)?.state === 'open');
+  const notVisibleAt = shownAt(notVisibleIds);
+  const texts = [...new Set([...read.map((pv) => pv.candidateId), ...notReadIds, ...(dayRef?.stampIds ?? []), ...notVisibleIds].filter((id) => refused[id] != null && pvs.get(id)?.state === 'open').map((id) => refusalText(refused[id], contactName)))];
   const ids = [...open.map((pv) => pv.candidateId), ...notReadIds];
   const hers = (day.events ?? []).filter((e: any) => typeof e?.id === 'string');
   // the box the chart marks "?" (hds-forms-js `AskCard`): one answer covers this box's asks
@@ -95,7 +98,19 @@ export function DayDetail ({ cycle, day, dayRef, reason, pvs, lang, contactName,
           />
         </div>
       )}
-      {(askPvs.length === 0 || ids.length > 0 || openStamps.length > 0 || entering != null) && (actions != null
+      {/* 0.28.0: a box outside the photo: what it is, then skip it or enter the day (as a box not read), as hds-forms-js does */}
+      {notVisibleIds.length > 0 && entering == null && (
+        <div className='space-y-2' data-chart-not-visible=''>
+          <p className='text-sm text-reader-warning-text'>{t('workspace.notVisible')}</p>
+          {actions != null && (
+            <div className='flex flex-wrap gap-2'>
+              {onEnter != null && dated && <button type='button' className={PRIMARY} disabled={!can} data-not-visible-enter='' onClick={() => setEntering(notVisibleIds)}>{tx('chart.enterIt')}</button>}
+              <button type='button' className={GHOST} disabled={!can} data-not-visible-skip='' onClick={() => { act(notVisibleIds, () => actions.dismiss(notVisibleIds, 'skip', notVisibleAt)).catch(() => {}); }}>{tx('skip')}</button>
+            </div>
+          )}
+        </div>
+      )}
+      {(askPvs.length === 0 || ids.length > 0 || openStamps.length > 0 || entering != null) && (notVisibleIds.length === 0 || entering != null) && (actions != null
         ? (
           <DayEditor
             key={`${ids.join(',')}|${openStamps.join(',')}|${settled ? 'settled' : 'open'}|${entering?.join(',') ?? ''}`}

@@ -31,6 +31,9 @@ export const READER_UI_TEXTS = {
   // why a box is to settle (`reasonOf`, `ReasonBadge`), as hds-forms-js words it (D110)
   'reason.marked-unsure': { en: 'Marked "?"', fr: 'Marqué « ? »', 'pt-BR': 'Marcado "?"' },
   'reason.stamp-differs': { en: 'Sticker and writing differ', fr: 'Timbre et écriture diffèrent', 'pt-BR': 'O selo e a escrita não coincidem' },
+  // 0.28.0 (data-model 4.93.0): a box outside the photo (reason `not-visible`), as hds-forms-js 0.96.0 words it
+  'reason.not-visible': { en: 'Not visible on the photo', fr: 'Non visible sur la photo', 'pt-BR': 'Não visível na foto' },
+  'workspace.notVisible': { en: 'This box is outside the photo: nothing was read for this day. If something is written there on the chart, enter it.', fr: 'Cette case est hors de la photo : rien n’a été lu pour ce jour. Si quelque chose y est écrit sur le tableau, saisissez-le.', 'pt-BR': 'Este quadro está fora da foto: nada foi lido para este dia. Se houver algo escrito nele no gráfico, insira.' },
   // the picture's toolbar (Easy Monitor: `monitor.viewer.*`, renamed brand-neutral)
   'workspace.viewer.tools': { en: 'Photo tools', fr: 'Outils de la photo', 'pt-BR': 'Ferramentas da foto' },
   'workspace.viewer.zoomIn': { en: 'Zoom in', fr: 'Agrandir', 'pt-BR': 'Aproximar' },

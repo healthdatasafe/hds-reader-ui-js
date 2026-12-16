@@ -9,7 +9,7 @@ export { Picture, type PictureProps } from './Picture';
 export { PhotoViewer, PHOTO_SCALES, type PhotoViewerProps } from './PhotoViewer';
 export { ChartCheck, ROW_BOXES, dayInWords, rowSendDays, rowStampItems } from './ChartCheck';
 export type { ChartCheckProps, ChartCheckItems, ChartCheckEntry, ChartCheckEnter, ChartCheckReplace } from './ChartCheck';
-export { PictureSync, usePictureSync, pictureBoxesOf, toneOf, stampOpenOf, reasonOf } from './PictureSync';
+export { PictureSync, usePictureSync, pictureBoxesOf, toneOf, stampOpenOf, reasonOf, notVisibleOf } from './PictureSync';
 export type { PictureSyncProps, PictureSyncBox, PictureSyncConversation, ToneConversation } from './PictureSync';
 export { RowDays, type RowDayDiscrepancy } from './RowDays';
 export { ProposedRowDays, BoxCrop, proposedRowDays, rowBoxOf, cropView } from './ProposedRowDays';

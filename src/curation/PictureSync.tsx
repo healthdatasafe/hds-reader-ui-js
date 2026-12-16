@@ -51,9 +51,20 @@ export function stampOpenOf (ref: ChartDayRef, tone: Tone | null, conversation: 
 }
 
 /**
+ * 0.28.0 (data-model 4.93.0): the box is outside the photo and not answered yet (hds-forms-js `ChartDayRef.notVisibleIds`,
+ * open): nothing was read there, no value, never a day to check, `skip` only.
+ */
+export function notVisibleOf (ref: ChartDayRef | null | undefined, conversation: ToneConversation): boolean {
+  const pvs = proposedOf(conversation);
+  // a ref a host built itself may have no `notVisibleIds` (hds-forms-js before 0.96.0)
+  return (ref?.notVisibleIds ?? []).some((id) => pvs.get(id)?.state === 'open');
+}
+
+/**
  * 0.16.0: why a box is to settle, when the contact said so: `marked-unsure` while a "?" box (D110 `ask`) of it is open
  * (the chart itself marks it unsure); 0.17.0: `stamp-differs` while it is asked because its sticker and its writing differ
- * (D97). Null otherwise, and for a reason this version does not know (R8).
+ * (D97); 0.28.0: `not-visible` while it is outside the photo, not answered (`notVisibleOf`). Null otherwise, and for a
+ * reason this version does not know (R8).
  */
 export function reasonOf (ref: ChartDayRef, conversation: ToneConversation): BoxReason | null {
   const pvs = proposedOf(conversation);
@@ -62,6 +73,7 @@ export function reasonOf (ref: ChartDayRef, conversation: ToneConversation): Box
     const reason = pv?.state === 'open' ? (pv.item.content as { reason?: unknown }).reason : null;
     if ((BOX_REASONS as readonly unknown[]).includes(reason)) return reason as BoxReason;
   }
+  if (notVisibleOf(ref, conversation)) return 'not-visible';
   return null;
 }
 
@@ -77,7 +89,8 @@ const pageOf = (a: { page?: number } | null | undefined): number => a?.page ?? 1
 /**
  * The picture's boxes from a chart draft (hds-forms-js `chartDraftOf`): one per day with an anchored box, toned, with its
  * reason (`reasonOf`; `note`, its words, from `opts.note`). `page`: only the anchors on that page; null or left out, every
- * page's.
+ * page's. 0.28.0: a box outside the photo (`notVisibleOf`) is drawn only when its anchor has a `bbox` (the part of it the
+ * photo shows), hatched (`notVisible`), with no tone and the reason `not-visible`.
  */
 export function pictureBoxesOf (draft: ConversationChartDraft, conversation: ToneConversation, opts: { label: (row: number, day: number) => string; page?: number | null; note?: (reason: BoxReason) => string; stampOpenNote?: string }): PictureSyncBox[] {
   const out: PictureSyncBox[] = [];
@@ -92,10 +105,11 @@ export function pictureBoxesOf (draft: ConversationChartDraft, conversation: Ton
       const selection = { cycleId, day };
       const reason = reasonOf(ref, conversation);
       const stamp = stampOfDay(row?.days.find((d) => d.day === day)?.events);
-      const tone = toneOf(ref, row?.startDate != null, conversation);
+      const notVisible = notVisibleOf(ref, conversation);
+      const tone = notVisible ? null : toneOf(ref, row?.startDate != null, conversation);
       const stampOpen = stampOpenOf(ref, tone, conversation);
       const note = reason != null ? opts.note?.(reason) ?? null : stampOpen ? opts.stampOpenNote ?? null : null;
-      out.push({ key: keyOf(selection), bbox, tone, label: opts.label(rowNumber, day), note, ...(stampOpen ? { stampOpen } : {}), reason, stamp, selection, page });
+      out.push({ key: keyOf(selection), bbox, tone, label: opts.label(rowNumber, day), note, ...(stampOpen ? { stampOpen } : {}), ...(notVisible ? { notVisible } : {}), reason, stamp, selection, page });
     }
   }
   return out;
