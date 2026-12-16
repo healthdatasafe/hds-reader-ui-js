@@ -115,6 +115,11 @@
     "github:healthdatasafe/hds-forms-js": true,
     "github:healthdatasafe/hds-lib-js": true
   },
+  "overrides": {
+    "sort-package-json": {
+      "globby": "^11.1.0"
+    }
+  },
   "author": "Health Data Safe (https://www.healthdatasafe.org)",
   "license": "BSD-3-Clause"
 }
