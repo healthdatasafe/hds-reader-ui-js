@@ -164,7 +164,7 @@ const [selected, setSelected] = useState<ChartSelection | null>(null);
 | Prop | |
 |---|---|
 | `url` | the picture the anchors point into; null (a PDF) leaves the host's fallback |
-| `draft`, `conversation` | the chart draft (`chartDraftOf`, or a `useReaderRun`'s `draft`) and its conversation: an HDS document conversation or a Reader session's, nothing else is read |
+| `draft`, `conversation` | the chart draft (`chartDraftOf`, or a `useReaderRun`'s `draft`) and its conversation: an HDS document conversation or a Reader session's, nothing else is read. Build the draft with the same `sent` set the host gives `ChartReview`'s hand-over (`handOver.sent`): without it, the codes already handed over drop out of the picture's boxes |
 | `selected` | the day in hand, `{ cycleId, day }`, as `ChartReview` takes it; framed and named on the picture |
 | `focusedRow` | the row in hand while no day is: its `which-row-date` question id or its row id; its row is framed |
 | `label` | the picture's name while no day is in hand |
