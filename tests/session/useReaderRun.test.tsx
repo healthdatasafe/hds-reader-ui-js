@@ -237,6 +237,39 @@ describe('useReaderRun resume (0.24.0)', () => {
     view.unmount();
   });
 
+  it('keeps the session on unmount when told (0.27.0), still deletes it on leave', async () => {
+    const env = (status: string, results: unknown) => ({ session: 's', status, results, cost: [] });
+    const session: any = {
+      open: vi.fn(async () => env('opened', { session: 's' })),
+      submit: vi.fn(async () => env('prepared', { documents: [{ documentId: 'd' }] })),
+      read: vi.fn(async () => env('awaiting-answers', { documentId: 'd', values: [], questions: [], notices: [] })),
+      close: vi.fn(async () => env('closed', { records: 0 }))
+    };
+    const client = { session, mode: 'live' as const, recording: null, engineVersion: async () => null };
+    let keep = true;
+    const kept = mount({ client, document: DOC, keepOnUnmount: () => keep });
+    await act(async () => { await kept.holder.run!.start(); });
+    kept.view.unmount();
+    await flush();
+    expect(session.close).not.toHaveBeenCalled();
+
+    // asked at unmount: a review finished meanwhile is deleted
+    const finished = mount({ client, document: DOC, keepOnUnmount: () => keep });
+    await act(async () => { await finished.holder.run!.start(); });
+    keep = false;
+    finished.view.unmount();
+    await flush();
+    expect(session.close).toHaveBeenCalledTimes(1);
+
+    keep = true;
+    const left = mount({ client, document: DOC, keepOnUnmount: () => keep });
+    await act(async () => { await left.holder.run!.start(); });
+    await act(async () => { await left.holder.run!.leave(); });
+    left.view.unmount();
+    await flush();
+    expect(session.close).toHaveBeenCalledTimes(2);
+  });
+
   it('says the Reader no longer holds the session, keeps none, and deletes none', async () => {
     const calls: string[] = [];
     const f = (async (input: any, init?: any) => {

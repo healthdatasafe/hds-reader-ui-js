@@ -126,7 +126,7 @@ export interface ReaderRun extends ReaderRunState {
   refresh: () => Promise<ConversationOutcome>;
   /** The last step again (after `busy`, an error). */
   retry: () => Promise<ConversationOutcome>;
-  /** Deletes the session. Also done on unmount. */
+  /** Deletes the session. Also done on unmount, unless `keepOnUnmount` says to keep it. */
   leave: () => Promise<void>;
   /** With an identity mode, once the document is `identity-pending`: what the Reader read as the person (0.19.0). */
   identify: () => Promise<ConversationOutcome>;
@@ -157,6 +157,12 @@ export interface ReaderRunOptions {
   reads?: 'chart' | 'picture' | 'pdf';
   /** The clock of `log`, in seconds (default `Date.now() / 1000`). */
   now?: () => number;
+  /**
+   * Asked once, when the run unmounts with a session open (0.27.0): true keeps the session on the Reader instead of
+   * deleting it, so a later page can take it up with `resume` (a review left unfinished in the app). The Reader ends it on
+   * its own after a while without use. Default: deleted, as before. `leave` always deletes.
+   */
+  keepOnUnmount?: () => boolean;
 }
 
 const IDLE: ReaderRunState = { phase: 'idle', step: null, sessionId: null, documentId: null, status: null, holdCode: null, errorCode: null, progress: null, view: null, cost: [], closeTotal: null, error: null, notRecorded: false, quota: null, log: [], journal: [], identity: null, identityUnavailable: false };
@@ -206,7 +212,7 @@ const sleep = async (ms: number): Promise<void> => { await new Promise((resolve)
 
 /**
  * A Reader run on one document: open → submit → read (hds-lib polls `reading`) → answers, with the session deleted on
- * `leave` and on unmount. `busy` (another read runs) is a state of its own, retried with `retry`. A step answering
+ * `leave` and on unmount (unless `keepOnUnmount`). `busy` (another read runs) is a state of its own, retried with `retry`. A step answering
  * `needs-document` sends the kept bytes again, once. hds-lib takes no `AbortSignal`: after unmount a step still running is
  * not stopped (the delete ends its polling), and its result is ignored.
  */
@@ -445,7 +451,10 @@ export function useReaderRun (o: ReaderRunOptions): ReaderRun {
       alive.current = false;
       const session = sid.current;
       sid.current = null;
-      if (session != null) client.current?.session.close(session).catch(() => {});
+      if (session == null) return;
+      let keep = false;
+      try { keep = opts.current.keepOnUnmount?.() === true; } catch { keep = false; }
+      if (!keep) client.current?.session.close(session).catch(() => {});
     };
   }, []);
 
