@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Security (Dependabot), dev dependency, lockfile only: `sort-package-json` (under `source-licenser`) now takes `globby` 11.1.0 through an `overrides` entry (was 10.0.0, which pulled `glob` 7.2.3, GHSA-c6wh-w8c3-cv3g, no patched 7.x).
+
 ## [0.25.0] - 2026-12-16
 - Added (B-2026-12-15-3): `ChartCheck` sends a row's stickers at once, apart from its codes (a row's send still never covers a sticker, D97), as hds-forms-js `ChartReview`'s sticker strip. After a hand-over a monitor no longer confirms each day's open sticker one by one. Under the row sends, "Check the n stickers of {row}" ("Send the n stickers of {row} to {name}" with `actions.handOver`) opens a card: what it does, the strip of those stickers by day (a tap opens that day; the picture frames their band), then "Yes" (or "Send"). It goes through the host's `actions.confirm(ids, shownAt, undefined, ids)`, the stickers only, each in `stampsShown`. ChartReview's rule is followed: it is offered for any dated row with an open sticker, whether or not the row's codes are settled. It covers only open stickers (one changed or set aside is no longer open) and never one refused for good, which stays on its day. Once they are sent, their days are done. A refused sticker stays yellow on its day, marked "!" on the chart, with the reason given in the day's panel (a sticker's refusal is now shown there and marked like a code's). The card closes once its send is done, refusals included, as the row's code send does. New export `rowStampItems(cycle, pvs, settle)` (`hds-reader-ui/curation`). Texts `workspace.rowStamps*`, `workspace.stampDay` (en, fr, pt-BR).
 
