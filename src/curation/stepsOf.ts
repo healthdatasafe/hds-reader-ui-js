@@ -102,7 +102,7 @@ function since<T> (log: readonly RunLogEntry[], pick: (e: RunLogEntry) => T, sam
 
 /**
  * The steps of a `useReaderRun` run (its `log`): sent (the run's start), started (the read step), the values (the boxes
- * written `not-read` left out) and questions of the latest draft, each notice, each hold (`busy` included), then done
+ * written `not-read` and, 0.28.0, those `not-visible` left out) and questions of the latest draft, each notice, each hold (`busy` included), then done
  * (a read status: `awaiting-answers`, `read`, `identity-pending`, `not-mine`) or failed (the document's `errorCode`, else
  * the refusal's reason). Done when the run's last change ends it; none while idle. While it reads, the step under way
  * carries the run's latest `progress` (0.7.0).

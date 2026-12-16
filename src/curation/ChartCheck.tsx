@@ -6,7 +6,7 @@ import type { ChartCycle, ChartDay, ChartEvent } from 'hds-feminine-cycle-ui';
 import { chartDraftOf, confirmsValues, conversationText as tx, dayText, shownAtOf, StampSwatch, stampLabel, stampOf, type ChartDayRef, type ChartDraftEvent, type ChartRowRef, type ConversationActions, type ConversationOutcome } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 import { InZone, usePictureFocus, type PictureBox } from './Workspace';
-import { reasonOf } from './PictureSync';
+import { notVisibleOf, reasonOf } from './PictureSync';
 import { TONE_RGB, ToneLegend, ToneMark, type Tone } from './tones';
 import { DayDetail } from './ChartCheckDay';
 import type { ChartCheckEnter, ChartCheckReplace } from './ChartCheckEditor';
@@ -175,6 +175,8 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   const asksOf = (ref: ChartDayRef | null): string[] => (ref?.askIds ?? []).filter((id) => pvs.get(id)?.state === 'open');
   // a box's sticker, checked on its own line of the day
   const stampsOf = (ref: ChartDayRef | null): string[] => (ref?.stampIds ?? []).filter((id) => pvs.get(id)?.state === 'open');
+  // 0.28.0 (data-model 4.93.0): a box outside the photo (`notVisibleIds`) is never a day to act on: nothing to confirm, never
+  // in "Next to treat" nor its count; it can still be selected (`selectable`), to skip it or enter the day
   const actionable = (day: ChartDay<any>): boolean => {
     const ref = refOf(day);
     return ref != null && (openOf(ref).length > 0 || ref.notReadIds.length > 0 || asksOf(ref).length > 0 || stampsOf(ref).length > 0);
@@ -254,6 +256,8 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   // confidence (`clear`), done (nothing open: sent, confirmed, corrected, set aside)
   const codesTone = (c: ChartCycle<any>, d: ChartDay<any>): Tone | null => {
     const r = refOf(d);
+    // 0.28.0: a box outside the photo has no tone of a value: its cell is hatched (hds-feminine-cycle-ui `not-visible`)
+    if (notVisibleOf(r, conversation)) return null;
     if (r != null && asksOf(r).length > 0) return 'problem';
     // nothing of the reading left on the day (settled) but her record: done
     if (r == null || r.candidateIds.length + r.notReadIds.length === 0) return (d.events?.length ?? 0) > 0 ? 'done' : null;
@@ -282,7 +286,9 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
     const tone = toneHere(c, d);
     const stampOpen = stampOpenHere(d, tone);
     const note = reason != null ? t(`reason.${reason}`) : stampOpen ? t('workspace.stampOpen') : null;
-    return [{ key: `${c.id}:${d.day}`, bbox, tone, note, ...(stampOpen ? { stampOpen } : {}), label: [c.title, tx('chart.day', { n: d.day }), d.date != null ? dayText(d.date, lang) : null].filter(Boolean).join(' · ') }];
+    // 0.28.0: a box outside the photo is drawn only with a `bbox` (above), hatched
+    const notVisible = notVisibleOf(r, conversation);
+    return [{ key: `${c.id}:${d.day}`, bbox, tone, note, ...(stampOpen ? { stampOpen } : {}), ...(notVisible ? { notVisible } : {}), label: [c.title, tx('chart.day', { n: d.day }), d.date != null ? dayText(d.date, lang) : null].filter(Boolean).join(' · ') }];
   }));
   const dayRef = day != null ? refOf(day) : null;
   const dayReason = dayRef != null ? reasonOf(dayRef, conversation) : null;
@@ -302,7 +308,7 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   const renderDay = (d: ChartDay<any>, c: ChartCycle<any>): ReactNode => {
     const r = refOf(d);
     const tone = toneHere(c, d);
-    const refusedHere = r != null && [...r.candidateIds, ...r.notReadIds, ...(r.stampIds ?? [])].some((id) => refusedSet.has(id));
+    const refusedHere = r != null && [...r.candidateIds, ...r.notReadIds, ...(r.stampIds ?? []), ...(r.notVisibleIds ?? [])].some((id) => refusedSet.has(id));
     // a sticker validated (confirmed or changed) is flagged on its day, green, while the day's codes may still be open
     const stampDone = tone !== 'done' && (r?.stampIds ?? []).some((id) => ['confirmed', 'corrected'].includes(pvs.get(id)?.state ?? ''));
     // its codes settled, its sticker still to check: flagged yellow on its own line (B-2026-12-14-42)

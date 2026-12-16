@@ -31,11 +31,12 @@ export interface DraftBox { row: number; column: number; parts: DraftPart[] }
 
 /**
  * The draft's boxes (its values grouped by `grid`), in draft order, of one page (default 1, the truth's). A value the
- * Reader replaced is not part of its box: its dated replacement is.
+ * Reader replaced is not part of its box: its dated replacement is. 0.28.0 (data-model 4.93.0): a box outside the photo
+ * (reason `not-visible`) is no box of the draft: nothing was read there, so at a truth box it scores `absent`.
  */
 export function boxesOf (view: DraftView | null | undefined, page = 1): DraftBox[] {
   const values = ((view?.values ?? []) as unknown as DraftPart[])
-    .filter((v) => Number.isInteger(v?.grid?.row) && Number.isInteger(v?.grid?.column) && v.state !== 'replaced' && (typeof v.anchor?.page === 'number' ? v.anchor.page : 1) === page);
+    .filter((v) => Number.isInteger(v?.grid?.row) && Number.isInteger(v?.grid?.column) && v.state !== 'replaced' && v.reason !== 'not-visible' && (typeof v.anchor?.page === 'number' ? v.anchor.page : 1) === page);
   const replaced = new Set(values.map((v) => v.replaces).filter((x): x is string => typeof x === 'string'));
   const boxes = new Map<string, DraftBox>();
   for (const v of values) {

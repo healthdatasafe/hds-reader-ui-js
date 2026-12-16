@@ -27,6 +27,9 @@ export function Picture ({ fallback, url = null, alt = '' }: PictureProps) {
 const SCALES = [1, 1.5, 2, 3, 4];
 /** How strongly the selected box is covered, fixed (perki 2026-12-10: no slider; the states are shown in the digital chart) */
 const INTENSITY = 35;
+/** 0.28.0: a box outside the photo (data-model 4.93.0), grey hatched */
+const NOT_VISIBLE_RGB = '100 116 139';
+const NOT_VISIBLE_HATCH = `repeating-linear-gradient(45deg, rgb(${NOT_VISIBLE_RGB} / 0.35) 0 2px, transparent 2px 6px)`;
 
 /**
  * The picture at a chosen zoom, the box in hand framed and brought into view; a click on a box selects it (its digital day
@@ -60,6 +63,8 @@ function MarkedPicture ({ focus }: { focus: PictureFocus }) {
             const rgb = sel ? TONE_RGB.selected : b.tone != null ? TONE_RGB[b.tone] : null;
             const toneText = sel ? t('workspace.tones.selected') : b.tone != null ? t(`workspace.tones.${b.tone}`) : null;
             const label = [b.label, toneText, b.note].filter((x) => x != null && x !== '').join(' · ');
+            // 0.28.0: a box outside the photo, always drawn: hatched, its border dashed, never the colour of a value
+            const hidden = b.notVisible === true ? { background: NOT_VISIBLE_HATCH, border: `2px dashed rgb(${NOT_VISIBLE_RGB})` } : {};
             return (
               <button
                 key={b.key}
@@ -69,7 +74,8 @@ function MarkedPicture ({ focus }: { focus: PictureFocus }) {
                 aria-current={sel || undefined}
                 onClick={() => focus.onPick?.(b.key)}
                 className='absolute rounded-sm hover:outline hover:outline-2 hover:outline-sky-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700'
-                style={{ ...at(b.bbox), ...(sel && rgb != null ? { background: fill(rgb), boxShadow: `inset 0 0 0 2px rgb(${rgb})` } : {}) }}
+                style={{ ...at(b.bbox), ...hidden, ...(sel && rgb != null ? { background: fill(rgb), boxShadow: `inset 0 0 0 2px rgb(${rgb})` } : {}) }}
+                {...(b.notVisible === true ? { 'data-not-visible': '' } : {})}
               />
             );
           })}

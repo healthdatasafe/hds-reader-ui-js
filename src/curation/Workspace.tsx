@@ -61,6 +61,8 @@ export interface PictureBox {
   note?: string | null;
   /** Its codes settled (`done`) while its sticker is still to check (B-2026-12-14-42) */
   stampOpen?: boolean;
+  /** 0.28.0 (data-model 4.93.0): outside the photo, nothing read there: drawn hatched and dashed, with no tone */
+  notVisible?: boolean;
 }
 /**
  * What the picture zone shows for the task at hand: one picture (`url`), framed on `anchor` when it has a box; its boxes
@@ -94,7 +96,7 @@ const FIELD = '\u0001';
 function signatureOf (f: PictureFocus): string {
   const at = (b?: readonly number[]) => b?.join(',') ?? '';
   return [f.id, f.url, f.label, f.anchor == null ? '' : `${f.anchor.page}${FIELD}${at(f.anchor.bbox)}`, f.selectedKey ?? '',
-    ...(f.boxes ?? []).map((b) => [b.key, at(b.bbox), b.label, b.tone ?? '', b.note ?? '', b.stampOpen === true ? 's' : ''].join(FIELD))].join(SEP);
+    ...(f.boxes ?? []).map((b) => [b.key, at(b.bbox), b.label, b.tone ?? '', b.note ?? '', b.stampOpen === true ? 's' : '', b.notVisible === true ? 'v' : ''].join(FIELD))].join(SEP);
 }
 
 /**

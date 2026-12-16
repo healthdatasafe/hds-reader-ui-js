@@ -103,7 +103,7 @@ export interface RunLogEntry {
   reason: string | null;
   /** How far the read is, while it reads (0.7.0). */
   progress: ReadingProgress | null;
-  /** The draft's proposed values (the boxes written `not-read` left out), its questions and its notices then. */
+  /** The draft's proposed values (the boxes written `not-read` and, 0.28.0, those `not-visible` left out), its questions and its notices then. */
   values: number;
   questions: number;
   notices: string[];
@@ -179,7 +179,8 @@ function logEntryOf (s: ReaderRunState, at: number): RunLogEntry {
     errorCode: s.errorCode,
     reason: s.error?.reason ?? null,
     progress: s.progress,
-    values: v == null ? 0 : v.values.filter((x) => x?.reason !== 'not-read').length,
+    // 0.28.0 (data-model 4.93.0): nor a box outside the photo (`not-visible`): no value
+    values: v == null ? 0 : v.values.filter((x) => x?.reason !== 'not-read' && x?.reason !== 'not-visible').length,
     questions: v == null ? 0 : v.questions.length,
     notices: v == null ? [] : [...(v.notices ?? [])]
   };

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.28.0] - 2026-12-16
+- Added (B-2026-12-15-11, data-model 4.93.0): a Creighton chart box outside the photo, a proposed value `status: 'unmapped'`, `reason: 'not-visible'` (no value, `skip` only, in no count).
+  - `PictureSync` / `pictureBoxesOf`: such a box is drawn only when its anchor has a `bbox` (the part of it the photo shows), hatched with a dashed border (`PictureBox.notVisible`, `data-not-visible`), with no tone and the reason "Not visible on the photo"; a box wholly outside the photo is not drawn. `reasonOf` gives `not-visible` while it is open; new export `notVisibleOf(ref, conversation)`. `BOX_REASONS` gains `not-visible` (glyph "∅").
+  - `ChartCheck`: a not-visible day is never a day to check: no tone (its cell hatched by hds-feminine-cycle-ui), never in "Next to treat", never in a row's code send nor its sticker strip. Selected (on the picture, or with Previous / Next), it says why ("This box is outside the photo: nothing was read for this day. If something is written there on the chart, enter it.") and offers only "Enter this day" (the day's entry, its values sent as entries pointing at the box, as a box not read; with `onEnter` and a dated row) and Skip, as hds-forms-js `ChartReview`. A refused skip is marked on its day.
+  - `useReaderRun`'s log `values` and the "values proposed" reading step leave it out, as a `not-read`; the score (`boxesOf`, `draftCellsOf`) leaves it out of the draft's boxes, so a truth box there scores `absent`.
+  - Texts `reason.not-visible`, `workspace.notVisible` (en, fr, pt-BR).
+- Dependencies: dev pins hds-lib 2.135.0, hds-feminine-cycle-ui 0.27.0, hds-forms-js 0.96.0 (were 2.130.0, 0.26.0, 0.95.0); peer ranges raised to them (hds-forms-js 0.96.0 itself needs hds-lib ≥ 2.135.0 and hds-feminine-cycle-ui ≥ 0.27.0).
+- README: `PictureSync`'s draft takes the same `sent` set as `ChartReview`'s hand-over (`handOver.sent`), or the codes already handed over drop out of the picture's boxes (#15); a not-visible box is drawn only when its anchor has a `bbox`.
+
 ## [0.27.0] - 2026-12-16
 - Added (hds-reader-trainer, plan 153): `useReaderRun`'s option `keepOnUnmount: () => boolean`, asked once when the run unmounts with a session open. True keeps the session on the Reader instead of deleting it, so a review left unfinished in the app (another document opened, the list shown) can be taken up later with `resume`, not only after a reload. The Reader ends a kept session on its own after a while without use. Without the option nothing changes: the session is deleted on unmount, and `leave` always deletes it.
 

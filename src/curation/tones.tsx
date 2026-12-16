@@ -11,12 +11,13 @@ export const TONES = ['done', 'sure', 'check', 'problem', 'selected'] as const;
 
 /**
  * The reasons a box can be shown with (`reasonOf`): `marked-unsure`, the chart marks it unsure (D110); `stamp-differs`
- * (0.17.0), its sticker and its writing differ (D97).
+ * (0.17.0), its sticker and its writing differ (D97); `not-visible` (0.28.0, data-model 4.93.0), the box is outside the
+ * photo: nothing was read there, no value, `skip` only.
  */
-export const BOX_REASONS = ['marked-unsure', 'stamp-differs'] as const;
+export const BOX_REASONS = ['marked-unsure', 'stamp-differs', 'not-visible'] as const;
 export type BoxReason = typeof BOX_REASONS[number];
 /** What a reason's mark shows in a cell, where a word does not fit. */
-const REASON_GLYPH: Record<BoxReason, string> = { 'marked-unsure': '?', 'stamp-differs': '≠' };
+const REASON_GLYPH: Record<BoxReason, string> = { 'marked-unsure': '?', 'stamp-differs': '≠', 'not-visible': '∅' };
 
 /** 0.17.0: a box's stamp (sticker), as hds-forms-js `stampOf` gives it. */
 export interface BoxStamp { method: string; stamp: string }

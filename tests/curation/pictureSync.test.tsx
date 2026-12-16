@@ -150,6 +150,43 @@ describe('reasonOf', () => {
   });
 });
 
+describe('a box outside the photo (0.28.0, data-model 4.93.0)', () => {
+  const nv = (id: string, state: string): any => ({ ...pv(id, state), item: { id: `i-${id}`, content: { status: 'unmapped', reason: 'not-visible' } } });
+  const conv = { proposedValues: [nv('v1', 'open'), nv('v2', 'open'), nv('v3', 'skipped'), pv('c1', 'open', 'clear')], questions: [] } as any;
+  const hidden = (ids: string[], bbox: Box | null): ChartDayRef => ({ ...ref([], [], 1, bbox), notVisibleIds: ids } as any);
+  const nvDraft: ConversationChartDraft = {
+    rows: [{ id: 'r1', startDate: '2026-01-01', ref: { row: 1, questionId: 'q1', anchor: null }, days: [] }],
+    days: new Map([['r1', new Map([[1, ref(['c1'], [], 1, [10, 10, 5, 5])], [34, hidden(['v1'], [96, 10, 4, 5])], [35, hidden(['v2'], null)]])]])
+  } as any;
+
+  it('has the reason `not-visible` while open, no tone of a value', () => {
+    expect(reasonOf(hidden(['v1'], null), conv)).toBe('not-visible');
+    expect(reasonOf(hidden(['v3'], null), conv)).toBeNull();
+    expect(toneOf(hidden(['v1'], null), true, conv)).toBeNull();
+  });
+
+  it('is drawn hatched with its reason when its anchor has a bbox, never without one', () => {
+    expect(pictureBoxesOf(nvDraft, conv, { label, note: (r) => `<${r}>` }).map((b) => [b.key, b.tone, b.reason, b.note, b.notVisible ?? false])).toEqual([
+      ['r1:1', 'sure', null, null, false], ['r1:34', null, 'not-visible', '<not-visible>', true]
+    ]);
+    const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<PictureSync url='data:image/png;base64,AAAA' draft={nvDraft} conversation={conv} selected={null} label='chart.png' onPick={() => {}} />} document={null} />);
+    const box = byLabel(view.container, 'Row 1, day 34 · Not visible on the photo') as HTMLElement;
+    expect(box).not.toBeNull();
+    expect(box.hasAttribute('data-not-visible')).toBe(true);
+    expect(box.style.border).toContain('dashed');
+    expect(view.container.querySelectorAll('[data-not-visible]')).toHaveLength(1);
+    expect([...view.container.querySelectorAll('button[title]')].some((b) => b.getAttribute('title')?.startsWith('Row 1, day 35'))).toBe(false);
+    view.unmount();
+  });
+
+  it('speaks French', () => {
+    settings.setPreferredLocales(['fr']);
+    const view = render(<Workspace head={null} picture={<Picture fallback={null} />} work={<PictureSync url='data:image/png;base64,AAAA' draft={nvDraft} conversation={conv} selected={{ cycleId: 'r1', day: 34 }} label='chart.png' onPick={() => {}} />} document={null} />);
+    expect(view.container.querySelector('[data-reason="not-visible"]')?.textContent).toBe('Non visible sur la photo');
+    view.unmount();
+  });
+});
+
 describe('pictureBoxesOf', () => {
   it('makes one box per anchored day, with its tone, label and page', () => {
     const boxes = pictureBoxesOf(draft, conversation, { label });

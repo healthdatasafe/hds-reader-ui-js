@@ -314,6 +314,105 @@ describe('ChartCheck', () => {
     });
   });
 
+  describe('a box outside the photo (0.28.0, data-model 4.93.0)', () => {
+    // day 4 cut by the photo's edge (its bbox clipped), day 5 wholly outside it (no bbox)
+    const hidden = (id: string, column: number, bbox: boolean): any => ({
+      candidateId: id,
+      grid: { row: 1, column },
+      anchor: bbox ? { attachmentId: 'att-1', page: 1, bbox: [column * 2, 10, 1, 8] } : { attachmentId: 'att-1', page: 1 },
+      printed: { label: String(column) },
+      status: 'unmapped',
+      reason: 'not-visible',
+      extraction,
+      state: 'open'
+    });
+    const withHidden = (): DraftView => {
+      const v = datedView() as any;
+      v.values = [...v.values, hidden('v-4', 4, true), hidden('v-5', 5, false)];
+      return v;
+    };
+    const day = (root: Element) => root.querySelector('[data-chart-day]')?.getAttribute('data-chart-day')?.split(':').pop();
+
+    it('is never a day to check: no tone, never next to treat, never in a row\'s code or sticker send', () => {
+      const plain = render(<ChartCheck conversation={conversationOf(datedView())} actions={fakeActions()} items={items} today='2026-02-01' />);
+      const sends = (root: Element) => [...root.querySelectorAll('[data-chart-row-sends] button, [data-chart-row-stamps] button')].map((b) => b.textContent);
+      const before = sends(plain.container);
+      plain.unmount();
+      const view = render(<ChartCheck conversation={conversationOf(withHidden())} actions={fakeActions()} items={items} today='2026-02-01' />);
+      const cells = [...view.container.querySelectorAll('.hdsfc-cell')];
+      expect(tones(view.container).slice(0, 5)).toEqual(['sure', 'check', 'check', null, null]);
+      expect(cells[3].classList.contains('hdsfc-not-visible')).toBe(true);
+      expect(cells[4].classList.contains('hdsfc-not-visible')).toBe(true);
+      expect(sends(view.container)).toEqual(before);
+      // "Next to treat" goes round days 1 to 3 only
+      const seen = new Set<string | undefined>();
+      click(view.container.querySelector('[data-next-to-treat]'));
+      for (let i = 0; i < 4; i++) {
+        seen.add(day(view.container));
+        click(view.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+      }
+      expect([...seen].sort()).toEqual(['1', '2', '3']);
+      view.unmount();
+    });
+
+    it('on the picture only with a bbox, hatched; picked, it says why and offers Skip and Enter only', async () => {
+      const actions = fakeActions();
+      const onEnter = vi.fn(async () => ({ ok: true as const }));
+      const view = render(
+        <Workspace
+          head={null}
+          picture={<Picture url='data:image/png;base64,AAAA' alt='whole photo' />}
+          work={<ChartCheck conversation={conversationOf(withHidden())} actions={actions} items={items} today='2026-02-01' pictureUrl='data:image/png;base64,AAAA' onEnter={onEnter} />}
+          document={null}
+        />
+      );
+      const boxes = () => [...view.container.querySelectorAll('section button[style]')].filter((b) => b.getAttribute('aria-label')?.includes('Day '));
+      expect(boxes().length).toBe(4);
+      const outside = view.container.querySelectorAll('[data-not-visible]');
+      expect(outside).toHaveLength(1);
+      expect(outside[0].getAttribute('aria-label')).toMatch(/Day 4 .*Not visible on the photo$/);
+      click(outside[0]);
+      expect(day(view.container)).toBe('4');
+      const panel = view.container.querySelector('[data-chart-day]')!;
+      expect(panel.querySelector('[data-reason="not-visible"]')?.textContent).toBe('Not visible on the photo');
+      expect(panel.querySelector('[data-chart-not-visible]')?.textContent).toContain('This box is outside the photo: nothing was read for this day.');
+      expect(panel.querySelector('[data-day-editor]')).toBeNull();
+      expect(panel.querySelector('[data-day-main]')).toBeNull();
+      // "Enter this day": the day's entry, typed values sent as entries pointing at the box
+      click(panel.querySelector('[data-not-visible-enter]'));
+      expect(view.container.querySelector('[data-chart-day] [data-day-editor]')).not.toBeNull();
+      expect(view.container.querySelector('[data-chart-day] [data-chart-not-visible]')).toBeNull();
+      view.unmount();
+      // Skip: `skip` of the box alone, never a confirm
+      const again = render(<ChartCheck conversation={conversationOf(withHidden())} actions={actions} items={items} today='2026-02-01' />);
+      click(again.container.querySelector('[data-next-to-treat]'));
+      click(again.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+      click(again.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+      click([...again.container.querySelectorAll('[data-chart-day] button')].find((b) => b.textContent?.endsWith('›')) ?? null);
+      expect(day(again.container)).toBe('4');
+      expect(again.container.querySelector('[data-not-visible-enter]')).toBeNull();
+      await press(again.container.querySelector('[data-not-visible-skip]'));
+      expect(actions.dismiss).toHaveBeenCalledTimes(1);
+      expect(actions.dismiss.mock.calls[0][0]).toEqual(['v-4']);
+      expect(actions.dismiss.mock.calls[0][1]).toBe('skip');
+      expect(actions.confirm).not.toHaveBeenCalled();
+      again.unmount();
+    });
+
+    it('speaks French', () => {
+      settings.setPreferredLocales(['fr']);
+      const view = render(<ChartCheck conversation={conversationOf(withHidden())} actions={fakeActions()} items={items} today='2026-02-01' />);
+      click(view.container.querySelector('[data-next-to-treat]'));
+      click(view.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+      click(view.container.querySelector('[data-chart-day] [data-next-to-treat]'));
+      click([...view.container.querySelectorAll('[data-chart-day] button')].find((b) => b.textContent?.endsWith('›')) ?? null);
+      expect(view.container.querySelector('[data-chart-not-visible]')?.textContent).toContain('Cette case est hors de la photo : rien n’a été lu pour ce jour.');
+      expect(view.container.querySelector('[data-reason="not-visible"]')?.textContent).toBe('Non visible sur la photo');
+      view.unmount();
+      settings.setPreferredLocales(['en']);
+    });
+  });
+
   it('"Validate" confirms the day\'s codes as read, never its sticker, then moves on', async () => {
     const actions = fakeActions();
     const view = render(<ChartCheck conversation={conversationOf(datedView())} actions={actions} items={items} today='2026-02-01' />);
