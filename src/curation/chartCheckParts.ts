@@ -78,6 +78,21 @@ export function valuesOf (events: any[], items: ChartCheckItems): Record<string,
 
 export const present = (v: unknown): boolean => v != null && v !== false && v !== '';
 
+/**
+ * The band of the picture that holds these boxes (as hds-forms-js `ChartReview`'s sticker strip): the smallest box around
+ * those on the first one's page; null when none has a `bbox`.
+ */
+export function bandOf (anchors: ReadonlyArray<{ page: number; bbox?: [number, number, number, number] } | null | undefined>): { page: number; bbox: [number, number, number, number] } | null {
+  const boxes = anchors.filter((a): a is { page: number; bbox: [number, number, number, number] } => a?.bbox != null);
+  if (boxes.length === 0) return null;
+  const same = boxes.filter((a) => a.page === boxes[0].page);
+  const x = Math.min(...same.map((a) => a.bbox[0]));
+  const y = Math.min(...same.map((a) => a.bbox[1]));
+  const right = Math.max(...same.map((a) => a.bbox[0] + a.bbox[2]));
+  const bottom = Math.max(...same.map((a) => a.bbox[1] + a.bbox[3]));
+  return { page: boxes[0].page, bbox: [x, y, right - x, bottom - y] };
+}
+
 /** Today on this device, `YYYY-MM-DD`. */
 export function localToday (): string {
   const d = new Date();
