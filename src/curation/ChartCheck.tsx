@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { cmcConversation } from 'hds-lib';
 import type { DocumentConversation, ProposedValueView } from 'hds-lib';
 import { buildCycleChart, canChart, CycleChart, daysToCheck, nextToCheck, registry } from 'hds-feminine-cycle-ui';
 import type { ChartCycle, ChartDay, ChartEvent } from 'hds-feminine-cycle-ui';
-import { chartDraftOf, confirmsValues, conversationText as tx, dayText, shownAtOf, type ChartDayRef, type ChartDraftEvent, type ChartRowRef, type ConversationActions, type ConversationOutcome } from 'hds-forms-js/conversation';
+import { chartDraftOf, confirmsValues, conversationText as tx, dayText, shownAtOf, StampSwatch, stampLabel, stampOf, type ChartDayRef, type ChartDraftEvent, type ChartRowRef, type ConversationActions, type ConversationOutcome } from 'hds-forms-js/conversation';
 import { useReaderUiText } from '../config';
 import { InZone, usePictureFocus, type PictureBox } from './Workspace';
 import { reasonOf } from './PictureSync';
 import { TONE_RGB, ToneLegend, ToneMark, type Tone } from './tones';
 import { DayDetail } from './ChartCheckDay';
 import type { ChartCheckEnter, ChartCheckReplace } from './ChartCheckEditor';
-import { CARD, GHOST, OUTLINE, PRIMARY, cx, frequencyMissing, localToday, type ChartCheckItems } from './chartCheckParts';
+import { CARD, GHOST, OUTLINE, PRIMARY, bandOf, cx, frequencyMissing, localToday, type ChartCheckItems } from './chartCheckParts';
 
 export type { ChartCheckItems } from './chartCheckParts';
 export type { ChartCheckEntry, ChartCheckEnter, ChartCheckReplace } from './ChartCheckEditor';
@@ -35,6 +36,20 @@ export function rowSendDays (c: ChartCycle<any>, pvs: ReadonlyMap<string, Propos
       return pv != null && pv.state === 'open' && !settle.has(id) && CONFIRMABLE.has(pv.item.content.status) && typeof pv.item.content.proposal?.time === 'number';
     });
   });
+}
+
+/**
+ * The stickers of a row that can go at once (B-2026-12-15-3), apart from its codes (a row's send never covers a sticker, D97),
+ * as hds-forms-js `ChartReview`'s sticker strip: a dated row's open stamps, each dated, whatever its codes are (open, sent,
+ * handed over, confirmed). Never one changed or set aside (no longer open), nor one refused for good (`settle`): that one
+ * stays on its day.
+ */
+export function rowStampItems (c: ChartCycle<any>, pvs: ReadonlyMap<string, ProposedValueView>, settle: ReadonlySet<string>): Array<{ day: number; id: string }> {
+  if (c.startDate == null) return [];
+  return c.days.flatMap((d) => ((d.draft?.ref as ChartDayRef | undefined)?.stampIds ?? []).filter((id) => {
+    const pv = pvs.get(id);
+    return pv != null && pv.state === 'open' && !settle.has(id) && pv.item.content.proposal != null && !cmcConversation.isUndatedGridValue(pv.item.content);
+  }).map((id) => ({ day: d.day, id })));
 }
 
 export interface ChartCheckProps {
@@ -100,7 +115,8 @@ export function dayInWords (date: string, style: 'long' | 'short', lang?: string
 /**
  * A chart read from paper, checked day by day over three zones: the digital chart in the document zone (hds-feminine-cycle-ui
  * `CycleChart`, each day with its tone, a tap selects it), the day in hand in the work zone (its values in HDS's entry, a "?"
- * box on `AskCard`, its sticker on its own line), the rows that can go at once, and the one picture (every box read
+ * box on `AskCard`, its sticker on its own line), the rows that can go at once (their codes; apart, their open stickers,
+ * `rowStampItems`), and the one picture (every box read
  * clickable, the day in hand framed, `usePictureFocus`). Built on hds-forms-js `chartDraftOf`; every decision goes through
  * `actions`.
  */
@@ -108,6 +124,8 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   const t = useReaderUiText();
   const [selected, setSelected] = useState<Selected | null>(null);
   const [rowOpen, setRowOpen] = useState<string | null>(null);
+  // the row whose stickers are being checked at once (B-2026-12-15-3)
+  const [stampsOpen, setStampsOpen] = useState<string | null>(null);
   const [refused, setRefused] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
@@ -115,6 +133,7 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   const select = useCallback((sel: Selected | null): void => {
     setSelected(sel);
     setRowOpen(null);
+    setStampsOpen(null);
     if (sel != null) onSelectDay?.();
   }, [onSelectDay]);
 
@@ -218,6 +237,17 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
     return eligible.length === 0 ? [] : [{ cycle: c, ref, name: rowName(ref), ids: eligible.flatMap((d) => refOf(d)!.candidateIds), n: eligible.length }];
   });
   const rowSend = rowSends.find((r) => r.cycle.id === rowOpen) ?? null;
+  // the rows whose stickers can go at once, apart from their codes (D97), as `ChartReview`'s sticker strip (B-2026-12-15-3)
+  const rowStamps = (model?.cycles ?? []).flatMap((c) => {
+    const ref = (c.ref as ChartRowRef | undefined) ?? null;
+    if (c.row == null || ref == null || actions == null) return [];
+    const stamps = rowStampItems(c, pvs, settle).map((x) => {
+      const r = refOf(c.days.find((d) => d.day === x.day)!);
+      return { ...x, anchor: r?.anchor ?? null, stamp: stampOf(pvs.get(x.id)!.item.content.proposal) };
+    });
+    return stamps.length === 0 ? [] : [{ cycle: c, name: rowName(ref), stamps, ids: stamps.map((x) => x.id), band: bandOf(stamps.map((x) => x.anchor)) }];
+  });
+  const stampRow = rowStamps.find((r) => r.cycle.id === stampsOpen) ?? null;
 
   // a box's state, the same on the picture and in the chart: a problem to settle (not read, refused, recorded otherwise by
   // her, row not dated, a "?" open), a value to check (HDS's `check`, a frequency missing, a sticker), one read with
@@ -257,8 +287,8 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   const dayRef = day != null ? refOf(day) : null;
   const dayReason = dayRef != null ? reasonOf(dayRef, conversation) : null;
   const dayAnchor = dayRef?.anchor ?? null;
-  const focusAnchor = dayAnchor ?? rowSend?.ref.anchor ?? rowFocus?.anchor ?? null;
-  const focusLabel = day != null ? boxes.find((b) => b.key === `${cycle!.id}:${day.day}`)?.label ?? '' : rowSend != null ? rowSend.name : rowFocus?.label ?? '';
+  const focusAnchor = dayAnchor ?? rowSend?.ref.anchor ?? stampRow?.band ?? rowFocus?.anchor ?? null;
+  const focusLabel = day != null ? boxes.find((b) => b.key === `${cycle!.id}:${day.day}`)?.label ?? '' : rowSend != null ? rowSend.name : stampRow != null ? stampRow.name : rowFocus?.label ?? '';
   const pick = useCallback((key: string) => {
     const at = key.lastIndexOf(':');
     select({ cycleId: key.slice(0, at), day: Number(key.slice(at + 1)) });
@@ -272,7 +302,7 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   const renderDay = (d: ChartDay<any>, c: ChartCycle<any>): ReactNode => {
     const r = refOf(d);
     const tone = toneHere(c, d);
-    const refusedHere = r != null && [...r.candidateIds, ...r.notReadIds].some((id) => refusedSet.has(id));
+    const refusedHere = r != null && [...r.candidateIds, ...r.notReadIds, ...(r.stampIds ?? [])].some((id) => refusedSet.has(id));
     // a sticker validated (confirmed or changed) is flagged on its day, green, while the day's codes may still be open
     const stampDone = tone !== 'done' && (r?.stampIds ?? []).some((id) => ['confirmed', 'corrected'].includes(pvs.get(id)?.state ?? ''));
     // its codes settled, its sticker still to check: flagged yellow on its own line (B-2026-12-14-42)
@@ -320,7 +350,7 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
         <div className='space-y-2' data-chart-row-sends=''>
           {rowSends.map((r) => (rowOpen !== r.cycle.id
             ? (
-              <button key={r.cycle.id} type='button' className={cx(OUTLINE, 'flex')} disabled={!can} onClick={() => { setSelected(null); setRowOpen(r.cycle.id); }}>
+              <button key={r.cycle.id} type='button' className={cx(OUTLINE, 'flex')} disabled={!can} onClick={() => { setSelected(null); setStampsOpen(null); setRowOpen(r.cycle.id); }}>
                 {handOver != null ? (r.n === 1 ? tx('handOver.rowSendOne', { row: r.name, name: who }) : tx('handOver.rowSend', { row: r.name, n: r.n, name: who })) : (r.n === 1 ? tx('chart.rowConfirmOne', { row: r.name }) : tx('chart.rowConfirm', { row: r.name, n: r.n }))}
               </button>
               )
@@ -335,6 +365,46 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
                 </div>
               </div>
               )))}
+        </div>
+      )}
+      {!locked && rowStamps.length > 0 && actions != null && (
+        <div className='space-y-2' data-chart-row-stamps=''>
+          {rowStamps.map((r) => {
+            const n = r.ids.length;
+            if (stampsOpen !== r.cycle.id) {
+              return (
+                <button key={r.cycle.id} type='button' className={cx(OUTLINE, 'flex')} disabled={!can} data-chart-stamps-confirm={r.cycle.id} onClick={() => { setSelected(null); setRowOpen(null); setStampsOpen(r.cycle.id); }}>
+                  {handOver != null ? t(n === 1 ? 'workspace.rowStampsSend_one' : 'workspace.rowStampsSend_other', { row: r.name, count: n, name: who }) : t(n === 1 ? 'workspace.rowStamps_one' : 'workspace.rowStamps_other', { row: r.name, count: n })}
+                </button>
+              );
+            }
+            const strip = t('workspace.rowStampsStrip', { row: r.name });
+            return (
+              <div key={r.cycle.id} className={cx(CARD, 'space-y-2')} data-chart-stamps-check={r.cycle.id}>
+                <p className='text-sm'>{handOver != null ? t('workspace.rowStampsCheckSend', { row: r.name, name: who }) : t('workspace.rowStampsCheck', { row: r.name })}</p>
+                <ul className='flex flex-wrap gap-1' aria-label={strip}>
+                  {r.stamps.map((x) => (
+                    <li key={x.id}>
+                      <button
+                        type='button' className={cx(GHOST, 'px-1')} data-chart-stamp-swatch={x.id}
+                        aria-label={t('workspace.stampDay', { n: x.day, stamp: x.stamp != null ? stampLabel(x.stamp.method, x.stamp.stamp) : '' })}
+                        onClick={() => select({ cycleId: r.cycle.id, day: x.day })}
+                      >
+                        {x.stamp != null && <StampSwatch method={x.stamp.method} stamp={x.stamp.stamp} named={false} size={20} />}
+                        <span aria-hidden='true' className='ml-1 text-xs'>{x.day}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className='flex flex-wrap gap-2'>
+                  <button type='button' className={PRIMARY} disabled={!can} data-chart-stamps-yes={r.cycle.id} onClick={async () => { await run(r.ids, () => actions.confirm(r.ids, shownAt(r.ids), undefined, r.ids)); setStampsOpen(null); }}>
+                    {handOver != null ? t(n === 1 ? 'workspace.rowStampsYesSend_one' : 'workspace.rowStampsYesSend_other', { count: n, name: who }) : t(n === 1 ? 'workspace.rowStampsYes_one' : 'workspace.rowStampsYes_other', { count: n })}
+                  </button>
+                  <button type='button' className={GHOST} disabled={busy} onClick={() => setStampsOpen(null)}>{tx('cancel')}</button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
       <InZone zone='document'>

@@ -45,7 +45,7 @@ export function DayDetail ({ cycle, day, dayRef, reason, pvs, lang, contactName,
   const notReadIds = notReadPvs.filter((pv) => pv.state === 'open').map((pv) => pv.candidateId);
   const dated = cycle.startDate != null && day.date != null;
   const title = [cycle.title, tx('chart.day', { n: day.day })].filter(Boolean).join(' · ');
-  const texts = [...new Set([...read.map((pv) => pv.candidateId), ...notReadIds].filter((id) => refused[id] != null && pvs.get(id)?.state === 'open').map((id) => refusalText(refused[id], contactName)))];
+  const texts = [...new Set([...read.map((pv) => pv.candidateId), ...notReadIds, ...(dayRef?.stampIds ?? [])].filter((id) => refused[id] != null && pvs.get(id)?.state === 'open').map((id) => refusalText(refused[id], contactName)))];
   const ids = [...open.map((pv) => pv.candidateId), ...notReadIds];
   const hers = (day.events ?? []).filter((e: any) => typeof e?.id === 'string');
   // the box the chart marks "?" (hds-forms-js `AskCard`): one answer covers this box's asks

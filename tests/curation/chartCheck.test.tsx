@@ -222,6 +222,98 @@ describe('ChartCheck', () => {
     view.unmount();
   });
 
+  describe('a row\'s stickers at once, apart from its codes (B-2026-12-15-3)', () => {
+    // her row handed over: every code answered `skip` (handed over), a sticker still open on each of its 3 days (D97)
+    const handedOver = (stampState: (id: string) => string = () => 'open'): DraftView => {
+      const v = datedView() as any;
+      const stampOn = (column: number) => value(`s-${column}`, column, { ...stamp, content: { method: 'creighton', stamp: column === 2 ? 'red' : 'green' } }, 'check');
+      v.values = [...v.values.filter((x: any) => x.candidateId.startsWith('g-')).map((x: any) => ({ ...x, state: 'skipped' })), stampOn(1), stampOn(2), stampOn(3)]
+        .map((x: any) => (x.candidateId.startsWith('s-') ? { ...x, state: stampState(x.candidateId) } : x));
+      return v;
+    };
+    const handOverActions = () => ({ ...fakeActions(), handOver: { name: 'Ana', sent: new Set(['g-1', 'g-2', 'g-3']) } });
+    const stampOpen = (root: Element) => [...root.querySelectorAll('.hdsfc-cell')].slice(0, 3).map((cell) => cell.querySelector('[data-stamp-open]') != null);
+    const check = (actions: ConversationActions) => <ChartCheck conversation={conversationOf(handedOver())} actions={actions} items={items} today='2026-02-01' />;
+
+    it('one action sends the row\'s open stickers through `actions`, never a code; then its days are done', async () => {
+      const actions = handOverActions();
+      const view = render(check(actions));
+      expect(stampOpen(view.container)).toEqual([true, true, true]);
+      const offer = view.container.querySelector('[data-chart-row-stamps] [data-chart-stamps-confirm]');
+      expect(offer?.textContent).toMatch(/^Send the 3 stickers of .+ to Ana$/);
+      click(offer);
+      const card = view.container.querySelector('[data-chart-stamps-check]')!;
+      expect(card.textContent).toContain('never a day\'s codes');
+      // the strip shows each sticker sent, by its day
+      expect([...card.querySelectorAll('[data-chart-stamp-swatch]')].map((b) => b.getAttribute('aria-label')?.split(':')[0])).toEqual(['Day 1', 'Day 2', 'Day 3']);
+      expect(card.querySelectorAll('[data-stamp-swatch="red"]')).toHaveLength(1);
+      await press(card.querySelector('[data-chart-stamps-yes]'));
+      expect(actions.confirm).toHaveBeenCalledTimes(1);
+      const [ids, shownAt, note, stampsShown] = actions.confirm.mock.calls[0];
+      expect(ids).toEqual(['s-1', 's-2', 's-3']);
+      expect(typeof shownAt).toBe('number');
+      expect(note).toBeUndefined();
+      expect(stampsShown).toEqual(['s-1', 's-2', 's-3']);
+      expect(actions.correct).not.toHaveBeenCalled();
+      expect(actions.dismiss).not.toHaveBeenCalled();
+      expect(view.container.querySelector('[data-chart-stamps-check]')).toBeNull();
+      // the host's conversation then holds them confirmed: the days are done, nothing left to send
+      view.rerender(<ChartCheck conversation={conversationOf(handedOver(() => 'confirmed'))} actions={actions} items={items} today='2026-02-01' />);
+      expect(tones(view.container).slice(0, 3)).toEqual(['done', 'done', 'done']);
+      expect(stampOpen(view.container)).toEqual([false, false, false]);
+      expect(view.container.querySelector('[data-chart-row-stamps]')).toBeNull();
+      view.unmount();
+    });
+
+    it('a sticker refused stays on its day, marked; the others are done', async () => {
+      const actions = handOverActions();
+      actions.confirm.mockImplementation(async () => ({ ok: true, refused: [{ candidateId: 's-2', reason: 'stamp-not-shown' }] }));
+      const view = render(check(actions));
+      click(view.container.querySelector('[data-chart-stamps-confirm]'));
+      await press(view.container.querySelector('[data-chart-stamps-yes]'));
+      view.rerender(<ChartCheck conversation={conversationOf(handedOver((id) => (id === 's-2' ? 'open' : 'confirmed')))} actions={actions} items={items} today='2026-02-01' />);
+      expect(tones(view.container).slice(0, 3)).toEqual(['done', 'done', 'done']);
+      expect(stampOpen(view.container)).toEqual([false, true, false]);
+      const cells = [...view.container.querySelectorAll('.hdsfc-cell')];
+      expect(cells[1].querySelector('[data-chart-refused]')).not.toBeNull();
+      expect(cells[0].querySelector('[data-chart-refused]')).toBeNull();
+      expect(view.container.querySelector('[role="status"]')?.textContent).toContain('1 value was not saved');
+      // refused for good: never resent with its row, settled on its own day, which says why
+      expect(view.container.querySelector('[data-chart-row-stamps]')).toBeNull();
+      click(view.container.querySelector('[data-next-to-treat]'));
+      expect(view.container.querySelector('[data-chart-day]')?.getAttribute('data-chart-day')).toMatch(/:2$/);
+      expect(view.container.querySelector('[data-chart-day] [role="alert"]')).not.toBeNull();
+      view.unmount();
+    });
+
+    it('as `ChartReview`, offered while the row\'s codes are still open too, the stickers only; nothing when none is open', async () => {
+      const actions = fakeActions();
+      const view = render(<ChartCheck conversation={conversationOf(datedView())} actions={actions} items={items} today='2026-02-01' />);
+      expect(view.container.querySelector('[data-chart-stamps-confirm]')?.textContent).toMatch(/^Check the sticker of /);
+      click(view.container.querySelector('[data-chart-stamps-confirm]'));
+      expect(view.container.querySelector('[data-chart-stamps-yes]')?.textContent).toBe('Yes, this sticker');
+      await press(view.container.querySelector('[data-chart-stamps-yes]'));
+      expect(actions.confirm.mock.calls).toEqual([[['s-3'], expect.any(Number), undefined, ['s-3']]]);
+      view.unmount();
+      const v = datedView() as any;
+      v.values = v.values.map((x: any) => (x.candidateId === 's-3' ? { ...x, state: 'confirmed' } : x));
+      const none = render(<ChartCheck conversation={conversationOf(v)} actions={fakeActions()} items={items} today='2026-02-01' />);
+      expect(none.container.querySelector('[data-chart-row-stamps]')).toBeNull();
+      none.unmount();
+      const readOnly = render(<ChartCheck conversation={conversationOf(datedView())} actions={null} items={items} today='2026-02-01' />);
+      expect(readOnly.container.querySelector('[data-chart-row-stamps]')).toBeNull();
+      readOnly.unmount();
+    });
+
+    it('speaks French', () => {
+      settings.setPreferredLocales(['fr']);
+      const view = render(check(handOverActions()));
+      expect(view.container.querySelector('[data-chart-stamps-confirm]')?.textContent).toMatch(/^Envoyer les 3 timbres de la .+ à Ana$/);
+      view.unmount();
+      settings.setPreferredLocales(['en']);
+    });
+  });
+
   it('"Validate" confirms the day\'s codes as read, never its sticker, then moves on', async () => {
     const actions = fakeActions();
     const view = render(<ChartCheck conversation={conversationOf(datedView())} actions={actions} items={items} today='2026-02-01' />);
