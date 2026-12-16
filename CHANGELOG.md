@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.26.0] - 2026-12-16
+
+- Dev pin hds-forms-js 0.95.0 (was 0.94.0): ChartReview's sticker strip leaves out stickers refused for good, like `ChartCheck`; peer range unchanged.
 - Security (Dependabot), dev dependency, lockfile only: `sort-package-json` (under `source-licenser`) now takes `globby` 11.1.0 through an `overrides` entry (was 10.0.0, which pulled `glob` 7.2.3, GHSA-c6wh-w8c3-cv3g, no patched 7.x).
 
 ## [0.25.0] - 2026-12-16
