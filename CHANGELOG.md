@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.27.0] - 2026-12-16
 - Added (hds-reader-trainer, plan 153): `useReaderRun`'s option `keepOnUnmount: () => boolean`, asked once when the run unmounts with a session open. True keeps the session on the Reader instead of deleting it, so a review left unfinished in the app (another document opened, the list shown) can be taken up later with `resume`, not only after a reload. The Reader ends a kept session on its own after a while without use. Without the option nothing changes: the session is deleted on unmount, and `leave` always deletes it.
 
 ## [0.26.0] - 2026-12-16
