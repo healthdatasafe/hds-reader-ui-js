@@ -399,6 +399,25 @@ describe('ChartCheck', () => {
       again.unmount();
     });
 
+    it('a tap on its day in the chart opens it: Enter this day or Skip (0.29.0, B-2026-12-18-7)', async () => {
+      const actions = fakeActions();
+      const onEnter = vi.fn(async () => ({ ok: true as const }));
+      const view = render(<ChartCheck conversation={conversationOf(withHidden())} actions={actions} items={items} today='2026-02-01' onEnter={onEnter} />);
+      const cells = [...view.container.querySelectorAll('.hdsfc-cell')];
+      // day 5, wholly outside the photo, has no box on the picture: the chart is the only way to it
+      const button = cells[4].querySelector('button.hdsfc-act');
+      expect(button?.textContent).toContain('Not visible on the photo');
+      click(button);
+      expect(day(view.container)).toBe('5');
+      const panel = view.container.querySelector('[data-chart-day]')!;
+      expect(panel.querySelector('[data-chart-not-visible]')?.textContent).toContain('This box is outside the photo: nothing was read for this day.');
+      expect(panel.querySelector('[data-not-visible-enter]')).not.toBeNull();
+      await press(panel.querySelector('[data-not-visible-skip]'));
+      expect(actions.dismiss.mock.calls[0].slice(0, 2)).toEqual([['v-5'], 'skip']);
+      expect(actions.confirm).not.toHaveBeenCalled();
+      view.unmount();
+    });
+
     it('speaks French', () => {
       settings.setPreferredLocales(['fr']);
       const view = render(<ChartCheck conversation={conversationOf(withHidden())} actions={fakeActions()} items={items} today='2026-02-01' />);
