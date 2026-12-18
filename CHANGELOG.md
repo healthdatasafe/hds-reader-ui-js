@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.29.0] - 2026-12-18
+- Fixed (B-2026-12-18-7): in `ChartCheck` a day not visible on the photo can be opened from the chart. With
+  hds-feminine-cycle-ui 0.27.0 its cell was never a button, so a box wholly outside the photo (not drawn on the picture)
+  was reached only through Previous / Next. hds-feminine-cycle-ui 0.28.0 makes it a button: a tap selects the day and
+  shows "Enter this day" and Skip. It is still never a day to check (never in "Next to treat"). No change in
+  `ChartCheck` itself. Test in `tests/curation/chartCheck.test.tsx`.
+- Dependencies: dev pins hds-feminine-cycle-ui 0.28.0, hds-forms-js 0.99.0 (were 0.27.0, 0.96.0), hds-lib stays
+  2.135.0. Peer ranges raised to them.
+
 ## [0.28.0] - 2026-12-16
 - Added (B-2026-12-15-11, data-model 4.93.0): a Creighton chart box outside the photo, a proposed value `status: 'unmapped'`, `reason: 'not-visible'` (no value, `skip` only, in no count).
   - `PictureSync` / `pictureBoxesOf`: such a box is drawn only when its anchor has a `bbox` (the part of it the photo shows), hatched with a dashed border (`PictureBox.notVisible`, `data-not-visible`), with no tone and the reason "Not visible on the photo"; a box wholly outside the photo is not drawn. `reasonOf` gives `not-visible` while it is open; new export `notVisibleOf(ref, conversation)`. `BOX_REASONS` gains `not-visible` (glyph "∅").
