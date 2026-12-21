@@ -148,7 +148,7 @@ export function ChartCheck ({ conversation, actions, items, recorded = [], dayOf
   const handOver = actions?.handOver ?? null;
   const who = handOver?.name ?? '';
   const byId = new Map<string, ChartEvent>(recorded.flatMap((e) => (typeof e.id === 'string' ? [[e.id, e] as [string, ChartEvent]] : [])));
-  const draft = rep == null || !canChart(rep) ? null : chartDraftOf(conversation, { streamOf, written: (id) => byId.get(id) ?? null, ...(handOver?.sent != null ? { sent: handOver.sent } : {}) });
+  const draft = rep == null || !canChart(rep) ? null : chartDraftOf(conversation, { streamOf, written: (id) => byId.get(id) ?? null, ...(handOver?.sent != null ? { sent: handOver.sent } : {}), ...(handOver?.entered != null ? { entered: handOver.entered } : {}) });
   const pvs = new Map<string, ProposedValueView>(conversation.proposedValues.map((pv) => [pv.candidateId, pv]));
   const pages = new Set((draft?.rows ?? []).map((r) => (r.ref as ChartRowRef).page));
   const rowName = (ref: ChartRowRef): string => pages.size > 1 && ref.page != null ? tx('chart.rowOnPage', { page: ref.page, row: ref.row }) : tx('chart.row', { row: ref.row });

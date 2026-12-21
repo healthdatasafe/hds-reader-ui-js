@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.31.0] - 2026-12-21
+- Fixed (B-2026-12-21-4): in `ChartCheck` a box typed and sent ("Enter this day" on a day outside the photo, or a box not
+  read) came back as a plain, unclickable "Nothing recorded": what was sent lived only in the `add` on her corr- child.
+  `ChartCheck` now passes `actions.handOver.entered` to hds-forms-js 0.101.0's `chartDraftOf`: the day is drawn with what
+  was sent and can be opened. **Hosts:** pass `handOver: { name, sent, entered: handOver.sentEntries(conv, corrections,
+  streamId) }` (hds-lib 2.138.0), from the same corrections as `sentCandidates`. Test in `tests/curation/chartCheck.test.tsx`.
+- Dependencies: dev pins hds-forms-js 0.101.0, hds-lib 2.138.0 (were 0.100.0, 2.135.0); peer ranges raised to them.
+
 ## [0.30.0] - 2026-12-18
 - Fixed (B-2026-12-18-8): in `ChartCheck` a day not visible on the photo, once entered or skipped, dropped off its row
   (row 1 "28 days" became "26 days"): the day and what she entered vanished from the chart and the photo, and could not
