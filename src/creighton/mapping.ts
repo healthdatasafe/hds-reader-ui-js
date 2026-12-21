@@ -18,11 +18,15 @@ export interface Model {
 
 export interface Mapped { values: LoadValue[]; keptAside: number; covers: string[] }
 
-/** The method's code as the content's source, with its frequency unless the method takes none with that code. */
-export const sourceOf = (printed: Printed, codes: Codes) => ({
+/**
+ * The method's code as the content's source, with its frequency. 0.30.0 (B-2026-12-21-2, perki's decision with hds-forms-js
+ * 0.99.1): a frequency the paper carries is kept even with a code the method takes none with (`notFor`, `codes.bare`): that
+ * rule is for entry, a typed "0 X1" is what the paper says and is never dropped silently. `codes` stays for callers.
+ */
+export const sourceOf = (printed: Printed, _codes?: Codes) => ({
   key: METHOD,
   sourceData: printed.code,
-  ...(printed.frequency == null || codes.bare?.has(printed.code ?? '') === true ? {} : { annotations: { frequency: printed.frequency } })
+  ...(printed.frequency == null ? {} : { annotations: { frequency: printed.frequency } })
 });
 
 /** A typed day as the picker's form values (an older draft, a reader's): its mucus content, its bleeding letter. */
