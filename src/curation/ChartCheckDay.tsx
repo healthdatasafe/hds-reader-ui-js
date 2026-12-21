@@ -5,7 +5,7 @@ import { AskCard, boxMismatchText, conversationText as tx, dayText, type ChartDa
 import { useReaderUiText } from '../config';
 import { ReasonBadge, type BoxReason } from './tones';
 import { DayEditor, StateLine, type ChartCheckEnter, type ChartCheckReplace } from './ChartCheckEditor';
-import { CARD, GHOST, NAV, PRIMARY, cx, refusalText, valuesOf, type ChartCheckAct, type ChartCheckItems } from './chartCheckParts';
+import { CARD, GHOST, NAV, PRIMARY, cx, refusalText, settledValuesOf, valuesOf, type ChartCheckAct, type ChartCheckItems } from './chartCheckParts';
 
 export interface DayDetailProps {
   cycle: ChartCycle<any>;
@@ -64,6 +64,7 @@ export function DayDetail ({ cycle, day, dayRef, reason, pvs, lang, contactName,
   const settled = open.length === 0 && openStamps.length === 0 && notReadIds.length === 0 && entering == null;
   const rowNumber = (cycle.ref as ChartRowRef | undefined)?.row ?? cycle.row ?? 0;
   const herText = hers.length > 0 ? herNotation?.(hers) ?? '' : '';
+  const sentValues = settledValuesOf(read, day.draft?.events ?? []);
   return (
     <section className={cx(CARD, 'space-y-2')} aria-label={title} data-chart-day={`${cycle.id}:${day.day}`}>
       {/* R{row} - D{box}  {date}, the pencil on a row's first day */}
@@ -115,7 +116,7 @@ export function DayDetail ({ cycle, day, dayRef, reason, pvs, lang, contactName,
           <DayEditor
             key={`${ids.join(',')}|${openStamps.join(',')}|${settled ? 'settled' : 'open'}|${entering?.join(',') ?? ''}`}
             read={open} stamps={openStampPvs} notReadIds={entering != null ? [...entering, ...notReadIds] : notReadIds} date={day.date ?? null} hers={hers.length > 0} same={day.relation === 'same' || (settled && hers.length > 0)} herText={herText}
-            initial={settled ? (hers.length > 0 ? valuesOf(hers, items) : valuesOf(read.map((pv) => ({ ...pv.item.content.proposal, streamIds: [] })), items)) : undefined} settled={settled}
+            initial={settled ? (hers.length > 0 ? valuesOf(hers, items) : valuesOf(sentValues, items)) : undefined} settled={settled}
             onEnter={onEnter} onReplace={onReplace} can={can && dated} busy={busy} act={act} at={editAt} actions={actions} skipIds={editIds} items={items}
           />
           )

@@ -6,7 +6,7 @@ import type { ConversationActions } from 'hds-forms-js/conversation';
 import { ChartCheck } from '../../src/curation/ChartCheck';
 import { Workspace } from '../../src/curation/Workspace';
 import { Picture } from '../../src/curation/Picture';
-import type { ChartCheckItems } from '../../src/curation/chartCheckParts';
+import { settledValuesOf, type ChartCheckItems } from '../../src/curation/chartCheckParts';
 import { render, click } from '../render';
 import { ABOUT, fakeModel, noon, twoRowView } from '../session/helpers';
 
@@ -446,6 +446,15 @@ describe('ChartCheck', () => {
       expect(day(view.container)).toBe('4');
       expect(view.container.querySelector('[data-chart-day] [data-chart-not-visible]')).toBeNull();
       view.unmount();
+    });
+
+    it('settled, its editor starts from what was sent: proposed values, and the adds of a box typed and sent (0.32.0)', () => {
+      const proposal = { itemKey: 'body-vulva-bleeding', type: 'ratio/proportion', content: 0.2 };
+      const read = [{ candidateId: 'g-1', item: { content: { proposal } } }, { candidateId: 'v-4', item: { content: {} } }];
+      const add = { id: 'corr-4', streamIds: ['body-vulva-mucus-inspect'], type: 'vulva-mucus-inspect/creighton', content: { v: 1 } };
+      expect(settledValuesOf(read, [{ id: 'g-1', streamIds: ['x'] }, add])).toEqual([{ ...proposal, streamIds: [] }, add]);
+      // no typed box: the draft's events are never taken
+      expect(settledValuesOf(read.slice(0, 1), [add])).toEqual([{ ...proposal, streamIds: [] }]);
     });
 
     it('speaks French', () => {

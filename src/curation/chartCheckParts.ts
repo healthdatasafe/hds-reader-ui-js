@@ -79,6 +79,18 @@ export function valuesOf (events: any[], items: ChartCheckItems): Record<string,
 export const present = (v: unknown): boolean => v != null && v !== false && v !== '';
 
 /**
+ * What a settled day holds, for its editor (`valuesOf`): each value as proposed, and 0.32.0 (B-2026-12-21-4) for a box typed
+ * and sent (no proposal) what was sent, as the draft draws it (hds-forms-js `entered`: those events are the adds, whose ids
+ * are not candidates).
+ */
+export function settledValuesOf (read: ReadonlyArray<{ candidateId: string; item: { content: Record<string, any> } }>, draftEvents: readonly any[]): any[] {
+  const candidates = new Set(read.map((pv) => pv.candidateId));
+  const proposed = read.flatMap((pv) => (pv.item.content.proposal != null ? [{ ...pv.item.content.proposal, streamIds: [] }] : []));
+  const typed = read.some((pv) => pv.item.content.proposal == null) ? draftEvents.filter((e) => !candidates.has(e?.id)) : [];
+  return [...proposed, ...typed];
+}
+
+/**
  * The band of the picture that holds these boxes (as hds-forms-js `ChartReview`'s sticker strip): the smallest box around
  * those on the first one's page; null when none has a `bbox`.
  */

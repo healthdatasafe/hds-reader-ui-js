@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0] - 2026-12-21
+- Fixed (B-2026-12-21-4, Easy-monitor's walk of 0.31.0): a box typed and sent now draws its value and can be opened, but
+  its editor opened empty ("Nothing to do", nothing picked): a settled day's editor took only the Reader's proposals, and
+  such a box has none. It now also takes what was sent, as the draft draws it (`settledValuesOf`, `chartCheckParts`), so the
+  day opens with its value picked, like a sent proposal's day. No new input; same host wiring as 0.31.0. Test in
+  `tests/curation/chartCheck.test.tsx`.
+
 ## [0.31.0] - 2026-12-21
 - Fixed (B-2026-12-21-4): in `ChartCheck` a box typed and sent ("Enter this day" on a day outside the photo, or a box not
   read) came back as a plain, unclickable "Nothing recorded": what was sent lived only in the `add` on her corr- child.
