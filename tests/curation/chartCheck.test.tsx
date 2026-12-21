@@ -432,6 +432,22 @@ describe('ChartCheck', () => {
       view.unmount();
     });
 
+    it('entered and sent, its day shows what was sent and opens (0.31.0, B-2026-12-21-4)', () => {
+      const v = withHidden() as any;
+      v.values = v.values.map((x: any) => (x.candidateId === 'v-4' ? { ...x, state: 'skipped' } : x));
+      const add = { id: 'corr-4', streamIds: ['corr-x'], content: { kind: 'add', itemKey: 'body-vulva-bleeding', corrected: { type: 'ratio/proportion', content: 0.5 } } };
+      const actions = { ...fakeActions(), handOver: { name: 'Ana', sent: new Set(['v-4']), entered: new Map([['v-4', [add]]]) } };
+      const view = render(<ChartCheck conversation={conversationOf(v)} actions={actions} items={items} today='2026-02-01' />);
+      const cells = [...view.container.querySelectorAll('.hdsfc-cell')];
+      expect(cells[3].classList.contains('hdsfc-not-visible')).toBe(false);
+      const button = cells[3].querySelector('button.hdsfc-act');
+      expect(button).not.toBeNull();
+      click(button);
+      expect(day(view.container)).toBe('4');
+      expect(view.container.querySelector('[data-chart-day] [data-chart-not-visible]')).toBeNull();
+      view.unmount();
+    });
+
     it('speaks French', () => {
       settings.setPreferredLocales(['fr']);
       const view = render(<ChartCheck conversation={conversationOf(withHidden())} actions={fakeActions()} items={items} today='2026-02-01' />);
