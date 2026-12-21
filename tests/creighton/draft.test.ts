@@ -135,12 +135,15 @@ describe('a day entered with HDS\'s notation picker', () => {
     expect(mucus).not.toHaveBeenCalled();
     expect(status(['VL 0'], { records: [record] })).toEqual(['clear']);
   });
-  it('takes no frequency with a code the method says has none (notFor), and writes none', async () => {
+  it('asks no frequency with a code the method says has none (notFor), but keeps one the paper carries (0.30.0, B-2026-12-21-2)', async () => {
     const bare: Codes = { ...codes, bare: new Set(['0']) };
     expect(readCell('0', bare).reasons).toEqual([]);
     expect(readCell('0', codes).reasons).toEqual(['frequency-missing']);
+    expect(readCell('0 X1', bare).reasons).toEqual([]);
     const { values } = await toValues([row(['0 X1'])], { ...model, codes: bare }, today);
-    expect(values[0].content.source).toEqual({ key: 'creighton', sourceData: '0' });
+    expect(values[0].content.source).toEqual({ key: 'creighton', sourceData: '0', annotations: { frequency: 'X1' } });
+    const alone = await toValues([row(['0'])], { ...model, codes: bare }, today);
+    expect(alone.values[0].content.source).toEqual({ key: 'creighton', sourceData: '0' });
   });
   it('is trusted only while it says what its text says; otherwise the text is read', async () => {
     const altered = { ...record, 'body-vulva-mucus-inspect': { vectors: { v: 2 }, source: { key: 'creighton', sourceData: '10KL' } } };

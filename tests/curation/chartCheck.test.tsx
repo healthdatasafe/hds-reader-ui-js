@@ -418,6 +418,20 @@ describe('ChartCheck', () => {
       view.unmount();
     });
 
+    it('answered (entered, skipped), its day stays on the row, no longer hatched (0.30.0, B-2026-12-18-8)', () => {
+      const open = render(<ChartCheck conversation={conversationOf(withHidden())} actions={fakeActions()} items={items} today='2026-02-01' />);
+      const before = open.container.querySelectorAll('.hdsfc-cell').length;
+      open.unmount();
+      const v = withHidden() as any;
+      v.values = v.values.map((x: any) => (x.reason === 'not-visible' ? { ...x, state: 'skipped' } : x));
+      const view = render(<ChartCheck conversation={conversationOf(v)} actions={fakeActions()} items={items} today='2026-02-01' />);
+      const cells = [...view.container.querySelectorAll('.hdsfc-cell')];
+      expect(cells).toHaveLength(before);
+      expect(cells[3].classList.contains('hdsfc-not-visible')).toBe(false);
+      expect(cells[4].classList.contains('hdsfc-not-visible')).toBe(false);
+      view.unmount();
+    });
+
     it('speaks French', () => {
       settings.setPreferredLocales(['fr']);
       const view = render(<ChartCheck conversation={conversationOf(withHidden())} actions={fakeActions()} items={items} today='2026-02-01' />);

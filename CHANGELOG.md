@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.30.0] - 2026-12-18
+- Fixed (B-2026-12-18-8): in `ChartCheck` a day not visible on the photo, once entered or skipped, dropped off its row
+  (row 1 "28 days" became "26 days"): the day and what she entered vanished from the chart and the photo, and could not
+  be reopened. hds-forms-js 0.100.0's `chartDraftOf` keeps the row's length up to such a box (never past the day before
+  the next row). No change in `ChartCheck` itself. Test in `tests/curation/chartCheck.test.tsx`.
+- Fixed (B-2026-12-21-2): the typed Creighton grid (`toValues`, `sourceOf`) dropped a frequency silently with a code the
+  method takes none with (`notFor`, `codes.bare`): "0 X1" was written as "0". As perki decided with hds-forms-js 0.99.1,
+  `notFor` is an entry rule only: a frequency the paper carries is kept (`annotations.frequency`); "0" alone still asks
+  none. `sourceOf`'s `codes` argument is now optional and unused. Test in `tests/creighton/draft.test.ts`.
+- Dependencies: dev pins hds-forms-js 0.100.0 (was 0.99.0); peer range raised to it.
+
 ## [0.29.0] - 2026-12-18
 - Fixed (B-2026-12-18-7): in `ChartCheck` a day not visible on the photo can be opened from the chart. With
   hds-feminine-cycle-ui 0.27.0 its cell was never a button, so a box wholly outside the photo (not drawn on the picture)
